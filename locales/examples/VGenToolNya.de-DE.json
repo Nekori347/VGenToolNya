@@ -1,0 +1,138 @@
+{
+  "manifest": {
+    "formatVersion": 1,
+    "id": "community.de-DE.demo",
+    "locale": "de-DE",
+    "name": "Deutsch (Beispiel)",
+    "version": "1.0.0",
+    "catalogRevision": 1,
+    "author": "VGenToolNya",
+    "direction": "ltr"
+  },
+  "messages": {
+    "basket.heading": "Warenkörbe",
+    "basket.empty.title": "Dein Warenkorb ist leer",
+    "basket.empty.description": "Artikel, die du in einem Shop auswählst, erscheinen hier.",
+    "basket.empty.shop": "Jetzt im Marktplatz nach neuen Angeboten stöbern",
+    "notification.follow.group": " und {count, plural, one {eine weitere Person folgt dir} other {# weitere Personen folgen dir}}",
+    "notification.follow.single": " folgt dir jetzt",
+    "date.calendarYear": "{date}",
+    "commission.card.monthYear": "{date}",
+    "commission.status.READY": "Bereit für den Beginn",
+    "commission.status.WIP": "In Bearbeitung",
+    "extension.settings.appearance": "Darstellung und Lesen",
+    "extension.settings.language": "Sprache und Lokalisierung",
+    "extension.settings.activePack": "Aktives Sprachpaket",
+    "extension.settings.displayMode": "Anzeigemodus",
+    "extension.settings.managePacks": "Sprachpakete verwalten",
+    "extension.settings.title": "VGenToolNya-Einstellungen",
+    "extension.language.original": "Original",
+    "extension.language.bilingual": "Zweisprachig",
+    "extension.language.menu": "Anzeigemodus",
+    "extension.options57.nav.ai": "KI-Dienst",
+    "extension.options57.nav.about": "Über die Erweiterung",
+    "extension.options57.intro.about": "Autor, Rückmeldungen und Projektinformationen.",
+    "extension.about.bilibiliProfile": "Bilibili-Profil von Nekori_Net",
+    "extension.about.feedback": "Feedback und Vorschläge",
+    "extension.about.feedbackDescription": "Ein Problem melden oder eine Verbesserung vorschlagen.",
+    "extension.about.description": "Eine Browsererweiterung für VGen mit Oberflächenlokalisierung, Werkzeugen für Aufträge, KI-Kommunikation, Inhaltsübersetzung und weiteren Alltagshilfen.",
+    "extension.about.repository": "Projekt-Repository",
+    "extension.about.unofficial": "Eine inoffizielle Erweiterung für VGen.",
+    "extension.options57.tabs.models": "Dienst und Modelle",
+    "extension.options57.tabs.prompts": "Arbeitsanweisungen",
+    "extension.options57.nav.translation": "Inhalte übersetzen",
+    "extension.options57.intro.translation": "Wähle für jeden Inhaltstyp eine Übersetzungsart. Aus deaktiviert nur die Erweiterungsfunktion.",
+    "extension.options57.tabs.regions": "Inhaltstypen",
+    "extension.options57.tabs.preferences": "Übersetzungseinstellungen",
+    "extension.options57.tabs.cache": "Übersetzungs-Cache",
+    "extension.options57.tabs.communication": "KI-Kommunikation",
+    "extension.optShared.contentPrompt": "Anweisung für Inhaltsübersetzungen",
+    "extension.optShared.autoBack": "Automatische Rückübersetzung",
+    "extension.optAi.connection": "Dienstverbindung",
+    "extension.optAi.models": "Modelleinstellungen",
+    "extension.optAi.unconfigured": "Nicht eingerichtet",
+    "extension.optAi.provider": "Aktiver Anbieter",
+    "extension.optAi.connectSave": "Speichern und verbinden",
+    "extension.optAi.model": "Standardmodell",
+    "extension.optAi.translationModel": "Übersetzungsmodell",
+    "extension.optAi.saveModels": "Modelle speichern",
+    "extension.optAi.catalogAfterSave": "Beim Speichern des API-Schlüssels wird die Modellliste abgerufen.",
+    "extension.optTrans.off": "Aus",
+    "extension.optTrans.ai": "KI-Übersetzung",
+    "extension.optTrans.chatTitle": "KI-Kommunikation im Chat",
+    "extension.optTrans.chatEnable": "KI-Kommunikationsassistent",
+    "extension.optTrans.chatEnableHelp": "Den Arbeitsbereich neben dem Chat anzeigen.",
+    "extension.optTrans.region.chat": "Chatnachrichten",
+    "extension.optTrans.desc.chat": "Eingehende und ausgehende Chatnachrichten"
+  },
+  "formats": {
+    "date": {
+      "year": "numeric",
+      "month": "long",
+      "day": "numeric"
+    },
+    "month": {
+      "year": "numeric",
+      "month": "long"
+    },
+    "number": {
+      "useGrouping": true
+    }
+  },
+  "typography": {
+    "native": {
+      "families": [
+        "Segoe UI",
+        "system-ui",
+        "sans-serif"
+      ],
+      "lineHeight": 1.25
+    },
+    "secondary": {
+      "families": [
+        "Segoe UI",
+        "sans-serif"
+      ],
+      "scale": 0.78
+    },
+    "extension": {
+      "families": [
+        "Segoe UI",
+        "system-ui",
+        "sans-serif"
+      ]
+    }
+  },
+  "layout": {
+    "basket.empty.shopButton": {
+      "localized": {
+        "minInlineSize": "16em",
+        "minBlockSize": "44px",
+        "paddingInline": "1em",
+        "whiteSpace": "normal",
+        "overflowWrap": "anywhere",
+        "maxInlineSize": "90%"
+      },
+      "bilingual": {
+        "displayMode": "stacked",
+        "minBlockSize": "60px",
+        "gap": ".2em",
+        "secondaryFontScale": 0.8,
+        "maxInlineSize": "90%",
+        "whiteSpace": "normal",
+        "overflowWrap": "anywhere"
+      }
+    },
+    "commission.statusBadge": {
+      "localized": {
+        "minInlineSize": "10em",
+        "whiteSpace": "normal"
+      },
+      "bilingual": {
+        "displayMode": "stacked",
+        "minBlockSize": "2.7em",
+        "secondaryFontScale": 0.74
+      }
+    }
+  }
+}

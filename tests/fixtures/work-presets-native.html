@@ -1,0 +1,135 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><title>Showcase fixture</title>
+<style>
+*{box-sizing:border-box}
+:root{--theme-BLACK:rgb(12,9,13);--workspace:#f8f7f8;--side:#f0edf4;--card:#fff;--field:#eeecf0;--rule:#dedce2;--muted:#68656d;--accent:#b8ff26;--theme-WHITE:#fff}
+:root.dark{--theme-BLACK:rgb(255,255,255);--workspace:#20202d;--side:#20202d;--card:#252532;--field:#3b3b48;--rule:#393946;--muted:#a9a9b4;--theme-WHITE:#252532;color-scheme:dark}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--theme-BLACK);background:var(--workspace)}button,input,select{font:inherit;color:inherit}button{border:0;cursor:pointer}
+input[type=text],select{background:var(--field);border:0;padding:10px 16px;border-radius:12px;min-height:44px}#showcase{position:relative;margin:clamp(8px,5vh,68px) auto;width:min(calc(100% - 16px),1280px);background:var(--side);border-radius:20px}.native-header{padding:10px 24px;display:flex;align-items:center;justify-content:space-between;min-height:64px}
+button.native-publish{border-radius:999px;background:var(--accent);padding:9px 19px;color:#121308;font-weight:650}.mainModalContent{display:grid;grid-template-columns:minmax(230px,330px) minmax(0,1fr);gap:48px;padding:28px 32px 50px}.serviceSideColumn{min-width:0}.serviceSideColumn>*{margin-block:0 18px}.alertInfoHeading h2{font-size:32px;line-height:1.2;margin:0 0 6px}.publishedDate,.native-help,.tipText{color:var(--muted)}
+.native-options{display:grid;gap:12px;padding:16px 0;border-top:1px solid var(--rule)}.commissionMarker{display:flex;align-items:center;justify-content:space-between;gap:8px}.commissionMarker strong,.commissionMarker .native-help{display:block}.draftSelect{width:100%}.inputGroup{min-width:0;background:var(--card);border-radius:30px;padding:clamp(18px,4vw,48px);display:grid;gap:30px}.labelContainer,.labelLine{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:24px;font-weight:650;margin-bottom:8px}
+#title,#tag-input{width:100%}.mediaDemo{padding:26px;background:var(--field);border-radius:12px;min-height:90px;color:var(--muted)}.innerEditor{background:var(--field);border-radius:12px}#description{min-height:100px;padding:12px;white-space:pre-wrap}.native-format{padding:10px 14px;border-top:1px solid var(--rule);color:var(--muted)}
+.vg__sc-ebf9c758-0{display:grid;gap:8px}.vg__sc-ebf9c758-1{display:block;background:var(--field);padding:12px 14px;border-radius:14px}.vg__sc-ebf9c758-1 summary{cursor:pointer;font-weight:650}.vg__sc-ebf9c758-1 label{margin:6px 8px 0;display:inline-flex;align-items:center}.vg__sc-26c3c287-0,.vg__sc-26c3c287-2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vg__sc-26c3c287-0 button,.vg__sc-26c3c287-2 button{border-radius:999px;background:var(--field);padding:5px 9px}
+@media(max-width:790px){.mainModalContent{display:block;padding:14px}.inputGroup{border-radius:18px}.serviceSideColumn{margin-bottom:18px}}
+</style>
+<header class="CreatorNavbar__Header-fixture"><div class="headerContent"><div class="right"></div></div></header>
+<div id="showcase" class="ReactModal__Content" role="dialog" aria-modal="true" aria-label="Edit showcase"><div class="ShowcaseModal__Container-vg__sc-ab8eb32f-0 vg__sc-ab8eb32f-0">
+<header class="native-header"><span>‹</span><button class="native-publish" type="button">Publish</button></header>
+<div class="mainModalContent"><aside class="serviceSideColumn">
+<div class="alertInfoHeading"><h2 id="native-heading">Existing showcase</h2><p class="publishedDate">Unpublished draft</p></div>
+<div class="native-options"><select aria-label="Publication status" class="draftSelect"><option value="false">Publish</option><option value="true">Draft</option></select></div>
+<div class="native-options"><label class="commissionMarker"><span><strong>Link commission service</strong><span class="native-help">Invite visitors to request if available</span></span><input type="checkbox" id="native-service" role="switch"></label><select id="native-service-id" aria-label="Commission service"><option value="">Choose a service</option><option value="service-one">Twin commission</option><option value="service-two">Twin commission</option></select></div>
+<div class="native-options"><label class="commissionMarker"><span><strong>Tag Character Profile</strong><span class="native-help">To be featured in the character’s gallery</span></span><input type="checkbox" id="native-characters" role="switch"></label><output id="native-character-ids"></output><button class="addCharacterButton" type="button">Add</button></div>
+<div class="native-options" id="native-mature-area"><label class="commissionMarker"><span><strong>Mark as sensitive</strong><span class="native-help">Not for all audiences</span></span><input type="checkbox" id="native-mature" role="switch"></label><label id="native-warning-line"><input type="checkbox" id="native-warning">Flashing lights</label></div>
+</aside><section class="serviceInputColumn"><div class="inputGroup">
+<div class="inputField InputField__Container-vg__sc-28bad0f9-0 vg__sc-28bad0f9-0"><div class="headlineContainer"><div class="labelContainer"><label for="title" class="labelText">Title</label></div></div><input class="formField" id="title" type="text" placeholder="New Showcase"></div>
+<div class="inputField"><b>Media</b><div class="mediaDemo">Illustration preview area</div></div>
+<div class="descriptionEditor RichTextEditor__EditorContainer-vg__sc-da4bd7bd-5 vg__sc-da4bd7bd-5"><div class="labelContainer"><span class="labelText">Description</span></div><div class="innerEditor"><div id="description" contenteditable="true" data-slate-editor="true" role="textbox" aria-label="Description"></div><div class="native-format">H　 B　 I　 U　 ☰</div></div></div>
+<div class="ShowcaseModal__StyledShowcaseOptionsForm-vg__sc-ab8eb32f-2 vg__sc-ab8eb32f-2"><div class="FieldLabel__Container-vg__sc-f50eea68-0 vg__sc-f50eea68-0"><div class="labelLine"><span>Discovery tags</span><span class="tipText">Required</span></div></div><div class="ShowcaseOptionsForm__OptionsContainer vg__sc-ebf9c758-0" id="discovery-options"></div></div>
+<div class="ShowcaseModal__StyledTagSearch-vg__sc-ab8eb32f-1 vg__sc-ab8eb32f-1">
+<div class="InputFieldAutocomplete__Container-vg__sc-23b5b92f-0 vg__sc-23b5b92f-0"><div class="FieldLabel__Container-vg__sc-f50eea68-0 vg__sc-f50eea68-0"><div class="labelLine"><label for="tag-input">Search tags</label><span class="tipText">Max 20</span></div></div><input id="tag-input" type="text" placeholder="Add tags..."></div>
+<div class="TagSearch__TagList-vg__sc-26c3c287-0 vg__sc-26c3c287-0" id="native-selected"></div><div class="TagSearch__StringSuggesterContainer-vg__sc-26c3c287-2 vg__sc-26c3c287-2" id="native-suggestions"><span class="native-help">Suggested tags</span><button type="button" data-tag="illustration">illustration</button><button type="button" data-tag="animation">animation</button></div></div>
+</div></section></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const rich=text=>JSON.stringify([{type:'paragraph',children:[{text,bold:true}]}]);
+const first={showcaseID:'showcase-fixture',userID:'fixture-user',title:'Original showcase',description:rich('Original rich description'),tags:['original','shared'],searchCategoryVariantKeys:['style_cartoon','technique_pixel','vibe_cute'],isDraft:true,isFromVerifiedCommission:false,isAvailableAsService:true,linkedServiceID:'service-one',hasTaggedCharacterProfiles:true,taggedCharacterProfiles:[{characterID:'character-one',characterConceptID:'concept-one'}],containsMatureContent:true,contentWarnings:{flashing:true},showcaseItems:[{id:'do-not-replace',type:'IMAGE',url:'fixture.png'}]};
+const state=window.fixtureState={session:{userID:'fixture-user'},showcase:{isModalOpen:true,body:structuredClone(first)},services:{services:[]},characters:{characters:[]},characterConcepts:{characterConcepts:[]}};
+const writes=window.fixtureWrites=[], requests=window.fixtureRequests=[];
+const discoverySchema=window.fixtureDiscovery=[
+ {optionID:'style',slug:'style',label:'Style',allowMultipleSelections:false,variants:[{variantID:'cartoon',slug:'cartoon',name:'Cartoon',label:'Cartoon'},{variantID:'manga',slug:'anime-manga',name:'Anime / Manga',label:'Anime / Manga'}]},
+ {optionID:'technique',slug:'technique',label:'Technique',allowMultipleSelections:false,variants:[{variantID:'pixel',slug:'pixel-art',name:'Pixel Art',label:'Pixel Art'},{variantID:'video',slug:'video-production',name:'Video Production',label:'Video Production'}]},
+ {optionID:'vibe',slug:'vibe',label:'Vibe',allowMultipleSelections:true,variants:[{variantID:'cute',slug:'cute',name:'Cute',label:'Cute'},{variantID:'dark',slug:'dark',name:'Dark',label:'Dark'}]}
+];
+const services=[{serviceID:'service-one',serviceName:'Twin commission',userID:'fixture-user',status:'OPEN'},{serviceID:'service-two',serviceName:'Twin commission',userID:'fixture-user',status:'CLOSED'}];
+const characters=[{characterID:'character-one',displayName:'Twin character',userID:'fixture-user'},{characterID:'character-two',displayName:'Twin character',userID:'fixture-user'}];
+const characterConcepts=[{characterID:'character-one',characterConceptID:'concept-one',displayName:'Form One',name:'Form One',status:'PUBLISHED'},{characterID:'character-two',characterConceptID:'concept-two',displayName:'Form Two',name:'Form Two',status:'PUBLISHED'}];
+const waiters=new Set();
+const keysToValues=keys=>Object.fromEntries(discoverySchema.map(o=>{const list=keys.filter(k=>k.startsWith(o.optionID+'_')).map(k=>k.slice(o.optionID.length+1));return [o.optionID,o.allowMultipleSelections?list:list[0]??'']}));
+let formValues=keysToValues(first.searchCategoryVariantKeys);
+// The live editor uses local state for Discovery; Redux only holds the initial
+// values until publishing. Commit alternates while host expando stores Fiber A.
+function setDiscovery(id,value){formValues={...formValues,[id]:value};discoveryRoot.current=discoveryRoot.current===discoveryRoots[0]?discoveryRoots[1]:discoveryRoots[0];syncDiscovery();}
+window.fixtureDiscoveryValues=()=>structuredClone(formValues);
+const discoveryRoot={},discoveryRoots=[{tag:3,stateNode:discoveryRoot},{tag:3,stateNode:discoveryRoot}];discoveryRoot.current=discoveryRoots[0];
+const store={getState:()=>state,dispatch,subscribe(listener){waiters.add(listener);return ()=>waiters.delete(listener)}};
+const owner={memoizedProps:{store}};
+const tagProps={initialTags:first.tags,tagLimit:20,showSelectedTags:true,onChange(tags){writes.push({type:'tags-native',tags:[...tags]});state.showcase.body.tags=[...tags];syncTags();notify()}};
+$('tag-input').__reactFiber$fixture={memoizedProps:tagProps,return:owner};
+const editor={children:JSON.parse(first.description),onChange(){},apply(op){if(op.type==='remove_node')this.children.splice(op.path[0],1);else if(op.type==='insert_node')this.children.splice(op.path[0],0,op.node);renderDescription()},withoutNormalizing(fn){fn()}};
+$('description').__reactFiber$fixture={memoizedProps:{onEditCallback:value=>dispatch({type:'SHOWCASE/UPDATE-DESCRIPTION',description:value})},memoizedState:{memoizedState:editor},return:owner};
+$('native-mature').__reactFiber$fixture={memoizedProps:{context:'showcase',dispatchWithChanges:dispatch},return:owner};
+$('native-mature-area').__reactFiber$fixture=$('native-mature').__reactFiber$fixture;
+document.querySelector('.draftSelect').__reactFiber$fixture={memoizedProps:{choices:[{label:'Draft',value:'true'},{label:'Publish',value:'false'}],onChange:e=>dispatch({type:'SHOWCASE/UPDATE-DRAFT-STATUS',isDraft:e.target.value==='true'})},return:owner};
+function dispatch(action){
+ writes.push(structuredClone(action));const b=state.showcase.body,t=action.type;
+ const pairs={'SHOWCASE/UPDATE-TITLE':'title','SHOWCASE/UPDATE-DESCRIPTION':'description','SHOWCASE/UPDATE-DRAFT-STATUS':'isDraft','SHOWCASE/UPDATE-LINKED-SERVICE-ID':'linkedServiceID','SHOWCASE/UPDATE-HAS-TAGGED-CHARACTER-PROFILES':'hasTaggedCharacterProfiles','SHOWCASE/UPDATE-TAGGED-CHARACTER-PROFILES':'taggedCharacterProfiles','SHOWCASE/UPDATE-CONTAINS-MATURE-CONTENT':'containsMatureContent'};
+ if(pairs[t])b[pairs[t]]=action[pairs[t]];
+ if(t==='SHOWCASE/UPDATE-IS-AVAILABLE-AS-SERVICE'){b.isAvailableAsService=action.isAvailableAsService;if(!b.isAvailableAsService)b.linkedServiceID=''}
+ if(t==='SHOWCASE/UPDATE-CONTENT-WARNINGS'){for(const [k,v]of Object.entries(action))if(k!=='type')b.contentWarnings[k]=v}
+ if(t==='SHOWCASE/SET-SEARCH-CATEGORY-VARIANT-KEYS'){b.searchCategoryVariantKeys=action.payload.searchCategoryVariantKeys;formValues=keysToValues(b.searchCategoryVariantKeys)}
+ if(t==='SHOWCASE/SET-TAGS'){b.tags=action.payload.tags;syncTags()}
+ if(t==='SHOWCASE/ADD-TAGGED-CHARACTER-PROFILE')b.taggedCharacterProfiles.splice(action.index??b.taggedCharacterProfiles.length,0,{characterID:action.characterID,characterConceptID:action.characterConceptID});
+ if(t==='SHOWCASE/REMOVE-TAGGED-CHARACTER-PROFILE')b.taggedCharacterProfiles.splice(action.index,1);
+ syncBody();notify();
+}
+function syncBody(){
+ const b=state.showcase.body;$('title').value=b.title;$('native-heading').textContent=b.title||'New Showcase';document.querySelector('.draftSelect').value=String(b.isDraft);
+ $('native-service').checked=b.isAvailableAsService;$('native-service-id').value=b.linkedServiceID;$('native-service-id').hidden=!b.isAvailableAsService;
+ $('native-characters').checked=b.hasTaggedCharacterProfiles;$('native-character-ids').textContent=b.hasTaggedCharacterProfiles?b.taggedCharacterProfiles.map(x=>x.characterConceptID).join(', '):'';
+ $('native-mature').checked=b.containsMatureContent;$('native-warning-line').hidden=!b.containsMatureContent;$('native-warning').checked=Boolean(b.contentWarnings.flashing);syncDiscovery();syncTags();
+}
+function notify(){for(const fn of waiters)fn()}
+function readRichText(n){return typeof n.text==='string'?n.text:(n.children||[]).map(readRichText).join('')}
+function renderDescription(){$('description').textContent=editor.children.map(readRichText).join('\n')}
+function syncTags(){const tags=state.showcase.body.tags;tagProps.initialTags=tags;const selected=$('native-selected');if(selected.dataset.rendered===JSON.stringify(tags))return;selected.dataset.rendered=JSON.stringify(tags);selected.replaceChildren(...tags.map(tag=>Object.assign(document.createElement('button'),{type:'button',textContent:tag+' ×',onclick:()=>tagProps.onChange(tags.filter(v=>v!==tag))})))}
+const optionRows=[];
+for(const option of discoverySchema){
+ const details=document.createElement('details');details.className='ShowcaseOptionsForm__StyledExpandableSection vg__sc-ebf9c758-1';details.open=true;
+ const summary=document.createElement('summary');summary.textContent=option.label;details.append(summary);
+ const inputs=document.createElement('div');inputs.setAttribute('aria-hidden','false');details.append(inputs);
+ const expanded=()=>inputs.setAttribute('aria-hidden',String(!details.open));details.addEventListener('toggle',expanded);
+ details.__reactProps$fixture={onClick(){details.open=!details.open;expanded()}};
+ const outer={memoizedProps:{isDefaultHidden:false,onClickExpand:open=>{details.open=open;expanded()}},memoizedState:{memoizedState:true,queue:{dispatch(open){details.open=open;expanded()}}}};details.__reactFiber$fixture=outer;
+ for(const v of option.variants){
+  const label=document.createElement('label');label.className='radioButtonLabel';
+  const input=document.createElement('input');input.type=option.allowMultipleSelections?'checkbox':'radio';input.name=option.optionID;input.value=v.variantID;
+  const title=document.createElement('span');title.className='title';title.textContent=v.label;label.append(input,title);inputs.append(label);
+  const prop=()=>({option,formValues,onFormValueChange:setDiscovery});
+  const fibers=discoveryRoots.map(root=>({memoizedProps:prop(),return:root,child:null,sibling:root.child}));
+  for(let i=0;i<2;i++){fibers[i].alternate=fibers[1-i];discoveryRoots[i].child=fibers[i]}
+  input.__reactFiber$fixture=fibers[0];optionRows.push({input,fibers,option});
+  input.onchange=()=>{const value=option.allowMultipleSelections?[...details.querySelectorAll('input:checked')].map(e=>e.value):input.value;setDiscovery(option.optionID,value)};
+ }
+ $('discovery-options').append(details);
+}
+function syncDiscovery(){const branch=discoveryRoots.indexOf(discoveryRoot.current);for(const {input,fibers,option}of optionRows){const props=fibers[branch].memoizedProps;props.formValues=formValues;props.selectedVariants=formValues[option.optionID];input.checked=Array.isArray(props.selectedVariants)?props.selectedVariants.includes(input.value):props.selectedVariants===input.value}}
+function addTag(raw){const tag=String(raw).trim().toLowerCase(),tags=state.showcase.body.tags;if(/^[a-z0-9]+(?: [a-z0-9]+)*$/.test(tag)&&tag.length<=50&&tags.length<20&&!tags.includes(tag))tagProps.onChange([...tags,tag])}
+$('tag-input').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addTag(e.target.value);e.target.value=''}};
+$('native-suggestions').onclick=e=>{if(e.target.dataset.tag)addTag(e.target.dataset.tag)};
+$('title').oninput=e=>{state.showcase.body.title=e.target.value;$('native-heading').textContent=e.target.value;notify()};
+$('description').oninput=e=>{editor.children=[{type:'paragraph',children:[{text:e.target.innerText}]}];state.showcase.body.description=JSON.stringify(editor.children);notify()};
+$('native-service').onchange=e=>dispatch({type:'SHOWCASE/UPDATE-IS-AVAILABLE-AS-SERVICE',isAvailableAsService:e.target.checked});
+$('native-service-id').onchange=e=>dispatch({type:'SHOWCASE/UPDATE-LINKED-SERVICE-ID',linkedServiceID:e.target.value});
+$('native-characters').onchange=e=>dispatch({type:'SHOWCASE/UPDATE-HAS-TAGGED-CHARACTER-PROFILES',hasTaggedCharacterProfiles:e.target.checked});
+$('native-mature').onchange=e=>dispatch({type:'SHOWCASE/UPDATE-CONTAINS-MATURE-CONTENT',containsMatureContent:e.target.checked});
+$('native-warning').onchange=e=>dispatch({type:'SHOWCASE/UPDATE-CONTENT-WARNINGS',flashing:e.target.checked});
+document.querySelector('.draftSelect').onchange=e=>document.querySelector('.draftSelect').__reactFiber$fixture.memoizedProps.onChange(e);
+document.querySelector('.native-publish').onclick=()=>writes.push({type:'UNEXPECTED-PUBLISH'});
+window.fixtureAccount=next=>{state.session.userID=next;const b=state.showcase.body;b.userID=next;b.linkedServiceID='';b.taggedCharacterProfiles=[];b.hasTaggedCharacterProfiles=false;b.isAvailableAsService=false;syncBody();notify()};
+window.fixtureTags=tags=>tagProps.onChange(tags);
+window.fixtureDeleteService=id=>{const i=services.findIndex(s=>s.serviceID===id);if(i>=0)services.splice(i,1)};
+window.fixtureDeleteCharacter=id=>{const i=characterConcepts.findIndex(c=>c.characterConceptID===id);if(i>=0)characterConcepts.splice(i,1)};
+window.fixtureReset=()=>{state.showcase.body=structuredClone(first);state.session.userID='fixture-user';formValues=keysToValues(first.searchCategoryVariantKeys);editor.children=JSON.parse(first.description);syncBody();renderDescription();notify()};
+window.fixtureSetDark=dark=>document.documentElement.classList.toggle('dark',Boolean(dark));
+const request=async(path,method='GET')=>{
+ const verb=typeof method==='string'?method:method?.method||'GET';requests.push({path,method:verb});if(verb!=='GET')throw Error('Fixture only supports GET');
+ const account=state.session.userID;
+ if(path==='/commission/services/'+account){const body=account==='fixture-user'?structuredClone(services):[];return{status:200,ok:true,body}}
+ if(path==='/character/users/'+account+'?excludeDraft=true'){const body=account==='fixture-user'?structuredClone({characters,characterConcepts}):{characters:[],characterConcepts:[]};return{status:200,ok:true,body}}
+ throw Error('Unexpected fixture endpoint: '+path);
+};
+const modules=new Map([[604341,{exports:{d:discoverySchema}}],[442474,{exports:{f:request}}]]);
+const moduleContext={c:modules,i:id=>modules.get(id)?.exports};
+window.TURBOPACK={push(entry){if(typeof entry?.[2]==='function')entry[2](moduleContext)}};
+syncBody();renderDescription();
+</script></html>
