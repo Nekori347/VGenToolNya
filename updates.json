@@ -2,8 +2,8 @@
   "schema": 1,
   "stable": null,
   "beta": {
-    "tag": "v0.3.0-beta.2",
-    "manifestVersion": "0.3.0.86",
-    "sha256": "20b1fa0008e3c02889b06914c06f7ab3daaadb2635571a00e09b6f2bb3f6aab8"
+    "tag": "v0.3.0-beta.3",
+    "manifestVersion": "0.3.0.87",
+    "sha256": "e177bfab47bd8900525ceb81364c21a3a45d66fe9491e55b8b8604f2ed50edc2"
   }
 }
