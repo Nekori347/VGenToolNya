@@ -11,6 +11,7 @@
 - 启用参考货币或公开资料查询时，相关功能可能读取公开资料和汇率。
 - Chrome 的脚本执行权限仅用于现有 VGen 顶层页面中的必要原生操作，例如聊天置顶、归档和填写作品草稿。后台验证当前文档与实际操作对象，不扩大访问域名，也不执行来自更新目录的脚本。
 - 更新检查只读取固定 GitHub 仓库的公开发行目录，不上传本地业务记录或设置，不在后台下载或执行更新包。点击「下载更新」在新页打开对应的公开发行包。
+- 打开「关于插件」时，扩展可从同一 GitHub 仓库读取公开作者头像，并将缩小后的图片缓存在本地。Bilibili 主页从作者链接打开。
 
 ## Local data
 
@@ -23,3 +24,4 @@ The extension stores settings, presets, notes, and enabled message and translati
 - Features may look up public profiles or exchange rates when those features are used.
 - Chrome’s scripting permission applies only to necessary actions on the existing top-level VGen page, such as pinning, archiving, and applying work drafts. The extension checks the current document and action target. It does not add host access or run scripts from the update index.
 - Update checks read only the public release index for the fixed GitHub repository. They do not upload local settings, automatically download an update, or run remote code. The download link opens the corresponding public release asset.
+- Opening About can refresh the public author avatar from the same GitHub repository. A resized copy is cached locally. The author link opens Bilibili separately.

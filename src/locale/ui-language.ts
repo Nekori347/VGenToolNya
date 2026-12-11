@@ -5,6 +5,11 @@ import {renderMessage,type MessageValues} from './resources';
 let pack=chinesePack;
 export function setUIPack(next:LocalePack){pack=next}
 export function uiPackSignature(){const {id,version,locale}=pack.manifest;return [id,version,locale].join(':')}
+export function uiLanguageName(){
+ const locale=pack.manifest.locale;
+ try{return new Intl.DisplayNames([locale],{type:'language'}).of(locale)||locale}
+ catch{return locale}
+}
 export function uiDateSettings(){
  return {locale:pack.manifest.locale,time:pack.formats.time??defaultFormats.time,dateTime:pack.formats.dateTime??defaultFormats.dateTime};
 }

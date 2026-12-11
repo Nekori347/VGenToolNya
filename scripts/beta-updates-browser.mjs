@@ -20,6 +20,7 @@ const next={schema:1,beta:{tag:'v'+base+'-beta.'+(Number(pre)+1),manifestVersion
 const alarm='vgen-tool-nya-release-daily';
 try{
  const used=[];await context.route(/^https?:/,r=>{
+  if(r.request().url()==='https://raw.githubusercontent.com/Nekori347/VGenToolNya/main/public/about/avatar.jpg')return r.abort();
   used.push(r.request().url());
   if(r.request().url()===project+'/releases/download/v0.3.0/VGenToolNya-0.3.0.zip'&&r.request().isNavigationRequest())
    return r.fulfill({contentType:'text/html',body:'<!doctype html><title>Official update location fixture</title>'});

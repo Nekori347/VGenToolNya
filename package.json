@@ -1,6 +1,6 @@
 {
   "name": "vgentoolnya",
-  "version": "0.3.0-beta.2",
+  "version": "0.3.0-beta.3",
   "type": "module",
   "private": true,
   "license": "MIT",
@@ -24,7 +24,7 @@
   },
   "config": {
     "channel": "beta",
-    "manifestBuild": 86
+    "manifestBuild": 87
   },
   "dependencies": {
     "@formatjs/icu-messageformat-parser": "^3.5.23",

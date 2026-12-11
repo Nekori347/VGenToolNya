@@ -54,8 +54,8 @@ function mountService(parent:HTMLElement,load:(v:(cfg:Prefs)=>void)=>void){
  for(const id of Object.keys(aiProviders))if(isAiProvider(id))option(picker,providerLabel(id),id);
  const address=field(connection,ui('optAi.address')).input as HTMLInputElement;address.dir='ltr';address.readOnly=true;
  const masked=el('div','',connection);masked.className='sf-ai-field';
- el('span','API Key',masked);const mask=el('div','••••  ••••  ••••  ••••',masked);mask.className='sf-ai-key-mask';mask.dataset.aiKeyMask='';mask.setAttribute('aria-label',ui('optAi.keySaved'));mask.setAttribute('role','img');
- const entry=field(connection,'API Key'),credential=entry.input as HTMLInputElement;
+ el('span',ui('optAi.keyLabel'),masked);const mask=el('div','••••  ••••  ••••  ••••',masked);mask.className='sf-ai-key-mask';mask.dataset.aiKeyMask='';mask.setAttribute('aria-label',ui('optAi.keySaved'));mask.setAttribute('role','img');
+ const entry=field(connection,ui('optAi.keyLabel')),credential=entry.input as HTMLInputElement;
  credential.type='password';credential.autocomplete='new-password';credential.spellcheck=false;credential.placeholder=ui('optAi.keyPlaceholder');credential.maxLength=1024;
  const detail=help(connection,'');detail.dataset.aiCatalogState='';
  help(connection,ui('optAi.disclosure'));

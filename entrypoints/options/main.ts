@@ -422,11 +422,12 @@ function activate(){
   const a=el('a',t('tabs.'+id),tabs);a.href='#'+domain+'/'+id+(domain==='ai'&&detail?'/'+detail+(selected?'/'+selected:''):'');a.setAttribute('role','tab');
   a.setAttribute('aria-selected',String(id===tab));a.setAttribute('aria-controls',pane.id);a.tabIndex=id===tab?0:-1;if(id===tab&&focusTab)a.focus({preventScroll:true});
  }
- if(!pages.has(key)){
+ const mountedPage=!pages.has(key);
+ if(mountedPage){
   const page=el('div','',pane);page.className='sf-page';page.dataset.route=key;pages.set(key,page);renderPage(page,domain,tab,detail,selected);
  }
  for(const [id,element] of pages)element.hidden=id!==key;
- if(key!==currentPage&&domain==='about')pages.get(key)?.dispatchEvent(new Event('nya-release-update-show'));
+ if((mountedPage||key!==currentPage)&&domain==='about')pages.get(key)?.dispatchEvent(new Event('nya-release-update-show'));
  if(key!==currentPage&&(domain==='ai'||domain==='orders'||domain==='chat'||domain==='translation'))pages.get(key)?.dispatchEvent(new Event('nya-ai-show'));
  if(key!==currentPage||wasWork){
   const top=positions.get(key)??0;

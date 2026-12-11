@@ -9,7 +9,7 @@ assert.ok(manifest.permissions.includes('scripting'),'Use the isolated permissio
 const fixture=`<!doctype html><meta charset="utf-8"><style>
  body{font:15px sans-serif;background:#f5f1f9;color:#211e2b;--theme-WHITE:#fbf8fd;--theme-BLACK:#211e2b;--theme-BLACK-LIGHTEST-0:#ebe5f1;--theme-SUCCESS:#6d8e19}
  header{margin:16px 20px;display:flex;justify-content:flex-end}button{font:inherit}
- </style><header><div class="ChatLauncher__OuterContainer-fixture"><button aria-label="Open messages" style="width:48px;height:42px"><svg class="chatIcon" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7"/></svg></button></div></header><script>
+ </style><div class="str-chat__channel" hidden></div><header><div class="ChatLauncher__OuterContainer-fixture"><button aria-label="Open messages" style="width:48px;height:42px"><svg class="chatIcon" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7"/></svg></button></div></header><script>
  const subscribers=new Set(),reduxSubs=new Set(),changes=[],deductions=[];
  let opens=0,queries=0;const subscriberErrors=[];const account='sample-owner',now=Date.now();
  const self={user_id:account,user:{id:account,username:'fixture-owner'}};
@@ -42,14 +42,28 @@ const fixture=`<!doctype html><meta charset="utf-8"><style>
   const membership={user_id:account,pinned_at:null,archived_at:null};
   const c={cid,id,type:'messaging',data:{last_message_at:new Date(now).toISOString()},getClient:()=>client,
    state:{membership,members:{[account]:self,[id]:other},messages:[message],latestMessages:[message],unreadCount:2}};
-  const change=async(action,key,flag)=>{
+  const change=async(action,key,flag,options)=>{
+   if(options?.user_id!==account)throw Error('Expected explicit membership actor');
    await new Promise(r=>setTimeout(r,25));
-   changes.push([cid,action]);c.state.membership={...c.state.membership,[key]:flag?new Date().toISOString():null};
-   queueMicrotask(()=>{for(const fn of subscribers)try{fn({type:'member.updated',member:c.state.membership,cid,channel:c})}catch(e){subscriberErrors.push(String(e))}});
-   return {channel_member:c.state.membership};
+   changes.push([cid,action]);
+   const response={...c.state.membership,[key]:flag?new Date().toISOString():null};
+   if(action==='pin'){
+    // An unrelated native member event arrives before the SDK returns the
+    // raw member object. The HTTP path does not update channel.state.
+    c.state.membership={...c.state.membership,unrelated:'kept'};
+    return response;
+   }
+   if(!flag){
+    // Stream removes null fields from its native event before assigning state.
+    c.state.membership={...response};
+    delete c.state.membership[key];
+    queueMicrotask(()=>{for(const fn of subscribers)try{fn({type:'member.updated',member:c.state.membership,cid,channel:c})}catch(e){subscriberErrors.push(String(e))}});
+    return {channel_member:response};
+   }
+   return response;
   };
-  c.pin=()=>change('pin','pinned_at',true);c.unpin=()=>change('unpin','pinned_at',false);
-  c.archive=()=>change('archive','archived_at',true);c.unarchive=()=>change('unarchive','archived_at',false);
+  c.pin=opts=>change('pin','pinned_at',true,opts);c.unpin=opts=>change('unpin','pinned_at',false,opts);
+  c.archive=opts=>change('archive','archived_at',true,opts);c.unarchive=opts=>change('unarchive','archived_at',false,opts);
   client.activeChannels[cid]=c;return c;
  }
  channel('first','First example');channel('second','Second example');
@@ -111,6 +125,9 @@ try{
  const result=await state();
  assert.deepEqual(result.changes.map(([,action])=>action),['pin','unpin','archive','unarchive']);
  assert.equal(result.opens,0);
+ assert.equal(result.channels['messaging:first'].unrelated,'kept');
+ assert.equal(result.channels['messaging:first'].pinned_at,undefined);
+ assert.equal(result.channels['messaging:first'].archived_at,undefined);
  assert.deepEqual(result.subscriberErrors,[]);
  assert.deepEqual(result.deductions.map(row=>row['messaging:first']),[2,0],JSON.stringify(await worker.evaluate(()=>globalThis.callEvidence)));
  if(out){await fs.mkdir(out,{recursive:true});await page.screenshot({path:path.join(out,'trusted-native-drawer.png')})}

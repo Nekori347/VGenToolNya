@@ -3620,6 +3620,7 @@
     "extension.optAi.refresh": "Refresh model list",
     "extension.optAi.provider": "Active provider",
     "extension.optAi.address": "API address",
+    "extension.optAi.keyLabel": "API Key",
     "extension.optAi.keySaved": "API key saved",
     "extension.optAi.keyPlaceholder": "Enter the API key supplied by the provider",
     "extension.optAi.disclosure": "AI tasks send the content being processed to the selected provider. Connection checks only query the model directory and do not generate content.",
@@ -3676,7 +3677,7 @@
     "extension.optAi.enableWorkflow": "Show drafting and back-translation tools for {name}.",
     "extension.optAi.autoGenerate": "Automatic drafting",
     "extension.optAi.autoGenerateHelp": "Prepare a draft when you first enter an empty editor for this workflow.",
-    "extension.optAi.autoBackHelp": "Back-translate the text automatically when generation finishes or you leave the editor.",
+    "extension.optAi.autoBackHelp": "When generation finishes or you leave the editor, automatically back-translate only the body text into the active language pack’s language.",
     "extension.optAi.permissionPrefill": "cooperation choice, selected tags, and writing points",
     "extension.optAi.permissionEdit": "the edited text",
     "extension.optAi.permissionBoth": "{first} and {last}",
@@ -3693,7 +3694,7 @@
     "extension.optTrans.chatEnableHelp": "Show the communication workspace next to the chat.",
     "extension.optTrans.chatContext": "Context turns per request",
     "extension.optTrans.chatContextHelp": "The default is 10 turns. Set to 0 to send only the current instruction and your explicitly quoted messages, without changing what is shown in the workspace.",
-    "extension.optTrans.chatBackHelp": "Only text that can be inserted into the composer is automatically back-translated, not ordinary answers.",
+    "extension.optTrans.chatBackHelp": "Automatically back-translates only text you can insert into the chat box, not general answers, into the active language pack’s language.",
     "extension.optTrans.contentHelp": "Used for customer messages, commission text and submitted reviews. Back-translation still uses only the final draft.",
     "extension.optTrans.chatPrompt": "Chat communication prompt",
     "extension.optTrans.contentRules": "Content translation instructions",
@@ -3819,7 +3820,10 @@
     "extension.optTrans.cacheUnavailable": "The local translation cache could not be opened. Try reopening the settings.",
     "extension.optTrans.cacheLegacy": "Unassigned translations kept from the previous version: {count, number}. They are linked to an account only when the same source and target language are seen again.",
     "extension.optTrans.cacheConfirmScope": "Clear {name} for {scope}?",
-    "extension.optTrans.cacheLegacyCurrent": "Unassigned translations are not included in this account’s count. Clearing prevents its matching older translations from returning."
+    "extension.optTrans.cacheLegacyCurrent": "Unassigned translations are not included in this account’s count. Clearing prevents its matching older translations from returning.",
+    "extension.optTrans.targetHelp": "AI translation uses {language}, the active language pack’s language. Immersive Translate uses its own language settings.",
+    "extension.optTrans.chatLanguageHelp": "Replies meant for the customer follow your current request and conversation context. If the language is unclear, the assistant uses {language}, the active language pack’s language.",
+    "extension.optError.languageChanged": "Language settings changed. Please try again."
   },
   "formats": {},
   "typography": {
@@ -32211,6 +32215,13 @@
         ],
         "parameters": {}
       },
+      "extension.optAi.keyLabel": {
+        "source": "API Key",
+        "context": [
+          "entrypoints/options"
+        ],
+        "parameters": {}
+      },
       "extension.optAi.keySaved": {
         "source": "API key saved",
         "context": [
@@ -32610,7 +32621,7 @@
         "parameters": {}
       },
       "extension.optAi.autoBackHelp": {
-        "source": "Back-translate the text automatically when generation finishes or you leave the editor.",
+        "source": "When generation finishes or you leave the editor, automatically back-translate only the body text into the active language pack’s language.",
         "context": [
           "entrypoints/options"
         ],
@@ -32739,7 +32750,7 @@
         "parameters": {}
       },
       "extension.optTrans.chatBackHelp": {
-        "source": "Only text that can be inserted into the composer is automatically back-translated, not ordinary answers.",
+        "source": "Automatically back-translates only text you can insert into the chat box, not general answers, into the active language pack’s language.",
         "context": [
           "entrypoints/options"
         ],
@@ -33669,6 +33680,31 @@
         "source": "Unassigned translations are not included in this account’s count. Clearing prevents its matching older translations from returning.",
         "context": [
           "translation cache settings"
+        ],
+        "parameters": {}
+      },
+      "extension.optTrans.targetHelp": {
+        "source": "AI translation uses {language}, the active language pack’s language. Immersive Translate uses its own language settings.",
+        "context": [
+          "entrypoints/options"
+        ],
+        "parameters": {
+          "language": "string"
+        }
+      },
+      "extension.optTrans.chatLanguageHelp": {
+        "source": "Replies meant for the customer follow your current request and conversation context. If the language is unclear, the assistant uses {language}, the active language pack’s language.",
+        "context": [
+          "entrypoints/options"
+        ],
+        "parameters": {
+          "language": "string"
+        }
+      },
+      "extension.optError.languageChanged": {
+        "source": "Language settings changed. Please try again.",
+        "context": [
+          "entrypoints/options"
         ],
         "parameters": {}
       }

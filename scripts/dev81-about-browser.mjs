@@ -11,6 +11,7 @@ const evidence=process.env.VGEN_VISUAL_DIR;
 const platforms=['https://space.bilibili.com/17409970','https://vgen.co/Nekori_Net','https://github.com/Nekori347'];
 const project='https://github.com/Nekori347/VGenToolNya', outbound=[...platforms,project+'/issues',project];
 const requested=[];
+const avatarURL='https://raw.githubusercontent.com/Nekori347/VGenToolNya/main/public/about/avatar.jpg';
 const ctx=await chromium.launchPersistentContext('',{headless:true,executablePath:process.env.VGEN_TEST_CHROME||chromium.executablePath(),
  viewport:{width:1180,height:820},args:['--disable-extensions-except='+extension,'--load-extension='+extension]});
 const rpc=(page,msg)=>page.evaluate(async m=>{const r=await chrome.runtime.sendMessage(m);if(!r?.ok)throw Error(r?.error);return r.value},msg);
@@ -40,7 +41,8 @@ try{
  const packedLinks=await publicLinks.evaluateAll(links=>links.map(a=>[a.href,a.target,a.rel]));
  assert.deepEqual(packedLinks,[[platforms[0],'_blank','noopener noreferrer'],...outbound.map(link=>[link,'_blank','noopener noreferrer'])]);
  assert.equal(await view.getByText('非 VGen 官方插件',{exact:true}).isVisible(),true);
- assert.deepEqual(requested,[],'Opening About does not make a third-party request');
+ await page.waitForFunction(async()=>!!(await chrome.storage.local.get('aboutAvatarV1')).aboutAvatarV1?.checkedAt);
+ assert.deepEqual(requested,[avatarURL],'About only requests the approved avatar resource');
  await snapshot(page,'01-standalone-zh-light');
  for(let i=0;i<packedLinks.length;i++){
   const hit=ctx.waitForEvent('page');await publicLinks.nth(i).click();const popup=await hit;
@@ -63,10 +65,11 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),382);
  assert.equal(await view.getByText('Projekt-Repository',{exact:true}).isVisible(),true);
  await snapshot(page,'03-standalone-de-382-dark');
- assert.deepEqual(requested,packedLinks.map(([link])=>link),'only explicit outbound navigation');
- console.log('PASS dev.81: shared settings route, zh/en/de, light/dark, 382px bounds, local assets/no background request, six link clicks and exact manifest version.');
+ assert.deepEqual(requested,[avatarURL,...packedLinks.map(([link])=>link)],'only the avatar and explicit outbound navigation');
+ console.log('PASS dev.81: shared settings route, zh/en/de, light/dark, 382px bounds, local fallback and fixed avatar URL, six link clicks and exact manifest version.');
  if(process.argv.includes('--live')){
   await ctx.unroute(/^https?:/);
+  await page.evaluate(()=>chrome.storage.local.remove('aboutAvatarV1'));
   await rpc(page,{type:'save-patch',config:{theme:'light',activeLocalePack:'builtin.zh-CN'}});
   const embedded=await ctx.newPage();
   await embedded.goto(platforms[1],{waitUntil:'domcontentloaded',timeout:20000});
@@ -74,6 +77,7 @@ try{
   const settings=embedded.frameLocator('[data-nya-settings-window] iframe');
   await settings.locator('a[href="#about"]').click({timeout:7000});
   await settings.getByRole('heading',{name:'关于插件',exact:true}).waitFor({timeout:7000});
+  await settings.locator('.sf-about-avatar[src^="data:image/jpeg;base64,"]').waitFor({timeout:10000});
   await settings.locator('.sf-about-avatar').evaluate(i=>i.decode());
   assert.equal(await settings.locator('.sf-about-version').innerText(),version.version_name);
   assert.equal(await settings.locator('.sf-about-issues').getAttribute('href'),project+'/issues');

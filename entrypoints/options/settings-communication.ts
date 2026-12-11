@@ -1,5 +1,5 @@
 import {settingsError} from './settings-errors';
-import {ui} from '../../src/locale/ui-language';
+import {ui,uiLanguageName,uiNumber} from '../../src/locale/ui-language';
 
 import {el,rpc} from '../../src/ui';
 import {appendSettingCopy,appendSettingsSwitch} from './settings-switch';
@@ -33,6 +33,7 @@ export function mountCommunicationSettings(parent:HTMLElement,kind:Action){
  let prompt:HTMLTextAreaElement|undefined,reset:HTMLButtonElement|undefined;
  if(kind==='assistant'){
   caption.textContent=ui('optTrans.chatHelp');
+  node(box,'p',ui('optTrans.chatLanguageHelp',{language:uiLanguageName()}),'sf-ai-help');
   enabled=appendSettingsSwitch(box,ui('optTrans.chatEnable'),ui('optTrans.chatEnableHelp')).input;
   const context=node<HTMLLabelElement>(box,'label','','sf-ai-field');
   node(context,'span',ui('optTrans.chatContext'));
@@ -96,8 +97,9 @@ export function translationSettingsLink(parent:HTMLElement,region:string){
 type CacheMetric={count:number;bytes:number};
 type CacheStatus=CacheMetric & {byBusiness:Partial<Record<Surface,CacheMetric>>;legacy:number;legacyBusiness:Partial<Record<Surface,number>>;account?:string};
 function size(bytes:number){
- if(bytes<1024)return bytes+' B';
- return bytes<1024**2?(bytes/1024).toFixed(1)+' KB':(bytes/1024**2).toFixed(1)+' MB';
+ if(bytes<1024)return uiNumber(bytes,{notation:'standard',minimumFractionDigits:0,maximumFractionDigits:0})+' B';
+ const decimals={notation:'standard',minimumFractionDigits:1,maximumFractionDigits:1} as const;
+ return bytes<1024**2?uiNumber(bytes/1024,decimals)+' KB':uiNumber(bytes/1024**2,decimals)+' MB';
 }
 function mountTranslationCache(parent:HTMLElement){
  const box=node<HTMLElement>(parent,'section','','sf-ai-card');
@@ -152,6 +154,7 @@ function mountTranslationCache(parent:HTMLElement){
 const orderedRegions:Surface[]=['chat','scope','delivery','review','private','background','profile','service'];
 type Choice={patch:Record<string,unknown>;profile:string;surface:Surface};
 function mountTranslationRanges(parent:HTMLElement,renderOrderLegacy:(host:HTMLElement)=>void){
+ node(parent,'p',ui('optTrans.targetHelp',{language:uiLanguageName()}),'sf-ai-help');
  const list=node(parent,'section','','sf-translation-list');
  const views=new Map<Surface,{
   modes:HTMLButtonElement[];extra:HTMLElement;auto:HTMLInputElement;own?:HTMLInputElement;legacy?:HTMLElement;

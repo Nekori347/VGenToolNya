@@ -1,4 +1,5 @@
 import {foreignTranslation} from './locale/isolation';
+import {changesHostSlot} from './host-slot';
 
 const source='data-nya-home-translated-source',output='data-nya-home-translation',vertical='data-nya-home-translation-after';
 const feed='data-nya-home-feed-extra',author='data-nya-home-feed-author-extra';
@@ -33,15 +34,22 @@ function realTranslations(field:HTMLElement){
  for(;adjacent?.matches(foreignTranslation);adjacent=adjacent.nextElementSibling)if(take(adjacent))out.push(adjacent);
  return out;
 }
-function observeSlots(root:HTMLElement,fields:string,changed:(translated:HTMLElement[])=>void){
+function observeSlots(root:HTMLElement,fields:string,changed:(translated:HTMLElement[],owner:HTMLElement|null,previous:HTMLElement|null)=>void,slot?:string){
  let frame=0,disposed=false;
+ let owner:HTMLElement|null=null;
  let active=new Set<HTMLElement>(),outputNodes=new Set<Element>(),after=new Set<HTMLElement>();
  const measure=()=>{
   if(disposed||!root.isConnected)return;
+  const previous=owner;
+  owner=slot?root.querySelector<HTMLElement>(slot):root;
+  if(previous!==owner){
+   if(previous&&previous!==root)resize.unobserve(previous);
+   if(owner&&owner!==root)resize.observe(owner);
+  }
   const next=new Set<HTMLElement>(),nodes=new Set<Element>(),siblings=new Set<HTMLElement>();
   // VGen renders empty native <object> link boundaries. Avoid reading layout (and
   // waking their CSP check) until a real translator output needs this path.
-  if(root.querySelector(foreignTranslation))for(const field of root.querySelectorAll<HTMLElement>(fields)){
+  if(owner?.querySelector(foreignTranslation))for(const field of owner.querySelectorAll<HTMLElement>(fields)){
    const matches=realTranslations(field);
    if(!matches.length||!field.getClientRects().length)continue;
    next.add(field);field.toggleAttribute(source,true);
@@ -53,10 +61,13 @@ function observeSlots(root:HTMLElement,fields:string,changed:(translated:HTMLEle
   for(const field of active)if(!next.has(field))field.removeAttribute(source);
   for(const node of outputNodes)if(!nodes.has(node))node.removeAttribute(output);
   for(const node of after)if(!siblings.has(node))node.removeAttribute(vertical);
-  active=next;outputNodes=nodes;after=siblings;changed([...active]);
+  active=next;outputNodes=nodes;after=siblings;changed([...active],owner,previous);
  };
  const schedule=()=>{if(!frame&&!disposed)frame=requestAnimationFrame(()=>{frame=0;measure()})};
- const mutate=new MutationObserver(schedule);mutate.observe(root,changes);
+ // Watch the stable virtualized tile, not the transient footer. With a footer
+ // mounted, ignore sibling artwork churn unless it can replace the slot.
+ const mutate=new MutationObserver(records=>{if(!slot||changesHostSlot(root,owner,slot,records))schedule()});
+ mutate.observe(root,changes);
  const resize=new ResizeObserver(schedule);resize.observe(root);
  measure();
  return ()=>{disposed=true;mutate.disconnect();resize.disconnect();cancelAnimationFrame(frame);
@@ -69,16 +80,18 @@ function scopedStyle(doc:Document,css:string){
 }
 export const mountHomeFeedCardFlow=(doc:Document)=>scopedStyle(doc,flowCSS);
 export function observeHomeFeedCard(tile:HTMLElement,nativeHeight:number,update:(total:number)=>void){
- const footer=tile.querySelector<HTMLElement>(selector);
- if(!footer)return ()=>{};
  let prior=-1;
- const dispose=observeSlots(footer,bodySlots,fields=>{
-  footer.toggleAttribute(feed,!!fields.length);
-  footer.toggleAttribute(author,fields.some(f=>f.matches('.artistDisplayName,.artistUsername')));
-  const extra=fields.length?Math.max(0,Math.ceil(footer.getBoundingClientRect().height-nativeHeight)):0;
+ let active:HTMLElement|null=null;
+ function clear(footer:HTMLElement|null){footer?.removeAttribute(feed);footer?.removeAttribute(author)}
+ const dispose=observeSlots(tile,bodySlots,(fields,footer,previous)=>{
+  if(previous!==footer)clear(previous);
+  active=footer;
+  footer?.toggleAttribute(feed,!!fields.length);
+  footer?.toggleAttribute(author,fields.some(f=>f.matches('.artistDisplayName,.artistUsername')));
+  const extra=footer&&fields.length?Math.max(0,Math.ceil(footer.getBoundingClientRect().height-nativeHeight)):0;
   if(prior!==extra){prior=extra;update(extra)}
- });
- return ()=>{dispose();footer.removeAttribute(feed);footer.removeAttribute(author)};
+ },selector);
+ return ()=>{dispose();clear(active)};
 }
 
 /** Audited curated homepage preview cards flow naturally; they are not virtual Masonry slots. */

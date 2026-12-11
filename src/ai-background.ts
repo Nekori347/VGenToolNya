@@ -21,6 +21,8 @@ const aiError=(error:Error)=>error instanceof TypeError?'无法连接 AI 服务�
 export function registerAiBackground(){
  type Running={controller:AbortController;target:string;locale:string;kind:ReviewAiKind;action:ReviewAiRequest['action'];automatic?:ReviewAutomatic;chained:boolean;connection:AiConnection};
  const active=new Map<string,Running>();
+ const tabLeases=new Map<number,object>();
+ function tabLease(tab:number){let lease=tabLeases.get(tab);if(!lease){lease={};tabLeases.set(tab,lease)}return lease}
  function stillAllowed(job:Running,s:AiState,locale:string,permitted:boolean){
   const next=connectionFor(s.service),prefs=s.review.business[job.kind],old=job.connection;
   return permitted&&job.locale===locale&&prefs.enabled&&aiTarget(next)===job.target&&next.key===old.key&&
@@ -41,7 +43,11 @@ export function registerAiBackground(){
     chrome.tabs.sendMessage(tab.id!,{type:'review-ai-settings-changed'},{frameId:0})))).catch(()=>{});
  });
  chrome.permissions?.onRemoved?.addListener(()=>{void recheck().catch(()=>{})});
- chrome.tabs?.onRemoved?.addListener(tab=>{for(const [id,job] of active)if(id.startsWith(tab+':'))job.controller.abort()});
+ function abortTab(tab:number){tabLeases.delete(tab);for(const [id,job] of active)if(id.startsWith(tab+':'))job.controller.abort()}
+ chrome.tabs?.onRemoved?.addListener(abortTab);
+ // A reload or full navigation leaves the same tab ID. Do not let the former
+ // document keep spending on a request if its content-side cancel is lost.
+ chrome.tabs?.onUpdated?.addListener((tab,change)=>{if(change.status==='loading')abortTab(tab)});
  const probes=new Map<AiProvider,{key:string;controller:AbortController;task:Promise<AiState>}>();
  function change<T>(doIt:(s:AiState)=>Promise<T>){return writeAiSettings(async()=>doIt(await read()))}
  const snapshot=(s:AiState)=>safeAiStatus(s,(id,key)=>probes.get(id)?.key===key);
@@ -80,6 +86,7 @@ export function registerAiBackground(){
   const page=sender.url?.split(/[?#]/)[0],options=chrome.runtime.getURL('options.html');
   const isSettings=page===options,site=sender.frameId===0&&sender.tab?.id!=null&&page?.startsWith('https://vgen.co/');
   if(!isSettings&&!site)return;
+  const tab=sender.tab?.id,lease=site&&m.type==='review-ai-run'?tabLease(tab):undefined;
   void (async()=>{
    if(setup.includes(m.type)&&!isSettings)throw Error('请在插件设置里操作 AI 服务');
    if(m.type==='review-ai-open'){await chrome.tabs.create({url:options+'#ai/models'+(isAiBusiness(m.businessKind)?'/'+m.businessKind:'')});return}
@@ -166,6 +173,7 @@ export function registerAiBackground(){
     if(!latest.review.business[req.kind].enabled)throw Error('此撰写功能已关闭');
     if(automatic&&!reviewAutomaticFor(latest,connection,req.kind)[automatic as ReviewAutomatic]||m.chainedBack===true&&!latest.review.business[req.kind].autoTranslate)
      throw Error('请在对应业务中启用此自动功能');
+    if(!lease||tabLeases.get(tab)!==lease)throw new DOMException('Request cancelled','AbortError');
     if(active.has(slot))throw Error('相同请求已经在进行');
     const controller=new AbortController(),task=reviewAiTask(req,latest.review,locale);
     const job={controller,target:aiTarget(connection),locale,kind:req.kind,action:req.action,automatic,chained:m.chainedBack===true,connection};

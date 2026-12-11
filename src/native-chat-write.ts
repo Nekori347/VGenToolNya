@@ -17,7 +17,10 @@ export async function applyNativeChatWrite(request:NativeChatWrite):Promise<Nati
  const {account,cid,action,enabled}=request;
  if(!/^[-\w]{1,160}$/.test(account)||cid.length>255||!/^[-\w]+:[-\w!]+$/.test(cid)||
   (action!=='pin'&&action!=='archive')||typeof enabled!=='boolean')return null;
- const source=()=>document.querySelector('[class*="ChatLauncher__OuterContainer"] button:has(svg.chatIcon),.str-chat__channel');
+ // Match the chat bridge: a channel portal can precede the launcher in the
+ // document, even though only the launcher carries the current Redux store.
+ const launcher='[class*="ChatLauncher__OuterContainer"] button:has(svg.chatIcon)';
+ const currentStore=()=>reactStore(document.querySelector(launcher)??document.querySelector('.str-chat__channel'));
  function reactStore(element:Element|null){
   for(let steps=0;element&&steps<8;steps++,element=element.parentElement){
    const keys=Object.getOwnPropertyNames(element);
@@ -28,6 +31,10 @@ export async function applyNativeChatWrite(request:NativeChatWrite):Promise<Nati
    for(let depth=0;fiber&&depth<45;depth++,fiber=fiber.return){
     for(const current of [fiber,fiber.alternate]){
      const store=current?.memoizedProps?.store??current?.pendingProps?.store??current?.memoizedProps?.value?.store;
+     if(store)return store;
+    }
+    for(let context=fiber.dependencies?.firstContext;context;context=context.next){
+     const store=context.memoizedValue?.store;
      if(store)return store;
     }
    }
@@ -59,18 +66,18 @@ export async function applyNativeChatWrite(request:NativeChatWrite):Promise<Nati
   if(cached&&!cached.error)return cached.namespaceObject||cached.exports;
   try{return runtime?.i(id)}catch{return undefined}
  }
- const store=reactStore(source());
+ const store=currentStore();
  if(typeof store?.getState!=='function'||typeof store.dispatch!=='function'||store.getState()?.session?.userID!==account)return null;
  const getClient=()=>store.getState()?.chat?.client||nativeModule(144887)?.v?._instance;
  if(!getClient()||action==='archive'||action==='pin'&&enabled)await loadRuntime();
  const client=getClient();
  const current=()=>{
-  return !!client&&reactStore(source())===store&&store.getState()?.session?.userID===account&&getClient()===client&&
+  return !!client&&currentStore()===store&&store.getState()?.session?.userID===account&&getClient()===client&&
    String(client.userID||client.user?.id||'').trim()===account&&!client.anonymous&&client._hasConnectionID?.()===true;
  };
  if(!current()||typeof client.queryChannels!=='function')return null;
  const cidOf=(ch:any)=>ch?.cid||(ch?.type&&ch?.id?ch.type+':'+ch.id:'');
- const ownMember=(member:any)=>!member||!(member.user_id||member.user?.id)||(member.user_id||member.user?.id)===account;
+ const ownMember=(member:any)=>[member?.user_id,member?.user?.id].every(id=>id==null||id===account);
  const belongs=(ch:any)=>{
   if(cidOf(ch)!==cid||ch?.getClient?.()!==client||!ownMember(ch.state?.membership))return false;
   const members=Object.values(ch.state?.members??{}).map((m:any)=>m?.user?.id||m?.user_id);
@@ -102,12 +109,21 @@ export async function applyNativeChatWrite(request:NativeChatWrite):Promise<Nati
   if(action==='archive'&&typeof deduction!=='function')return null;
   const method=action==='pin'?(enabled?'pin':'unpin'):(enabled?'archive':'unarchive');
   if(!current()||!belongs(channel)||typeof channel[method]!=='function')return null;
-  const before=channel.state.membership;
-  const result=await channel[method]();
+  const field=action==='pin'?'pinned_at':'archived_at';
+  const before=channel.state.membership?.[field];
+  const result=await channel[method]({user_id:account});
   if(!current()||!belongs(channel))return null;
   const member=result?.channel_member??result;
-  if(channel.state.membership===before&&member&&typeof member==='object'&&ownMember(member)&&
-    Object.hasOwn(member,action==='pin'?'pinned_at':'archived_at'))channel.state.membership={...before,...member};
+  // The deployed SDK returns the member directly and does not mutate local
+  // state in the HTTP path. A concurrent member event may change other fields.
+  // Adopt only the confirmed field, and never overwrite a newer target value.
+  const unchanged=Object.is(channel.state.membership?.[field],before);
+  const confirmedField=member?.[field];
+  const confirmedEnabled=action==='pin'?!!(new Date(confirmedField||0).getTime()||0):!!confirmedField;
+  if(unchanged&&member&&typeof member==='object'&&(member.user_id||member.user?.id)===account&&
+    ownMember(member)&&Object.hasOwn(member,field)&&confirmedEnabled===enabled){
+   channel.state.membership={...channel.state.membership,[field]:confirmedField};
+  }
   if(!same(read(channel)))channel=await find();
   if(!current()||!belongs(channel))return null;
   const confirmed=read(channel);

@@ -4,9 +4,13 @@ const filter='.swipeableFilters';
 const tag='.filterMenuContainer .filterPillWrapper:not(.prefixPill) .filterMenuLink,.filterMenuContainer .filterPillWrapper.filterMenuLink:not(.prefixPill),.activeFilterItemContainer > .filterMenuLink.active';
 const active='data-nya-tag-bilingual', track='data-nya-tag-track', translation='data-nya-tag-translation';
 const size='--nya-tag-track-height';
-const publicFilter='[class*="ServicesScreen__Container"] .scrollableContainer > [class*="FilterScrollTabs__Container"] > .filterMenuContainer > .filterMenu';
-const publicTag=':scope > ul.filterMenuLinks > li.filterMenuLink > a[href^="#"]';
+const publicFilter='[class*="ServicesScreen__Container"] .scrollableContainer [class*="FilterScrollTabs__Container"] .filterMenuContainer .filterMenu';
+// Match native in-page category links within their own track, not the placement of
+// wrappers around the menu, list or label. Other navigation and the rating stay native.
+const publicTag='ul.filterMenuLinks li.filterMenuLink a[href^="#"]:not([href="#"])';
 const publicInline='data-nya-public-inline';
+// The marked translation already occupies its own row. The vendor's separator
+// and paragraph spacing belong to the unadapted layout, not to a category label.
 const bilingualRules=(chip:string,translated:string)=>`${chip}{
  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.1rem;
  box-sizing:border-box;block-size:auto;min-block-size:2rem;inline-size:max-content;max-inline-size:none;flex-shrink:0;
@@ -14,7 +18,9 @@ const bilingualRules=(chip:string,translated:string)=>`${chip}{
 }
 ${chip}:has(.activeFilterIcon){padding-inline:1.8rem}
 ${chip} .activeFilterIcon{position:absolute;inset-inline-end:.38rem;inset-block-start:50%;transform:translateY(-50%);margin:0}
-${translated}{display:block;text-align:center;max-inline-size:none;line-height:1rem;white-space:nowrap;overflow-wrap:normal;font-size:.85em}
+${translated}{display:flex;justify-content:center;align-items:center;text-align:center;max-inline-size:none;line-height:1rem;white-space:nowrap;overflow-wrap:normal;font-size:.85em}
+${translated} > br:first-child{display:none}
+${translated} > .immersive-translate-target-translation-block-wrapper{margin-block:0!important}
 `;
 const portfolioCSS=`
 .swipeableFilters[data-nya-tag-track]{align-items:center}
@@ -34,10 +40,10 @@ ${bilingualRules('.swipeableFilters [data-nya-tag-bilingual].filterMenuLink','.s
 const publicOwner=publicFilter+'[data-nya-tag-track]';
 const publicCSS=`
 ${publicOwner}{min-inline-size:0}
-${publicOwner} > .filterMenuLinks{align-items:center;min-inline-size:0}
-${publicOwner} > .filterMenuLinks > .filterMenuLink:has(> [data-nya-tag-bilingual]){block-size:auto;flex:none}
+${publicOwner} .filterMenuLinks{align-items:center;min-inline-size:0}
+${publicOwner} .filterMenuLinks .filterMenuLink:has(a[data-nya-tag-bilingual]){block-size:auto;flex:none}
 ${publicOwner}[data-nya-public-inline] > .filtersPrefix{align-self:flex-start;flex:none;margin-block-start:calc((var(--nya-tag-track-height,2rem) - 2rem)/2)}
-${bilingualRules(publicOwner+' > .filterMenuLinks > .filterMenuLink > a[data-nya-tag-bilingual]',publicOwner+' > .filterMenuLinks [data-nya-tag-translation]')}
+${bilingualRules(publicOwner+' a[data-nya-tag-bilingual]',publicOwner+' a[data-nya-tag-bilingual] [data-nya-tag-translation]')}
 `;
 
 function visible(node:Element){
@@ -102,6 +108,7 @@ function observeFilterTranslations(scope:HTMLElement,surface:Surface):()=>void{
   if(!scope.contains(section)){reset(section);return}
   const old=known.get(section)??new Map(), next=new Map<HTMLElement,Set<HTMLElement>>();
   for(const chip of section.querySelectorAll<HTMLElement>(chipSelector)){
+   if(publicProfile&&chip.closest('.filterMenu')!==section)continue;
    const nodes=output(chip);
    if(!nodes.length||!originalPresent(chip))continue;
    const translated=new Set(nodes);next.set(chip,translated);

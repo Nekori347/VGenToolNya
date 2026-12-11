@@ -12,6 +12,7 @@ const evidence=process.env.VGEN_VISUAL_DIR;
 const fakeSite='<!doctype html><meta charset="utf-8"><header class="Navbar__Fixture">Anonymous VGen test fixture</header>'+
  '<script>window.fixtureAccount="fixture-account-a";document.querySelector("header").__reactProps$fixture={store:{getState:()=>({session:{userID:window.fixtureAccount}})}};</script>';
 const version=async dir=>JSON.parse(await fs.readFile(path.join(dir,'manifest.json'),'utf8')).version;
+const release=async dir=>JSON.parse(await fs.readFile(path.join(dir,'manifest.json'),'utf8')).version_name;
 const rpc=async(p,type,extra={})=>{
  const data=await p.evaluate(input=>chrome.runtime.sendMessage(input),{type,...extra});
  if(!data?.ok)throw Error(type+': '+data?.error);return data.value;
@@ -56,19 +57,28 @@ try{
  const b=await translationIdentity('fixture-account-b','fixture-region','chat','input A','en-US');
  const bNext=await translationIdentity('fixture-account-b','fixture-region','chat','input B','en-US');
  const lang=await translationIdentity('fixture-account-a','fixture-region','chat','input A','de-DE');
+ const priorVersion=await release(older),nextVersion=await release(newer);
+ // On Beta 2 or later, prove that an already claimed IndexedDB record (not only
+ // a record from the legacy storage list) survives the same-folder update.
+ const warm=priorVersion==='0.3.0-beta.1'?null:await translationIdentity('fixture-account-c','fixture-region','chat','warm before upgrade','en-US');
  await p.evaluate(legacy=>chrome.storage.local.set({
    aiServiceLocalV1:{provider:'deepseek',providers:{deepseek:{key:'SYNTHETIC-OLD-KEY',defaultModel:'fixture-base-model',translationModel:'fixture-translator'}}},
    aiReviewLocalV1:{corePrompt:'Synthetic core preference',reviewPrompt:'Synthetic review style',business:{review:{enabled:true,autoGenerate:false,autoTranslate:false},delivery:{enabled:true,autoTranslate:true}},grants:{}},
    chatAiLocalV1:{prefs:{enabled:true,contextTurns:16,prompt:'Synthetic chat style',translationPrompt:'Synthetic glossary',translate:{chat:'ai'},autoTranslate:{chat:false},autoBack:false},grants:{}},
    communicationTranslationsV1:Object.fromEntries(legacy.map(([key,value])=>[key,{surface:'chat',value,used:Date.now()}])),
- }),[[a.key,'translation A'],[b.key,'translation other account'],[bNext.key,'another previously translated line'],[lang.key,'translation changed language']]);
+ }),[[a.key,'translation A'],[b.key,'translation other account'],[bNext.key,'another previously translated line'],[lang.key,'translation changed language'],...(warm?[[warm.key,'pre-upgrade IndexedDB']]:[])]);
+ if(warm){
+  const before=await syntheticSite();
+  assert.equal(await before.lookup('fixture-account-c','warm before upgrade'),'pre-upgrade IndexedDB');
+  await before.page.close();
+ }
  const manager=await c.newPage();await manager.goto('chrome://extensions/');
  const dev=manager.locator('extensions-toolbar #devMode');await dev.waitFor();
  if(!await dev.evaluate(e=>e.checked))await dev.click();
  const item=manager.locator('extensions-item').filter({hasText:'VGenToolNya'});
  const reload=item.locator('#dev-reload-button');await reload.waitFor();
  await fs.cp(newer,install,{recursive:true,force:true});await reload.click();
- await poll(async()=>await item.evaluate(e=>e.data?.state==='ENABLED'&&e.data?.version==='0.3.0-beta.2'),'real Chrome accepted Beta 2 Reload');
+ await poll(async()=>await item.evaluate((e,version)=>e.data?.state==='ENABLED'&&e.data?.version===version,nextVersion),'real Chrome accepted '+nextVersion+' Reload');
  p=await open();assert.deepEqual(await p.evaluate(()=>[chrome.runtime.id,chrome.runtime.getManifest().version]),[id,await version(newer)]);
  const config=await rpc(p,'load');assert.equal(config.clients[0].note,'A synthetic note');assert.equal(config.presets[0].id,'fixture-preset');
  await photo(p,'01-data-dark');
@@ -81,6 +91,7 @@ try{
  assert.equal(saved.ai.service.models.deepseek.defaultModel,'fixture-base-model');
  assert.doesNotMatch(JSON.stringify(saved),/SYNTHETIC-OLD-KEY|translation A|translation other account|"grants"|"catalog"/);
  const fixture=await syntheticSite();
+ if(warm)assert.equal(await fixture.lookup('fixture-account-c','warm before upgrade'),'pre-upgrade IndexedDB');
  const cache=await open('translation/cache');
  await cache.getByText(/Unassigned translations are not included in this account/).waitFor();
  assert.equal(await cache.locator('[data-cache-key="chat"]').isEnabled(),true,'Legacy-only current account can choose to clear');
@@ -158,7 +169,7 @@ try{
  assert.equal(await cacheAgain.evaluate(()=>document.documentElement.scrollWidth),382);
  await photo(cacheAgain,'04-cache-narrow-light');
  assert.ok(!requests.some(host=>host==='api.deepseek.com'||host==='api.openai.com'));
- console.log('PASS actual Chrome Beta 1 -> Beta 2 on same folder/ID, visible cross-tab backup import/reset, no credentials/consents export, migration by exact ID and account scope, restart retained data and no AI calls.');
+ console.log('PASS actual Chrome '+priorVersion+' -> '+nextVersion+' on same folder/ID, visible cross-tab backup import/reset, no credentials/consents export, migration by exact ID and account scope, restart retained data and no AI calls.');
 }finally{
  await c?.close();
  if(path.dirname(work)===os.tmpdir()&&path.basename(work).startsWith(prefix))await fs.rm(work,{force:true,recursive:true,maxRetries:4});

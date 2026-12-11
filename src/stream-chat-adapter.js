@@ -98,11 +98,17 @@ export class StreamChatAdapter {
         const latest = channel.state?.latestMessages || [];
         for (const [,message] of rows) readGate?.rememberMessage(cid, message);
         for (const message of latest.length ? latest : rows.map(([,message])=>message)) readGate?.observeLatest(cid, message);
+        const account = streamSelfId(channel.getClient?.());
         let decorated = 0;
         for (const [element,message] of rows) {
             if (!message || message.type==='system' || message.type==='deleted') {element.dataset.nyaRowFallback='';continue}
             const state = readGate?.readStatus(channel, message) || { direction: 'unknown', status: 'unknown' };
-            decorateChatMessage(element, message, settings, state, () => onManualRead?.(cid, channel), readGate?.confirmations.has(cid) ?? false, this.documentObject);
+            decorateChatMessage(element, message, settings, state, () => {
+                const current = this.findChannel();
+                if (element.isConnected && this.surface.contains(element) && current === channel && account &&
+                    streamSelfId(current.getClient?.()) === account && messageFromElement(element, current)?.id === message.id)
+                    onManualRead?.(cid, current);
+            }, readGate?.confirmations.has(cid) ?? false, this.documentObject);
             decorated += 1;
         }
         return { cid, messages: decorated };
@@ -141,7 +147,20 @@ export function decorateChatMessage(element, message, settings, state, manualRea
             if(timestamp.closest(MESSAGE_SELECTOR)&&!element.contains(timestamp))continue;
             timestamp.toggleAttribute('data-nya-native-time',settings.showTimestamps&&messageTime(message)!==null);
         }
-        if (element.dataset.vgenNyaChatSignature === signature && (!protectedUnread&&!decoration||marker) && (!(settings.showSeen||settings.showTimestamps)||hasMeta)) return;
+        const bindRead = () => {
+            marker.onclick = event => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (event.isTrusted && !marker.disabled && marker.parentElement === element.querySelector('.str-chat__message-bubble')) manualRead();
+            };
+        };
+        if (element.dataset.vgenNyaChatSignature === signature &&
+            (!protectedUnread&&!decoration||marker?.parentElement===bubble) &&
+            (!(settings.showSeen||settings.showTimestamps)||hasMeta)) {
+            // An unchanged painted row can now belong to a replacement channel.
+            if (marker) bindRead();
+            return;
+        }
         element.dataset.vgenNyaChatSignature = signature;
         group.dataset.vgenNyaMessageSide = state.direction;
         if (protectedUnread || decoration) {
@@ -163,11 +182,7 @@ export function decorateChatMessage(element, message, settings, state, manualRea
                 : (state.direction === 'incoming' ? labels.readByMe || '我已读' : labels.readByOther || '对方已读');
             marker.setAttribute('aria-label', marker.title);
             marker.setAttribute('aria-busy', String(protectedUnread && confirming));
-            marker.onclick = event => {
-                event.preventDefault();
-                event.stopPropagation();
-                if (event.isTrusted && !marker.disabled) manualRead();
-            };
+            bindRead();
         } else marker?.remove();
         element.toggleAttribute('data-vgen-nya-managed-read',settings.showSeen);
         element.toggleAttribute('data-vgen-nya-managed-time',settings.showTimestamps&&messageTime(message)!==null);

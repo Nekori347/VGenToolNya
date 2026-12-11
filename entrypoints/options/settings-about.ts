@@ -1,3 +1,4 @@
+import {refreshAboutAvatar} from '../../src/about-avatar';
 import {buildLabel} from '../../src/build-info';
 import {createActionIcon,labelIcon} from '../../src/icons';
 import {ui} from '../../src/locale/ui-language';
@@ -25,6 +26,7 @@ export function mountAboutSettings(host:HTMLElement){
  const profile=external(identity,channels[0].url);profile.className='sf-about-avatar-link';
  profile.setAttribute('aria-label',tr('bilibiliProfile'));
  const avatar=el('img','',profile);avatar.className='sf-about-avatar';avatar.alt='';avatar.src=asset('avatar.jpg');
+ const refreshAvatar=refreshAboutAvatar(avatar);
  el('h2',id,identity).className='sf-about-name';
  const row=el('ul','',author);row.className='sf-about-platforms';
  for(const channel of channels){
@@ -51,7 +53,10 @@ export function mountAboutSettings(host:HTMLElement){
  const version=el('p',manifest.version_name||buildLabel||manifest.version,headings);version.className='sf-about-version';
  el('p',tr('description'),information).className='sf-about-description';
  mountReleaseUpdate(information);
- host.addEventListener('nya-release-update-show',()=>information.dispatchEvent(new Event('nya-release-update-show')));
+ host.addEventListener('nya-release-update-show',()=>{
+  information.dispatchEvent(new Event('nya-release-update-show'));
+  void refreshAvatar();
+ });
  const repository=external(information,project);repository.className='sf-about-link sf-about-repository';
  labelIcon(repository,'archive',tr('repository'));repository.append(createActionIcon(document,'external'));
  el('p',tr('unofficial'),view).className='sf-about-legal';

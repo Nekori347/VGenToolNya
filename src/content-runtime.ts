@@ -399,6 +399,12 @@ export async function installContent(ctx:ContentScriptContext,setChatEntry:(hand
  });
  applyConfig=apply;
  apply();
- ctx.setInterval(chat.schedule,1500);
+ // Native chat events and explicit actions still run in the background. This
+ // fallback only reconciles an enabled, visible chat workflow.
+ const reconcileChat=()=>{
+  if(!document.hidden&&(cfg.chatListEnhanced||cfg.chatMessageCache||cfg.chatMessageSearch))chat.schedule();
+ };
+ ctx.addEventListener(document,'visibilitychange',reconcileChat);
+ ctx.setInterval(reconcileChat,1500);
 
 }

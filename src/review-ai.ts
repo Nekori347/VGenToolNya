@@ -215,7 +215,7 @@ export function createReviewAi(config:()=>Config,openSettings:(button:HTMLElemen
    display:flex; justify-content:flex-end; margin-block-end:5px;
  }
  `,document.head);
- let available:Availability={ready:false,business:{review:off,private:off,delivery:off,scope:off}},disposed=false,queued=false,statusSeq=0;
+ let available:Availability={ready:false,business:{review:off,private:off,delivery:off,scope:off}},disposed=false,paused=false,queued=false,statusSeq=0;
  const mounted=new Map<HTMLTextAreaElement,NonNullable<ReturnType<typeof field>>>(),tasks=new Map<string,Task>();
  function getTask(key:string,kind:ReviewAiKind){
   if(!key)return {};
@@ -229,7 +229,7 @@ export function createReviewAi(config:()=>Config,openSettings:(button:HTMLElemen
  document.addEventListener('keydown',tabNavigation,true);document.addEventListener('pointerdown',pointerNavigation,true);
  const clean=()=>{for(const m of mounted.values())m.dispose();mounted.clear()};
  function sync(preferencesChanged=false){
-  if(disposed)return;
+  if(disposed||paused)return;
   const targets=new Map<HTMLTextAreaElement,{target:Target;kind:ReviewAiKind}>();
   for(const form of findClientReviewForms(document)){
    if(available.business.review.enabled)targets.set(form.reviewText,{target:{review:form},kind:'review'});
@@ -243,15 +243,18 @@ export function createReviewAi(config:()=>Config,openSettings:(button:HTMLElemen
   for(const [input,{target,kind}] of targets){const m=mounted.get(input);if(m)m.sync(preferencesChanged);else{const added=field(target,kind,config,()=>available,scope=>getTask(scope,kind),openSettings,keyboardEntry);mounted.set(input,added)}}
  }
  function schedule(){if(queued||disposed)return;queued=true;queueMicrotask(()=>{queued=false;sync()})}
- const refresh=()=>{const seq=++statusSeq;void rpc('review-ai-status').then(v=>{if(disposed||seq!==statusSeq)return;available={...v,business:{review:off,private:off,delivery:off,scope:off,...v.business}};for(const kind of kinds)setWritingPointsVisible(kind,available.business[kind].enabled);sync(true)},()=>{})};
+ const refresh=()=>{if(disposed||paused)return;const seq=++statusSeq;void rpc('review-ai-status').then(v=>{if(disposed||paused||seq!==statusSeq)return;available={...v,business:{review:off,private:off,delivery:off,scope:off,...v.business}};for(const kind of kinds)setWritingPointsVisible(kind,available.business[kind].enabled);sync(true)},()=>{})};
  const wake=()=>{if(!document.hidden)refresh()};
+ const pageHidden=()=>{paused=true;statusSeq++;clean()};
+ const pageRestored=(event:PageTransitionEvent)=>{if(event.persisted){paused=false;refresh();schedule()}};
  const changed=(message:{type?:string})=>{if(message?.type==='review-ai-settings-changed')refresh()};
  const osTheme=matchMedia('(prefers-color-scheme: dark)');osTheme.addEventListener('change',schedule);
  window.addEventListener('focus',wake);document.addEventListener('visibilitychange',wake);chrome.runtime.onMessage.addListener(changed);
+ window.addEventListener('pagehide',pageHidden);window.addEventListener('pageshow',pageRestored);
  refresh();sync();
  return {sync,changes(records:MutationRecord[]){
   if(records.some(r=>r.target instanceof Element&&!r.target.closest('[data-nya]')&&(r.target===document.documentElement||r.target===document.body&&r.type==='attributes'||r.target.closest(nativeRoot)||[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&(n.matches(nativeRoot)||n.querySelector(nativeRoot))))))schedule()
- },route(){clean();schedule()},dispose(){disposed=true;for(const kind of kinds)setWritingPointsVisible(kind,false);document.removeEventListener('keydown',tabNavigation,true);document.removeEventListener('pointerdown',pointerNavigation,true);clean();layout.remove();osTheme.removeEventListener('change',schedule);window.removeEventListener('focus',wake);document.removeEventListener('visibilitychange',wake);chrome.runtime.onMessage.removeListener(changed)}};
+ },route(){clean();schedule()},dispose(){disposed=true;for(const kind of kinds)setWritingPointsVisible(kind,false);document.removeEventListener('keydown',tabNavigation,true);document.removeEventListener('pointerdown',pointerNavigation,true);clean();layout.remove();osTheme.removeEventListener('change',schedule);window.removeEventListener('focus',wake);document.removeEventListener('visibilitychange',wake);window.removeEventListener('pagehide',pageHidden);window.removeEventListener('pageshow',pageRestored);chrome.runtime.onMessage.removeListener(changed)}};
 }
 
 

@@ -1,4 +1,5 @@
 import {foreignTranslation,protectOwnUI} from './locale/isolation';
+import {changesHostSlot} from './host-slot';
 
 export const portfolioTitleSelector='.showcaseListing .titleContainer > p.title';
 const titleFlag='data-nya-portfolio-title';
@@ -22,13 +23,25 @@ export function mountTitleStyle(doc:Document){
  doc.head.append(sheet);return ()=>sheet.remove();
 }
 export function observePortfolioTitle(tile:HTMLElement,updated:(extra:number)=>void){
- const title=tile.querySelector<HTMLElement>(portfolioTitleSelector);
- if(!title){updated(0);return ()=>{}}
- const owner=title.parentElement;
+ let title:HTMLElement|null=null,owner:HTMLElement|null=null;
  const marked=new Set<Element>();
- let frame=0,extra=-1;
+ let frame=0,extra=-1,disposed=false;
+ function report(next:number){if(next!==extra){extra=next;updated(next)}}
+ function release(){
+  if(title){resize.unobserve(title);title.removeAttribute(titleFlag)}
+  if(owner&&owner!==title)resize.unobserve(owner);
+  for(const node of marked)node.removeAttribute(translationFlag);
+  marked.clear();
+ }
  function measure(){
-  if(!title.isConnected)return;
+  if(disposed||!tile.isConnected)return;
+  const found=tile.querySelector<HTMLElement>(portfolioTitleSelector);
+  const nextOwner=found?.parentElement??null;
+  if(found!==title||nextOwner!==owner){
+   release();title=found;owner=nextOwner;
+   if(title){title.setAttribute(titleFlag,'allow');resize.observe(title);if(owner)resize.observe(owner)}
+  }
+  if(!title){report(0);return}
   const {inner,adjacent}=translations(title);
   const group=new Set([...inner,...adjacent]);
   for(const node of marked)if(!group.has(node)){node.removeAttribute(translationFlag);marked.delete(node)}
@@ -40,24 +53,15 @@ export function observePortfolioTitle(tile:HTMLElement,updated:(extra:number)=>v
    const css=getComputedStyle(node);return sum+node.offsetHeight+(parseFloat(css.marginBlockStart)||0)+(parseFloat(css.marginBlockEnd)||0);
   },0);
   const next=Math.max(0,Math.round(height+siblings));
-  if(next!==extra){extra=next;updated(next)}
+  report(next);
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;measure()})}
- title.setAttribute(titleFlag,'allow');
- const observer=new MutationObserver(records=>{
-  if(records.some(record=>record.type!=='attributes'||(record.target!==title&&record.target!==owner&&
-   (record.attributeName!=='class'||(record.target as Element).matches(foreignTranslation+','+extensionMark)))))schedule();
- });
- observer.observe(owner,{subtree:true,childList:true,characterData:true,attributes:true,
+ const observer=new MutationObserver(records=>{if(changesHostSlot(tile,title,portfolioTitleSelector,records,owner))schedule()});
+ observer.observe(tile,{subtree:true,childList:true,characterData:true,attributes:true,
   attributeFilter:['class','data-immersive-translate-translation-element-mark','data-immersive-translate-translation-element']});
  const resize=new ResizeObserver(schedule);
- resize.observe(title);resize.observe(owner);
  measure();
- return ()=>{
-  resize.disconnect();observer.disconnect();cancelAnimationFrame(frame);
-  title.removeAttribute(titleFlag);
-  for(const node of marked)node.removeAttribute(translationFlag);
- };
+ return ()=>{disposed=true;observer.disconnect();cancelAnimationFrame(frame);release();resize.disconnect()};
 }
 
 

@@ -2,6 +2,32 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createPortfolioSession,moveByTarget,moveBySlot,insertionIndex} from '../src/portfolio-order.ts';
 import {insertionSlot} from '../src/portfolio-geometry.ts';
+import {findMasonryFactory} from '../src/portfolio-module.ts';
+
+const renamedMasonry=ctx=>{
+ const virtualizer=ctx.i(463044),react=ctx.i(191788);
+ const component=react.forwardRef(({getDimensions,getExtraHeight,estimateSize,getItemKey,columnCount,scrollMargin,renderItem})=>{
+  const grid=virtualizer.s({getDimensions,getExtraHeight,estimateSize,getItemKey,columnCount,scrollMargin});
+  grid.measure();return renderItem(grid.getVirtualItems(),grid.getTotalSize());
+ });
+ ctx.s(['f',0,component],681024);
+};
+const identicalExportUnderAnotherId=(ctx)=>{
+ const virtualizer=ctx.i(463044),react=ctx.i(191788);
+ const component=react.forwardRef(({getDimensions,getExtraHeight,estimateSize,getItemKey,columnCount,scrollMargin,renderItem})=>{
+  const grid=virtualizer.s({getDimensions,getExtraHeight,estimateSize,getItemKey,columnCount,scrollMargin});
+  grid.measure();return renderItem(grid.getVirtualItems(),grid.getTotalSize());
+ });
+ ctx.s(['f',0,component],681031);
+};
+test('Masonry discovery recognizes a renumbered exact layout export without invoking it',()=>{
+ const unrelated=(ctx)=>ctx.s(['f',0,()=>null],584631);
+ const record=['asset-chunk',584631,unrelated,681024,renamedMasonry];
+ assert.deepEqual(findMasonryFactory(record),{id:681024,index:4,factory:renamedMasonry});
+ assert.equal(findMasonryFactory(['asset-chunk',123,renamedMasonry]),undefined);
+ assert.equal(findMasonryFactory(['asset-chunk',681024,renamedMasonry,681031,identicalExportUnderAnotherId]),undefined);
+ assert.equal(findMasonryFactory(['asset-chunk',584631,unrelated]),undefined);
+});
 
 const initial=['tall','short','small','last'];
 const setup=()=>{

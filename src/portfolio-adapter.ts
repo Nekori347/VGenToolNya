@@ -9,9 +9,10 @@ import {animateMasonry,readCardBoxes,gridSelector,liftCard} from './portfolio-mo
 
 import {insertionSlot} from './portfolio-geometry';
 import {mountTitleStyle,observePortfolioTitle} from './portfolio-title';
+import {findMasonryFactory} from './portfolio-module';
 
 // Reads require a known Masonry ABI; new builds must also prove the native reorder write contract.
-const orderReleases=new Set(['8d5ca76','f176102']),moduleId=584631;
+const orderReleases=new Set(['8d5ca76','f176102']);
 const page=()=>location.pathname.replace(/\/$/,'')==='/creator/portfolio';
 const scope='[class*="portfolio__Container"]';
 const nativeDialog='[class*="ReorderShowcasesModal__Container"]';
@@ -211,10 +212,6 @@ function pointer(session:Session,start:PointerEvent,owner:HTMLElement){
  window.addEventListener('blur',()=>done(false),{signal});
  frame=requestAnimationFrame(frameUpdate);
 }
-function isNativeModule(factory:Function){
- const code=Function.prototype.toString.call(factory);
- return ['584631','getVirtualItems()','getTotalSize()','getDimensions','getExtraHeight','estimateSize','getItemKey','columnCount','scrollMargin','renderItem','forwardRef','.i(463044)','.measure()'].every(marker=>code.includes(marker));
-}
 function nativeOrderRoute(entry:unknown[]){
  return entry.slice(1).some(part=>{
   if(typeof part!=='function')return false;
@@ -248,7 +245,7 @@ export function installPortfolioAdapter(){
  const win=window as Window&{TURBOPACK?:{push:Function}};
  const old=Object.getOwnPropertyDescriptor(win,'TURBOPACK');
  if(old&&!old.configurable)return (_:Options)=>{};
- const seen=new WeakSet<object>(),wrapped=new WeakMap<Function,Function>();
+ const seen=new WeakSet<object>(),wrapped=new WeakMap<Function,Map<string,Function>>();
  let loader=win.TURBOPACK,homeMeasureContext:any;
  const provenOrderRoutes=new Set(orderReleases);
  const wrap=(context:any, original:any,writable:()=>boolean)=>{
@@ -397,12 +394,12 @@ export function installPortfolioAdapter(){
   const release=nativeChunkRelease(entry);if(!release)return entry;
   if(!provenOrderRoutes.has(release)&&nativeOrderRoute(entry))provenOrderRoutes.add(release);
   entry=tapClientReviewChatChunk(tapClientReviewChunk(interceptNoticeChunk(entry,release)));
-  const index=entry.indexOf(moduleId,1);
-  if(index<1)return entry;
-  let end=index+1;while(end<entry.length&&typeof entry[end]!=='function')end++;
-  const factory=entry[end];
-  if(typeof factory!=='function'||!isNativeModule(factory))return entry;
-  let next=wrapped.get(factory);
+  const found=findMasonryFactory(entry);
+  if(!found)return entry;
+  const {id:moduleId,index:factoryIndex,factory}=found,slot=release+':'+moduleId;
+  let registered=wrapped.get(factory);
+  if(!registered){registered=new Map();wrapped.set(factory,registered)}
+  let next=registered.get(slot);
   if(!next){
    next=function(context:any,...rest:any[]){
     let react:any;
@@ -432,9 +429,9 @@ export function installPortfolioAdapter(){
      const value=base[key];return typeof value==='function'?value.bind(base):value;
     }}),...rest);
    };
-   wrapped.set(factory,next);
+    registered.set(slot,next);
   }
-  const copy=entry.slice();copy[end]=next;return copy;
+  const copy=entry.slice();copy[factoryIndex]=next;return copy;
  }
  const hook=(obj:any)=>{
   if(!obj||typeof obj.push!=='function'||seen.has(obj))return;
