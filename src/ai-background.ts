@@ -6,6 +6,7 @@ import {isAiProvider,providerOrigin,type AiProvider} from './ai-providers';
 import {reviewAiTask,type ReviewAiKind,type ReviewAiRequest} from './review-ai-service';
 import {aiPromptLimit} from './ai-prompts';
 import {supportsAutoGeneration,isAiBusiness} from './ai-business';
+import {aiSettingsSettled,writeAiSettings} from './ai-settings-queue';
 
 const setup=['ai-service-status','ai-service-save','ai-service-clear','ai-service-test','ai-review-save'];
 const content=['review-ai-status','review-ai-open','review-ai-run','review-ai-cancel'];
@@ -14,23 +15,35 @@ async function read(){return readAiState(await chrome.storage.local.get(aiStorag
 async function write(s:AiState){
  await chrome.storage.local.set({[aiServiceKey]:s.service,[aiReviewKey]:s.review});
  const prior=await chrome.storage.local.get(legacyAiKey);if(Object.hasOwn(prior,legacyAiKey))await chrome.storage.local.remove(legacyAiKey);
- const tabs=await chrome.tabs.query({url:'https://vgen.co/*'});
- for(const tab of tabs)if(tab.id!=null)void chrome.tabs.sendMessage(tab.id,{type:'review-ai-settings-changed'},{frameId:0}).catch(()=>{});
 }
 const requestID=/^[0-9a-f-]{36}$/i;
 const aiError=(error:Error)=>error instanceof TypeError?'无法连接 AI 服务商':error?.name==='TimeoutError'?'AI 请求超时':error?.name==='AbortError'?'已取消 AI 请求':error?.message||'AI 请求失败';
 export function registerAiBackground(){
- type Running={controller:AbortController;target:string;locale:string;kind:ReviewAiKind;action:ReviewAiRequest['action'];automatic?:ReviewAutomatic};
+ type Running={controller:AbortController;target:string;locale:string;kind:ReviewAiKind;action:ReviewAiRequest['action'];automatic?:ReviewAutomatic;chained:boolean;connection:AiConnection};
  const active=new Map<string,Running>();
- chrome.storage.onChanged?.addListener((changes,area)=>{
-  if(area!=='local'||!changes.userSettings&&!changes.userResources)return;
-  void readActiveUserLocale().then(locale=>{for(const job of active.values())if(job.locale!==locale)job.controller.abort()}).catch(()=>{});
- });
- const probes=new Map<AiProvider,{key:string;controller:AbortController;task:Promise<AiState>}>();
- let saves=Promise.resolve<unknown>(undefined);
- function change<T>(doIt:(s:AiState)=>Promise<T>){
-  const task=saves.then(async()=>doIt(await read()));saves=task.catch(()=>{});return task;
+ function stillAllowed(job:Running,s:AiState,locale:string,permitted:boolean){
+  const next=connectionFor(s.service),prefs=s.review.business[job.kind],old=job.connection;
+  return permitted&&job.locale===locale&&prefs.enabled&&aiTarget(next)===job.target&&next.key===old.key&&
+   (job.action==='back'?(next.translationModel||next.defaultModel)===(old.translationModel||old.defaultModel):next.defaultModel===old.defaultModel)&&
+   (!job.automatic||reviewAutomaticFor(s,next,job.kind)[job.automatic])&&(!job.chained||prefs.autoTranslate);
  }
+ async function recheck(){
+  if(!active.size)return;
+  const [state,locale]=await Promise.all([read(),readActiveUserLocale()]);
+  const permission=await authorize(connectionFor(state.service));
+  for(const job of active.values())if(!stillAllowed(job,state,locale,permission))job.controller.abort();
+ }
+ chrome.storage.onChanged?.addListener((changes,area)=>{
+  if(area!=='local'||!changes.userSettings&&!changes.userResources&&!changes[aiServiceKey]&&!changes[aiReviewKey])return;
+  void recheck().catch(()=>{});
+  if(changes[aiServiceKey]||changes[aiReviewKey])
+   void chrome.tabs?.query?.({url:'https://vgen.co/*'}).then(tabs=>Promise.allSettled(tabs.filter(tab=>tab.id!=null).map(tab=>
+    chrome.tabs.sendMessage(tab.id!,{type:'review-ai-settings-changed'},{frameId:0})))).catch(()=>{});
+ });
+ chrome.permissions?.onRemoved?.addListener(()=>{void recheck().catch(()=>{})});
+ chrome.tabs?.onRemoved?.addListener(tab=>{for(const [id,job] of active)if(id.startsWith(tab+':'))job.controller.abort()});
+ const probes=new Map<AiProvider,{key:string;controller:AbortController;task:Promise<AiState>}>();
+ function change<T>(doIt:(s:AiState)=>Promise<T>){return writeAiSettings(async()=>doIt(await read()))}
  const snapshot=(s:AiState)=>safeAiStatus(s,(id,key)=>probes.get(id)?.key===key);
  const authorize=async(c:ReturnType<typeof connectionFor>)=>!!c.base&&chrome.permissions.contains({origins:[providerOrigin(c.provider)]});
  function abortMatching(target:string,kind?:ReviewAutomatic){
@@ -118,7 +131,7 @@ export function registerAiBackground(){
     for(const k of ['corePrompt','reviewPrompt','privatePrompt','deliveryPrompt','scopePrompt'] as const)if(typeof v[k]==='string')s.review[k]=aiString(v[k],aiPromptLimit[k]);
     await write(s);return snapshot(s);
    });
-   await saves;
+   await aiSettingsSettled();
    const s=await read(),cfg=connectionFor(s.service);
    if(m.type==='ai-service-status'||m.type==='review-ai-status'&&isSettings)return snapshot(s);
    if(m.type==='ai-service-test'){
@@ -136,7 +149,7 @@ export function registerAiBackground(){
    }
    if(!site)throw Error('请在 VGen 委托页面操作');
    if(typeof m.id!=='string'||!requestID.test(m.id))throw Error('无效的请求标识');
-   const slot=sender.tab!.id+':'+m.id;
+   const slot=sender.tab!.id+':'+(sender.documentId||'main')+':'+m.id;
    if(m.type==='review-ai-cancel'){active.get(slot)?.controller.abort();return}
    const locale=await readActiveUserLocale();
    assertAiRequestLocale(m.locale,locale);
@@ -146,7 +159,7 @@ export function registerAiBackground(){
    if(automatic!==undefined&&automatic!=='prefill'&&automatic!=='editBack')throw Error('无效的自动请求');
    if(automatic==='prefill'&&(!supportsAutoGeneration(req.kind)||req.action!=='generate')||automatic==='editBack'&&req.action!=='back'||m.chainedBack===true&&req.action!=='back')throw Error('无效的自动请求');
    if(!await authorize(cfg))throw Error('请先授权对应的服务商地址');
-   const {controller,task,connection}=await change(async latest=>{
+   const {controller,task,connection,job}=await change(async latest=>{
     assertAiRequestLocale(locale,await readActiveUserLocale());
     const connection=connectionFor(latest.service);
     if(!aiConnectionReady(connection)||cfg.key!==connection.key||aiTarget(cfg)!==aiTarget(connection))throw Error('AI 服务已变更，请重新尝试');
@@ -155,10 +168,18 @@ export function registerAiBackground(){
      throw Error('请在对应业务中启用此自动功能');
     if(active.has(slot))throw Error('相同请求已经在进行');
     const controller=new AbortController(),task=reviewAiTask(req,latest.review,locale);
-    active.set(slot,{controller,target:aiTarget(connection),locale,kind:req.kind,action:req.action,automatic});
-    return {controller,task,connection};
+    const job={controller,target:aiTarget(connection),locale,kind:req.kind,action:req.action,automatic,chained:m.chainedBack===true,connection};
+    active.set(slot,job);
+    return {controller,task,connection,job};
    });
-   try{controller.signal.throwIfAborted();const text=await requestAiText(task,connection,{signal:controller.signal});controller.signal.throwIfAborted();assertAiRequestLocale(locale,await readActiveUserLocale());controller.signal.throwIfAborted();return text}finally{active.delete(slot)}
+   try{
+    controller.signal.throwIfAborted();
+    const text=await requestAiText(task,connection,{signal:controller.signal});
+    const [latest,latestLocale,allowed]=await Promise.all([read(),readActiveUserLocale(),authorize(connection)]);
+    if(!stillAllowed(job,latest,latestLocale,allowed))controller.abort();
+    controller.signal.throwIfAborted();
+    return text;
+   }finally{active.delete(slot)}
   })().then(value=>reply({ok:true,value}),error=>reply({ok:false,error:aiError(error)}));
   return true;
  });

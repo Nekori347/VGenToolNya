@@ -242,11 +242,11 @@
     "extension.options57.item.rowHeight": "Card height",
     "extension.options57.desc.rowHeight": "Adjust the height of an individual contact card.",
     "extension.options57.item.exportData": "Export backup",
-    "extension.options57.desc.exportData": "Save settings, contacts, presets, language packs, and hidden conversation records as JSON.",
+    "extension.options57.desc.exportData": "Save settings, AI models and prompts, and personal resources as JSON.",
     "extension.options57.item.importData": "Import backup",
     "extension.options57.desc.importData": "Restore a current backup or import data from the legacy script.",
     "extension.options57.item.resetData": "Restore defaults",
-    "extension.options57.desc.resetData": "Restore general settings to their defaults. Personal resources, local records, and AI settings are preserved.",
+    "extension.options57.desc.resetData": "Restore general and AI behavior preferences. Models, keys, prompts, and local data are kept.",
     "extension.options57.item.clearRecords": "Clear local message history",
     "extension.options57.desc.clearRecords": "Free the storage used by the current account’s local history.",
     "extension.options57.item.diag": "Diagnostic log",
@@ -2943,7 +2943,7 @@
     "extension.userData.hidden": "Shelved conversations: {count}",
     "extension.userData.legacyConfirm": "Import the selected legacy backup or resources?",
     "extension.userData.reset": "Restore default settings",
-    "extension.userData.resetConfirm": "Restore general settings to their defaults? Lists, presets, tags, language packs, local organization, and AI settings are preserved.",
+    "extension.userData.resetConfirm": "Restore general and AI behavior preferences to defaults? Models, API keys, prompts, resources, and cached records will be kept. This does not turn on new AI automation.",
     "extension.userCopy.shortcuts": "Quick tools",
     "extension.userCopy.setting": "Quick copy user information",
     "extension.userCopy.hint": "Show profile link and user ID copy buttons on order customer cards and chat headers.",
@@ -3809,7 +3809,17 @@
     "extension.releaseUpdate.changelog": "Release notes",
     "extension.releaseUpdate.download": "Download update",
     "extension.releaseUpdate.install": "Extract the ZIP over the existing extension folder, reload it at chrome://extensions, then refresh VGen.",
-    "extension.releaseUpdate.notice": "Update available"
+    "extension.releaseUpdate.notice": "Update available",
+    "extension.userData.ai": "AI provider and models, behavior preferences, and prompts. API keys and automatic-request permissions are not imported.",
+    "extension.userData.invalidAi": "The AI settings section of this backup has an unsupported version or invalid data.",
+    "extension.optTrans.cacheScope": "Manage cache for",
+    "extension.optTrans.cacheScope.current": "Current VGen account",
+    "extension.optTrans.cacheScope.all": "All accounts",
+    "extension.optTrans.cacheScope.unavailable": "Open a signed-in VGen tab to manage its translation cache, or choose All accounts.",
+    "extension.optTrans.cacheUnavailable": "The local translation cache could not be opened. Try reopening the settings.",
+    "extension.optTrans.cacheLegacy": "Unassigned translations kept from the previous version: {count, number}. They are linked to an account only when the same source and target language are seen again.",
+    "extension.optTrans.cacheConfirmScope": "Clear {name} for {scope}?",
+    "extension.optTrans.cacheLegacyCurrent": "Unassigned translations are not included in this account’s count. Clearing prevents its matching older translations from returning."
   },
   "formats": {},
   "typography": {
@@ -5457,7 +5467,7 @@
         "parameters": {}
       },
       "extension.options57.desc.exportData": {
-        "source": "Save settings, contacts, presets, language packs, and hidden conversation records as JSON.",
+        "source": "Save settings, AI models and prompts, and personal resources as JSON.",
         "context": [
           "entrypoints/options"
         ],
@@ -5485,7 +5495,7 @@
         "parameters": {}
       },
       "extension.options57.desc.resetData": {
-        "source": "Restore general settings to their defaults. Personal resources, local records, and AI settings are preserved.",
+        "source": "Restore general and AI behavior preferences. Models, keys, prompts, and local data are kept.",
         "context": [
           "entrypoints/options"
         ],
@@ -25728,7 +25738,7 @@
         "parameters": {}
       },
       "extension.userData.resetConfirm": {
-        "source": "Restore general settings to their defaults? Lists, presets, tags, language packs, local organization, and AI settings are preserved.",
+        "source": "Restore general and AI behavior preferences to defaults? Models, API keys, prompts, resources, and cached records will be kept. This does not turn on new AI automation.",
         "context": [
           "User data backup and recovery"
         ],
@@ -32132,6 +32142,81 @@
         "context": [
           "entrypoints/options/settings-release-update",
           "src/global-controls"
+        ],
+        "parameters": {}
+      },
+      "extension.userData.ai": {
+        "source": "AI provider and models, behavior preferences, and prompts. API keys and automatic-request permissions are not imported.",
+        "context": [
+          "data and maintenance settings"
+        ],
+        "parameters": {}
+      },
+      "extension.userData.invalidAi": {
+        "source": "The AI settings section of this backup has an unsupported version or invalid data.",
+        "context": [
+          "data and maintenance settings"
+        ],
+        "parameters": {}
+      },
+      "extension.optTrans.cacheScope": {
+        "source": "Manage cache for",
+        "context": [
+          "translation cache settings"
+        ],
+        "parameters": {}
+      },
+      "extension.optTrans.cacheScope.current": {
+        "source": "Current VGen account",
+        "context": [
+          "translation cache settings"
+        ],
+        "parameters": {}
+      },
+      "extension.optTrans.cacheScope.all": {
+        "source": "All accounts",
+        "context": [
+          "translation cache settings"
+        ],
+        "parameters": {}
+      },
+      "extension.optTrans.cacheScope.unavailable": {
+        "source": "Open a signed-in VGen tab to manage its translation cache, or choose All accounts.",
+        "context": [
+          "translation cache settings"
+        ],
+        "parameters": {}
+      },
+      "extension.optTrans.cacheUnavailable": {
+        "source": "The local translation cache could not be opened. Try reopening the settings.",
+        "context": [
+          "translation cache settings"
+        ],
+        "parameters": {}
+      },
+      "extension.optTrans.cacheLegacy": {
+        "source": "Unassigned translations kept from the previous version: {count, number}. They are linked to an account only when the same source and target language are seen again.",
+        "context": [
+          "translation cache settings"
+        ],
+        "parameters": {
+          "count": "number"
+        }
+      },
+      "extension.optTrans.cacheConfirmScope": {
+        "source": "Clear {name} for {scope}?",
+        "context": [
+          "translation cache settings"
+        ],
+        "parameters": {
+          "name": "argument",
+          "scope": "argument"
+        }
+      },
+      "extension.optTrans.cacheLegacyCurrent": {
+        "source": "Unassigned translations are not included in this account’s count. Clearing prevents its matching older translations from returning.",
+        "context": [
+          "translation cache settings"
         ],
         "parameters": {}
       }

@@ -1,4 +1,7 @@
-import {isCommunicationMessage,registerCommunicationBackground} from '../src/ai-communication';
+import {chatAiStorageKey,isCommunicationMessage,registerCommunicationBackground} from '../src/ai-communication';
+import {aiStorageKeys} from '../src/ai-settings-store';
+import {applyAiConfigBackup,exportAiConfigBackup} from '../src/ai-config-backup';
+import {writeAiSettings} from '../src/ai-settings-queue';
 import {isAiMessage,registerAiBackground} from '../src/ai-background';
 import {isReleaseUpdateMessage,registerReleaseUpdateWorker} from '../src/release-update-worker';
 import {isTrustedNativeWrite,registerTrustedNativeWriteWorker} from '../src/trusted-native-write-worker';
@@ -148,7 +151,9 @@ export default defineBackground(()=>{
     const write=writes.then(async()=>{
      const record=await chrome.storage.local.get([...userKeys]);
      const current=readUserData(record),stored=record.userSettings??{};
-     if(msg.type==='data-export')return createUserBackup(current,await chats.exportHidden(),buildInfo.version,stored);
+     if(['data-export','data-restore','data-reset-settings'].includes(msg.type)&&sender.url?.split(/[?#]/)[0]!==chrome.runtime.getURL('options.html'))throw Error('Settings page required');
+     const aiSnapshot=()=>chrome.storage.local.get([chatAiStorageKey,...aiStorageKeys]);
+     if(msg.type==='data-export')return createUserBackup(current,await chats.exportHidden(),buildInfo.version,stored,await writeAiSettings(async()=>exportAiConfigBackup(await aiSnapshot())));
      if(msg.type==='work-presets-import'){
       const options=sender.url?.split(/[?#]/)[0]===chrome.runtime.getURL('options.html');
       if(!options&&(!sender.url?.startsWith('https://vgen.co/')||sender.frameId!==0))throw Error('unavailable');
@@ -167,9 +172,18 @@ export default defineBackground(()=>{
       const backup=inspectUserBackup(msg.backup);
       const incoming=trustedImportedSettings(backup.settings,stored);
       next=applyImportedFeatures(restoreUserBackup(current,backup),current,incoming);
-      await chrome.storage.local.set({...splitUserData(next),userSettings:persistUserSettings(next,stored,incoming)});
-      if(backup.hidden!==undefined)try{await chats.replaceHidden(backup.hidden)}
-      catch(error){await chrome.storage.local.set({...splitUserData(current),userSettings:stored});throw error}
+      const restore=async()=>{
+       const priorAi=backup.ai?await aiSnapshot():undefined;
+       const importedAi=backup.ai&&priorAi?applyAiConfigBackup(priorAi,backup.ai):{};
+       await chrome.storage.local.set({...splitUserData(next),userSettings:persistUserSettings(next,stored,incoming),...importedAi});
+       if(backup.hidden!==undefined)try{await chats.replaceHidden(backup.hidden)}
+       catch(error){
+        await chrome.storage.local.set({...splitUserData(current),userSettings:stored,...priorAi});
+        if(priorAi)await chrome.storage.local.remove(Object.keys(importedAi).filter(key=>!Object.hasOwn(priorAi,key)));
+        throw error;
+       }
+      };
+      if(backup.ai)await writeAiSettings(restore);else await restore();
       await publish(next,true);
       if(backup.hidden!==undefined)await chatUpdates('hidden');
       return next;
@@ -192,7 +206,8 @@ export default defineBackground(()=>{
      }
      if(msg.type==='data-reset-settings'){
       next=readUserData({...splitUserData(current),userSettings:{}});
-      await chrome.storage.local.set({userSettings:persistUserSettings(next)});await publish(next,true);return next;
+      await writeAiSettings(async()=>chrome.storage.local.set({userSettings:persistUserSettings(next),...applyAiConfigBackup(await aiSnapshot(),'reset')}));
+      await publish(next,true);return next;
      }
      const edits=msg.type==='save-patch'?featureEdits(msg.config,msg.featureChoice):{};
      const safe=withoutFeatureEdits(msg.config??{});
@@ -259,7 +274,7 @@ export default defineBackground(()=>{
    throw Error('未知请求');
   })().then(value=>reply({ok:true,value}),error=>{
    const allowed=/^(请|此操作|客户|页面桥接|超过|操作|未知请求)/;
-   reply({ok:false,error:allowed.test(error?.message)?error.message:'操作失败，请检查配置后重试'});
+   reply({ok:false,error:(error?.message==='invalidAiConfigBackup'||allowed.test(error?.message))?error.message:'操作失败，请检查配置后重试'});
   });return true;
  });
 });

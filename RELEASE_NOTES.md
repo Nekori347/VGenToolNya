@@ -1,19 +1,15 @@
-# VGenToolNya 0.3.0 Beta · Beta 1
+# VGenToolNya 0.3.0 Beta · Beta 2
 
-首个公开 Beta，将 VGen 的界面本地化、聊天与通知增强、作品和委托预设以及可选的 AI 辅助整合到一个扩展。
+- **备份与恢复默认：** 备份补齐 AI 服务商、模型、行为偏好及自定义提示词。恢复默认会重置普通和 AI 行为偏好，保留模型、API Key、提示词、业务资源和缓存。导入不会转移凭据或开启新的自动请求。
+- **本地译文缓存：** IndexedDB 按账号、业务和语言复用译文，保留有效的旧译文，可查看和清理当前账号或所有账号的缓存。
+- **发行校验：** 在更新索引之前校验公开发行、标签及实际下载文件的 SHA-256。
 
-- 设置支持简体中文、英文和社区语言包。内容翻译与回译跟随活动语言包，客户正文仍按当前沟通需求。
-- 聊天工具包含消息抽屉、快捷回复和 AI 沟通助手；委托工具包含正文、交付、评价和私密留言预设。
-- 「关于插件」提供版本信息、反馈和发行更新。可主动检查或开启每日检查；GitHub 解压版的安装步骤仍由用户完成。
-
-下载 `VGenToolNya-0.3.0-beta.1.zip`，在 Chrome 加载解压后包含 `manifest.json` 的文件夹。已经安装的用户，用新版文件覆盖原目录并在 `chrome://extensions` 重新加载，设置与预设沿用。AI 为可选功能，需要自行配置供应商和 API Key。
+已安装：下载 ZIP，覆盖原目录中的扩展文件，然后在 `chrome://extensions` 对现有 VGenToolNya 点「重新加载」。无需重新安装。
 
 ## English
 
-The first public Beta brings interface localization, chat and notification improvements, portfolio and commission presets, and optional AI tools into one VGen extension.
+- **Backup and restore:** Backups now include AI provider/model preferences, behavior settings, and custom prompts. Reset restores general and AI behavior defaults while keeping models, API keys, prompts, resources, and caches. Importing does not transfer credentials or turn on new automatic requests.
+- **Local translations:** The IndexedDB cache reuses translations by account, content type, and target language. It retains valid prior translations and lets you inspect and clear the current account's cache or all caches.
+- **Release verification:** The update index is prepared only after verifying the public release, its tag, and the downloaded ZIP's SHA-256.
 
-- The interface supports Simplified Chinese, English, and community language packs. Content translation and back-translation follow the active pack.
-- Chat includes a drawer, quick replies, and optional AI assistance. Commission tools include description, delivery, review, and private-note presets.
-- The About page includes version information, feedback, and update checking. A daily check is available; installation of GitHub’s unpacked builds is manual.
-
-Download `VGenToolNya-0.3.0-beta.1.zip`, extract it, and load the folder containing `manifest.json` in Chrome. If it is already installed, replace the files in the original folder and reload the extension at `chrome://extensions`. AI features require your own provider configuration and API key.
+Already installed? Download the ZIP, replace the files in the existing extension folder, and click Reload for VGenToolNya at `chrome://extensions`.

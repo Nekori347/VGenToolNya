@@ -94,7 +94,7 @@ export function translationSettingsLink(parent:HTMLElement,region:string){
  if(supportedRegion(region))link(parent,ui('optTrans.link', {name:regionLabel(region)}),'translation/regions/'+region);
 }
 type CacheMetric={count:number;bytes:number};
-type CacheStatus=CacheMetric & {byBusiness:Partial<Record<Surface,CacheMetric>>};
+type CacheStatus=CacheMetric & {byBusiness:Partial<Record<Surface,CacheMetric>>;legacy:number;legacyBusiness:Partial<Record<Surface,number>>;account?:string};
 function size(bytes:number){
  if(bytes<1024)return bytes+' B';
  return bytes<1024**2?(bytes/1024).toFixed(1)+' KB':(bytes/1024**2).toFixed(1)+' MB';
@@ -102,40 +102,50 @@ function size(bytes:number){
 function mountTranslationCache(parent:HTMLElement){
  const box=node<HTMLElement>(parent,'section','','sf-ai-card');
  node(box,'h2',ui('optTrans.cache'));node(box,'p',ui('optTrans.cacheHelp'),'sf-ai-help');
+ const scopeLabel=node(box,'label',ui('optTrans.cacheScope'),'sf-ai-actions');
+ const picker=node<HTMLSelectElement>(scopeLabel,'select');
+ for(const key of ['current','all'] as const){const item=node<HTMLOptionElement>(picker,'option',ui('optTrans.cacheScope.'+key));item.value=key}
+ const scope=()=>picker.value==='all'?'all':'current';
  const total=node(box,'p',ui('optTrans.reading'),'sf-ai-output');total.setAttribute('aria-live','polite');total.dataset.nyaCacheTotal='';
- const host=node(box,'div');const confirm=node(box,'div','','sf-ai-actions');confirm.hidden=true;
+ const host=node(box,'div');const legacy=node(box,'p','','sf-ai-help');legacy.hidden=true;
+ const confirm=node(box,'div','','sf-ai-actions');confirm.hidden=true;
  const status=node(box,'p','','sf-ai-output');status.setAttribute('aria-live','polite');
- let pending:Surface|'all'|undefined,busy=false,revision=0;
+ let pending:Surface|'all'|undefined,busy=false,revision=0,account:string|undefined;
  const ask=(key:Surface|'all',label:string)=>{
   if(busy)return;
-  pending=key;confirm.replaceChildren();confirm.hidden=false;node(confirm,'span',ui('optTrans.confirmClear', {name:label}));
+  pending=key;const selected=scope(),expectedAccount=account;
+  confirm.replaceChildren();confirm.hidden=false;node(confirm,'span',ui('optTrans.cacheConfirmScope',{name:label,scope:ui('optTrans.cacheScope.'+selected)}));
   const cancel=node<HTMLButtonElement>(confirm,'button',ui('optShared.cancel'));cancel.type='button';
   cancel.onclick=()=>{pending=undefined;confirm.hidden=true;host.querySelector<HTMLButtonElement>('[data-cache-key="'+key+'"]')?.focus()};
   const ok=node<HTMLButtonElement>(confirm,'button',ui('optTrans.clearConfirm'),'sf-primary');ok.type='button';
   ok.onclick=async()=>{
-   if(pending!==key||busy)return;
-   busy=true;const token=++revision;ok.disabled=cancel.disabled=true;status.textContent='';
-   try{const data=await rpc('chat-ai-cache-clear',{surface:key}) as CacheStatus;if(token===revision){render(data);status.textContent=ui('optTrans.cleared');confirm.hidden=true;pending=undefined;host.querySelector<HTMLButtonElement>('[data-cache-key="'+key+'"]')?.focus()}}
+   if(pending!==key||busy||scope()!==selected)return;
+   busy=picker.disabled=true;const token=++revision;ok.disabled=cancel.disabled=true;status.textContent='';
+   try{const data=await rpc('chat-ai-cache-clear',{surface:key,scope:selected,account:expectedAccount}) as CacheStatus;if(token===revision){render(data);status.textContent=ui('optTrans.cleared');confirm.hidden=true;pending=undefined;host.querySelector<HTMLButtonElement>('[data-cache-key="'+key+'"]')?.focus()}}
    catch(e){status.textContent=settingsError(e);ok.disabled=cancel.disabled=false}
-   finally{busy=false}
+   finally{busy=picker.disabled=false}
   };
   cancel.focus();
  };
  function render(v:CacheStatus){
-  total.textContent=ui('optTrans.total', {count:v.count,size:size(v.bytes)});host.replaceChildren();
+  total.textContent=ui('optTrans.total', {count:v.count,size:size(v.bytes)});host.replaceChildren();account=v.account;
+  legacy.hidden=!v.legacy;
+  legacy.textContent=legacy.hidden?'':scope()==='all'?ui('optTrans.cacheLegacy',{count:v.legacy}):ui('optTrans.cacheLegacyCurrent');
   for(const surface of [...translationSurfaces,'all'] as const){
    const label=surface==='all'?ui('optTrans.all'):regionLabel(surface);
    const metric=surface==='all'?v:v.byBusiness?.[surface]||{bytes:0,count:0};
    const row=node(host,'div','','sf-action-row');appendSettingCopy(row,label,ui('optTrans.metric', {count:metric.count,size:size(metric.bytes)}));
-   const b=node<HTMLButtonElement>(row,'button',surface==='all'?ui('optTrans.clearAll'):ui('optTrans.clear'));b.type='button';b.disabled=!metric.count;b.dataset.cacheKey=surface;
+   const b=node<HTMLButtonElement>(row,'button',surface==='all'?ui('optTrans.clearAll'):ui('optTrans.clear'));b.type='button';b.disabled=!metric.count&&!(scope()==='current'&&v.account&&(surface==='all'?v.legacy:v.legacyBusiness?.[surface]));b.dataset.cacheKey=surface;
    b.setAttribute('aria-label',ui('optTrans.clearNamed', {name:label}));b.onclick=()=>ask(surface,label);
   }
  }
  function refresh(){
   if(busy)return;
   const token=++revision;
-  void rpc('chat-ai-cache-stats').then(v=>{if(token===revision&&box.isConnected)render(v as CacheStatus)},e=>{if(token===revision&&box.isConnected)total.textContent=settingsError(e)});
+  account=undefined;host.replaceChildren();legacy.hidden=true;total.textContent=ui('optTrans.reading');
+  void rpc('chat-ai-cache-stats',{scope:scope()}).then(v=>{if(token===revision&&box.isConnected)render(v as CacheStatus)},e=>{if(token===revision&&box.isConnected)total.textContent=settingsError(e)});
  }
+ picker.onchange=()=>{pending=undefined;confirm.hidden=true;status.textContent='';refresh()};
  parent.addEventListener('nya-ai-show',refresh);refresh();
 }
 

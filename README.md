@@ -12,7 +12,7 @@
 
 ## 安装 0.3.0 Beta
 
-1. 从 [GitHub Releases](https://github.com/Nekori347/VGenToolNya/releases) 下载发行说明中的 **VGenToolNya-0.3.0-beta.1.zip**。解压到准备长期保留的位置。
+1. 从 [GitHub Releases](https://github.com/Nekori347/VGenToolNya/releases) 下载发行说明中的 **`VGenToolNya-<version>.zip`**。解压到准备长期保留的位置。
 2. 打开 `chrome://extensions`，开启「开发者模式」，选择「加载已解压的扩展程序」。
 3. 选中解压后包含 `manifest.json` 的 `chrome-mv3` 文件夹，然后刷新 VGen。通过 VGen 顶部齿轮打开设置。
 

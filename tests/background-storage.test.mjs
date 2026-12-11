@@ -21,7 +21,8 @@ function worker(t,initial){
  }});
  t.after(()=>{if(previous)Object.defineProperty(globalThis,'chrome',previous);else delete globalThis.chrome});
  background.main();
- const send=(msg,{url='https://vgen.co/',id='test',tab={id:1},frameId=0}={})=>new Promise((resolve,reject)=>{
+ const options='chrome-extension://test/options.html';
+ const send=(msg,{url=['data-restore','data-export','data-reset-settings'].includes(msg.type)?options:'https://vgen.co/',id='test',tab={id:1},frameId=0}={})=>new Promise((resolve,reject)=>{
   const keepOpen=handler(msg,{id,url,tab,frameId},reply=>reply.ok?resolve(reply.value):reject(Error(reply.error)));
   if(keepOpen!==true)reject(Error('Sender or command not accepted'));
  });
@@ -125,7 +126,7 @@ test('default detection and reset are not per-feature user commands',async t=>{
  const cfg=await w.send({type:'load'});assert.equal(cfg.portfolioReorder,false);
  await w.send({type:'data-reset-settings'});
  assert.equal((await w.send({type:'load'})).portfolioReorder,true);
- assert.deepEqual(w.writes,[['userSettings']]);
+ assert.deepEqual(w.writes,[['userSettings','aiServiceLocalV1','aiReviewLocalV1','chatAiLocalV1']]);
 });
 
 test('a materialized old value certified as inherited follows the new default immediately',async t=>{

@@ -14,8 +14,9 @@ const wait=async(fn)=>{for(let i=0;i<140;i++){const v=await fn();if(v)return v;a
 const save=(p,msg)=>rpc(p,{type:'save-patch',config:msg});
 const pic=async(p,name)=>{if(evidence){await fs.mkdir(evidence,{recursive:true});await p.screenshot({path:path.join(evidence,name+'.png')})}};
 const sha256='b'.repeat(64);
-const current={schema:1,beta:{tag:'v0.3.0-beta.1',manifestVersion:'0.3.0.85',sha256},stable:null};
-const next={schema:1,beta:{tag:'v0.3.0-beta.2',manifestVersion:'0.3.0.86',sha256},stable:{tag:'v0.3.0',manifestVersion:'0.3.0.87',sha256}};
+const [base,pre]=version.version_name.split('-beta.'),build=Number(version.version.split('.').at(-1));
+const current={schema:1,beta:{tag:'v'+version.version_name,manifestVersion:version.version,sha256},stable:null};
+const next={schema:1,beta:{tag:'v'+base+'-beta.'+(Number(pre)+1),manifestVersion:base+'.'+(build+1),sha256},stable:{tag:'v'+base,manifestVersion:base+'.'+(build+2),sha256}};
 const alarm='vgen-tool-nya-release-daily';
 try{
  const used=[];await context.route(/^https?:/,r=>{
@@ -38,7 +39,7 @@ try{
  const p=await context.newPage();await p.goto('chrome-extension://'+id+'/options.html#about');
  const section=p.locator('.sf-release-update'),status=section.getByRole('status'),check=new RegExp('检查更新');
  const automatic=()=>section.getByRole('switch',{name:'自动检查更新',exact:true});
- await section.waitFor();assert.equal(version.version_name,'0.3.0-beta.1');
+ await section.waitFor();assert.match(version.version_name,/^0\.3\.0-beta\.[1-9]\d*$/);
  assert.equal(await automatic().isChecked(),true);
  const registered=await wait(()=>worker.evaluate(n=>chrome.alarms.get(n),alarm));
  assert.equal(registered.periodInMinutes,1440);

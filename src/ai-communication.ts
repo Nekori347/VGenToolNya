@@ -1,8 +1,9 @@
 import {assertAiRequestLocale,canonicalAiLocale,languageName,readActiveUserLocale} from './active-ai-locale';
 import { requestAiText, type AiConnection, type AiTextTask } from './ai-service';
 import { aiConnectionReady, aiServiceKey, aiStorageKeys, aiString, aiTarget, connectionFor, readAiState } from './ai-settings-store';
-import { createTranslationCache, createTranslationFlights, normalizeTranslationOriginal, translationIdentity, translationSurfaces, type TranslationSurface } from './communication-translation-cache';
+import { createTranslationCache, createTranslationFlights, isTranslationAccount, normalizeTranslationOriginal, translationIdentity, translationSurfaces, type TranslationSurface } from './communication-translation-cache';
 import { aiProviders, providerOrigin } from './ai-providers';
+import {aiSettingsSettled,writeAiSettings} from './ai-settings-queue';
 
 export const chatAiStorageKey = 'chatAiLocalV1';
 export { translationSurfaces, type TranslationSurface } from './communication-translation-cache';
@@ -49,7 +50,7 @@ export function communicationPrefs(raw:unknown, prior?:CommunicationPrefs):Commu
  for(const k of translationSurfaces)if(isMode(trans[k]))out.translate[k]=trans[k];
  return out;
 }
-function savedFor(value:unknown):Saved {
+export function savedFor(value:unknown):Saved {
  const raw=row(value),grants:Saved['grants']={};
  const candidates=row(raw.grants);
  for(const [target,grant] of Object.entries(candidates).slice(0,12)){
@@ -170,7 +171,6 @@ export function registerCommunicationBackground(){
  type Work={page:string;action:CommunicationAction;plan:Plan;id:string;connection:AiConnection;locale:string;controller:AbortController};
  const active=new Map<string,Work>(),preparing=new Map<string,AbortController>(),automaticBudget=new Map<string,{window:number;count:number}>();
  const cache=createTranslationCache(), translateOnce=createTranslationFlights();
- let saves:Promise<unknown>=Promise.resolve();
  async function recheck(){
   const {saved,connection}=await getCommunicationState();
   const [permittedOrigin,locale]=await Promise.all([authorize(connection),readActiveUserLocale()]);
@@ -210,7 +210,7 @@ export function registerCommunicationBackground(){
   void (async()=>{
    if(m.type==='chat-ai-save'){
     if(!isSettings)throw Error('请在插件设置中保存 AI 选项');
-    const task=saves.then(async()=>{
+    return writeAiSettings(async()=>{
      const {saved,connection}=await getCommunicationState(),prefs=communicationPrefs(m.settings,saved.prefs);
      const target=aiTarget(connection),grant=saved.grants[target];
      if(m.allowAutomaticSurfaces!==undefined&&(!Array.isArray(m.allowAutomaticSurfaces)||m.allowAutomaticSurfaces.length>translationSurfaces.length||!m.allowAutomaticSurfaces.every(isSurface)))throw Error('无效的自动翻译授权范围');
@@ -225,19 +225,28 @@ export function registerCommunicationBackground(){
      saved.prefs=prefs;await chrome.storage.local.set({[chatAiStorageKey]:saved});
      await recheck();return statusOf(saved,connection);
     });
-    saves=task.catch(()=>{});return task;
    }
    if(m.type==='chat-ai-cache-stats'||m.type==='chat-ai-cache-clear'){
+    const cacheScope=m.scope??'all';
     if(!isSettings)throw Error('仅可在设置管理翻译缓存');
-    if(m.type==='chat-ai-cache-stats')return cache.stats();
+    let account:string|undefined;
+    if(cacheScope==='current'){
+     const tabs=await chrome.tabs.query({url:'https://vgen.co/*'});
+     const own=tabs.find(t=>t.id===sender.tab?.id),sameWindow=tabs.filter(t=>sender.tab?.windowId===t.windowId);
+     const source=own||(sameWindow.length?sameWindow:tabs).sort((a,b)=>(b.lastAccessed??0)-(a.lastAccessed??0))[0];
+     const value=source?.id===undefined?null:await chrome.tabs.sendMessage(source.id,{type:'translation-cache-account'},{frameId:0}).catch(()=>null);
+     if(isTranslationAccount(value?.account))account=value.account;
+     if(!account||m.type==='chat-ai-cache-clear'&&m.account!==account)throw Error('translationCacheAccountUnavailable');
+    }else if(cacheScope!=='all')throw Error('translationCacheAccountUnavailable');
+    if(m.type==='chat-ai-cache-stats')return {...await cache.stats(account),account};
     if(m.surface!==undefined&&m.surface!=='all'&&!isSurface(m.surface))throw Error('翻译范围无效');
-    return cache.clear(m.surface??'all');
+    return {...await cache.clear(m.surface??'all',account),account};
    }
    if(m.type==='chat-ai-cancel'){
     if(!isSite||typeof m.id!=='string'||!requestId.test(m.id))throw Error('请求标识无效');
     (preparing.get(slot)||active.get(slot)?.controller)?.abort();return;
    }
-   await saves;
+   await aiSettingsSettled();
    const state=await getCommunicationState(), {saved,connection,core}=state;
    if(m.type==='chat-ai-status')return statusOf(saved,connection);
    if(!preparingController)throw Error('请求来源或标识无效');
@@ -248,19 +257,23 @@ export function registerCommunicationBackground(){
    let plan=buildCommunicationPlan(action,input,saved.prefs,core,locale);
    const surface=plan.surface;
    const cachedPlan=!!surface&&action==='translate';
-   const generation=surface?cache.generation(surface):0;
-   const key=surface&&plan.task.kind==='generate'&&plan.targetLanguage?
+   const generation=surface&&isTranslationAccount(input.account)?cache.generation(input.account,surface):'';
+   const identity=surface&&plan.task.kind==='generate'&&plan.targetLanguage?
     await translationIdentity(input.account,input.region,surface,plan.task.context,plan.targetLanguage):null;
+   const unchangedCache=()=>!!identity&&generation===cache.generation(identity.account,identity.surface);
    const modeAllows=(config:Saved)=>!surface||config.prefs.translate[surface]==='ai'&&
     (!plan.automatic||config.prefs.autoTranslate[surface]&&(!plan.own||surface==='chat'&&config.prefs.translateOwnChat));
    if(cachedPlan&&!modeAllows(saved))throw Error('请在设置启用此翻译功能');
-   if(key&&surface&&input.refresh!==true){
-    const hit=await cache.get(key,surface,generation).catch(()=>undefined);
+   if(identity&&input.refresh!==true){
+    const hit=await cache.get(identity,generation).catch(()=>{
+     if(plan.automatic&&input.cacheOnly!==true)throw Error('translationCacheUnavailable');
+     return undefined;
+    });
     preparingController.signal.throwIfAborted();
-    if(hit!==undefined&&generation===cache.generation(surface)&&modeAllows((await getCommunicationState()).saved)){
+    if(hit!==undefined&&unchangedCache()&&modeAllows((await getCommunicationState()).saved)){
      preparingController.signal.throwIfAborted();
      assertAiRequestLocale(locale,await readActiveUserLocale());
-     if(generation===cache.generation(surface))return hit;
+     if(unchangedCache())return hit;
     }
    }
    if(cachedPlan&&input.cacheOnly===true){assertAiRequestLocale(locale,await readActiveUserLocale());return null;}
@@ -295,12 +308,12 @@ export function registerCommunicationBackground(){
       throw new DOMException('Aborted','AbortError');
     };
     // The credential separates in-flight work only; the persisted identity is provider-neutral.
-    const result=key&&surface?await translateOnce(
-     JSON.stringify([key,generation,aiTarget(connection),targetConnection.defaultModel,connection.key,plan.task.kind==='generate'?plan.task.instruction:'']),
+    const result=identity&&surface?await translateOnce(
+     JSON.stringify([identity.key,generation,aiTarget(connection),targetConnection.defaultModel,connection.key,plan.task.kind==='generate'?plan.task.instruction:'']),
      controller.signal,async shared=>{
       const value=await run(shared);
       await verify(shared,true);
-      await cache.put(key,surface,generation,value,()=>!shared.aborted).catch(()=>{});
+      await cache.put(identity,generation,value,()=>!shared.aborted).catch(()=>{});
       return value;
      }
     ):await run(controller.signal);

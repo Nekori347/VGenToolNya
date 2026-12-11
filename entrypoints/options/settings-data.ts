@@ -4,6 +4,7 @@ import {inspectUserBackup,userDataFormat} from '../../src/user-data';
 import {importWorkPresetBackup} from '../../src/work-preset-backup';
 import {ui,uiLabel} from '../../src/locale/ui-language';
 import {el,button,rpc} from '../../src/ui';
+import {settingsError} from './settings-errors';
 
 type DataSettings={
  config:Config;
@@ -27,6 +28,7 @@ async function prepareImport(text:string,config:Config):Promise<ImportPlan>{
   if(backup.presets!==undefined)details.push(ui('userData.presets',{count:backup.presets.length}));
   if(backup.localePacks!==undefined)details.push(ui('userData.packs',{count:Object.keys(backup.localePacks).length}));
   if(backup.hidden!==undefined)details.push(ui('userData.hidden',{count:backup.hidden.length}));
+  if(backup.ai?.service||backup.ai?.writing||backup.ai?.communication)details.push(ui('userData.ai'));
   return {kind:'full',details,run:()=>rpc('data-restore',{backup:data})};
  }
  if(data?.format==='VGenToolNya-work-presets'||data?.type==='vgen-quick-presets'&&data.version===9){
@@ -86,7 +88,7 @@ function importControl(parent:HTMLElement,deps:DataSettings){
    busy=true;cancel.disabled=true;for(const mode of modes)mode.disabled=true;
    feedback.hidden=true;
    try{deps.apply(await plan.run(overwrite));modal.close()}
-   catch(error){feedback.textContent=error instanceof Error?error.message:String(error);feedback.hidden=false}
+   catch(error){feedback.textContent=settingsError(error);feedback.hidden=false}
    finally{busy=false;cancel.disabled=false;for(const mode of modes)mode.disabled=false}
   }).classList.add('sf-primary');
   if(!modal.open)modal.showModal();
@@ -99,7 +101,7 @@ function importControl(parent:HTMLElement,deps:DataSettings){
   try{
    const text=(await file.text()).replace(/^\uFEFF/,'');
    open(await prepareImport(text,await rpc('load')));
-  }catch(error){deps.report(error)}
+  }catch(error){deps.report(new Error(settingsError(error)))}
   finally{control.disabled=false}
  };
 }

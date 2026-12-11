@@ -4,6 +4,7 @@ import {decodeClientReview} from './review-preset-state';
 import {inspectPack} from './locale/packs';
 import type {HiddenChat} from './chat-records';
 
+import {inspectAiConfigBackup} from './ai-config-backup';
 export const userDataSchema=1;
 export const userDataFormat='VGenToolNya-user-data';
 export const userKeys=['userSettings','userResources','clientProfileCache','userDataSchema'] as const;
@@ -112,17 +113,19 @@ export function settingsPatch(current:Config,patch:any){
 export function safeHidden({account,cid,conversation,boundary}:HiddenChat):HiddenChat{
  return {account,cid,conversation,boundary:{id:boundary.id,time:boundary.time}};
 }
-export function createUserBackup(cfg:Config, hidden:HiddenChat[],pluginVersion:string,storedSettings?:any){
+export function createUserBackup(cfg:Config, hidden:HiddenChat[],pluginVersion:string,storedSettings?:any,rawAi?:ReturnType<typeof inspectAiConfigBackup>){
+ const ai=inspectAiConfigBackup(rawAi);
  const userSettings=storedSettings===undefined?splitUserData(cfg).userSettings:persistUserSettings(cfg,storedSettings);
  return {format:userDataFormat,schemaVersion:userDataSchema,pluginVersion,exportedAt:new Date().toISOString(),
   settings:userSettings,clients:cfg.clients.map(c=>pick(c,key=>clientBackupFields.has(key))),presets:cfg.presets,
-  localePacks:cfg.localePacks,hidden:hidden.map(safeHidden)};
+  localePacks:cfg.localePacks,hidden:hidden.map(safeHidden),...ai?{ai}:{}};
 }
 function distinct(items:any[],key:(item:any)=>string){return new Set(items.map(key)).size===items.length}
 export function inspectUserBackup(data:any){
  const invalid=()=>{throw Error('请检查备份版本或数据格式')};
  if(!object(data)||data.format!==userDataFormat||data.schemaVersion!==userDataSchema)invalid();
  const {settings,clients,presets,localePacks,hidden}=data;
+ const ai=inspectAiConfigBackup(data.ai);
  if(settings!==undefined){
   if(!object(settings))invalid();
   for(const [key,value] of Object.entries(settings)){
@@ -143,7 +146,7 @@ export function inspectUserBackup(data:any){
  if(hidden!==undefined&&(!Array.isArray(hidden)||hidden.some(h=>!object(h)||typeof h.account!=='string'||!h.account||typeof h.cid!=='string'||!h.cid||
   typeof h.conversation!=='string'||!object(h.boundary)||typeof h.boundary.id!=='string'||!Number.isFinite(h.boundary.time))||
   !distinct(hidden,h=>JSON.stringify([h.account,h.cid]))))invalid();
- return {settings,clients:clients?.map(c=>pick(c,k=>clientBackupFields.has(k))),presets,localePacks,hidden:hidden?.map(safeHidden)};
+ return {settings,clients:clients?.map(c=>pick(c,k=>clientBackupFields.has(k))),presets,localePacks,hidden:hidden?.map(safeHidden),ai};
 }
 export function restoreUserBackup(cfg:Config,data:ReturnType<typeof inspectUserBackup>){
  return settingsPatch({...cfg,...(data.clients===undefined?{}:{clients:data.clients}),...(data.presets===undefined?{}:{presets:data.presets}),

@@ -311,6 +311,9 @@ export async function installContent(ctx:ContentScriptContext,setChatEntry:(hand
  const inspector=createLocaleInspector();
  const onMessage:Parameters<typeof chrome.runtime.onMessage.addListener>[0]=(msg,_sender,reply)=>{
   if(msg.type==='chat-cache-changed'){chat.invalidate(msg.action);reply({ok:true});return}
+  if(msg.type==='translation-cache-account'){
+   bridge('communication-context',{value:{identityOnly:true}}).then(v=>reply({account:v?.account??''}),()=>reply({account:''}));return true;
+  }
   if(msg.type==='chat-maintenance'){chat.maintenance(msg.action).then(value=>reply({ok:true,value}),e=>reply({ok:false,error:e.message}));return true}
   if(msg.type==='locale-inspect'){reply(inspector.enable(msg.enabled));return}
   if(msg.type==='work-presets-context'){bridge('work-presets-context',{value:msg.catalog===false?'schema':msg.refresh===true}).then(value=>reply({ok:true,value}),()=>reply({ok:false}));return true}

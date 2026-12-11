@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import 'fake-indexeddb/auto';
 import {randomUUID} from 'node:crypto';
 import {buildCommunicationPlan,chatAiStorageKey,communicationPrefs,parseCommunicationResult,registerCommunicationBackground,resolvedCommunicationLanguage} from '../src/ai-communication.ts';
 import {aiTextBody} from '../src/ai-service.ts';
@@ -82,7 +83,8 @@ test('registered worker keeps site actions scoped, authorizes automation per pro
   i18n:{getUILanguage:()=> 'en-US'},
   storage:{onChanged:{addListener:f=>changes.push(f)},local:{
    get:async keys=>Object.fromEntries((Array.isArray(keys)?keys:[keys]).filter(k=>Object.hasOwn(local,k)).map(k=>[k,structuredClone(local[k])])),
-   set:async value=>{Object.assign(local,structuredClone(value));for(const f of changes)f(value,'local')}
+   set:async value=>{Object.assign(local,structuredClone(value));for(const f of changes)f(value,'local')},
+   remove:async key=>{delete local[key]}
   }}
  };
  globalThis.fetch=async(url,opts)=>{
@@ -156,8 +158,7 @@ test('registered worker keeps site actions scoped, authorizes automation per pro
   assert.match(calls.at(-1).payload.messages[0].content,/into American English/);
   assert.equal((await stats()).byBusiness.scope.count,4);
   delete local.userSettings;
-  assert.equal(JSON.stringify(local.communicationTranslationsV1).includes('Second line'),false);
-  assert.equal(JSON.stringify(local.communicationTranslationsV1).includes('viewer-1'),false);
+  assert.equal(Object.hasOwn(local,'communicationTranslationsV1'),false,'Persistent translations no longer use storage.local');
   assert.equal((await message({type:'chat-ai-cache-clear',surface:'all'})).ok,false);
   assert.equal((await save({autoTranslate:{scope:true},translate:{review:'ai'}},{allowAutomaticSurfaces:['scope'],target})).ok,true);
   assert.equal((await status()).automaticAuthorized.scope,true);

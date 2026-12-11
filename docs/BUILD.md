@@ -13,7 +13,7 @@ The unpacked extension is in `.output/chrome-mv3`. The worker is built with stat
 
 Release a Beta as a GitHub pre-release; its tag is `v<version>`. Stable tags have no Beta suffix. Advance Chrome's numeric manifest version for every public build, even when the stable release shares the same major, minor, and patch identifiers with its Beta. Keep the extension public key and corresponding ID.
 
-Publish the matching checked ZIP first and confirm it downloads. Only then update the corresponding `beta` or `stable` entry in `updates.json` on the default branch using the tag, exact manifest version, and computed SHA-256:
+Publish the checked ZIP from the exact release tag first. From that checkout, run `npm run release:verify-index` to verify the official published release, resolved Git tag and an anonymous ZIP download against the local archive. Once it passes, run `npm run release:verify-index -- --write` to update the intended channel in the local `updates.json`; review and commit that single file to the default branch separately. The command never publishes, pushes, or installs anything. For example:
 
 ```json
 {

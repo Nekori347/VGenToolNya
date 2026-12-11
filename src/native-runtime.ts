@@ -247,7 +247,7 @@ export function installNative(){
     case 'scan':result=scan();break;
     case 'refresh-chat':refreshChat();result=true;break;
     case 'communication-context':{
-     const current=communicationChannel(value?.markOwn===true);
+     const current=value?.identityOnly===true?null:communicationChannel(value?.markOwn===true);
      const surface=document.querySelector('[class*="Navbar__"],[class*="NavBar__"],[class*="Header__"]');
      const session=reactValue(surface,'store')?.getState?.()?.session?.userID;
      result={account:current?.account||streamSelfId(chatBridge.client())||session||gate.account||'',cid:current?.cid||''};break;

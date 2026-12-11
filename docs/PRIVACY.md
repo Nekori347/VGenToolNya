@@ -14,7 +14,7 @@
 
 ## Local data
 
-The extension stores settings, presets, notes, and enabled message and translation caches in the current browser profile. Regular backup files exclude API keys, message history, and the translation cache. Requests already sent to a provider are governed by that provider’s policies.
+The extension stores settings, presets, notes, and enabled message and translation caches in the current browser profile. Backup files include AI provider/model preferences and locally maintained prompts. They exclude API keys, automatic-request permissions, message history, AI chat, and translated copies. The local translation cache uses IndexedDB and can be cleared by signed-in account or business area. Requests already sent to a provider are governed by that provider’s policies.
 
 ## Network access
 

@@ -12,7 +12,7 @@ A browser extension for VGen.
 
 ## Install 0.3.0 Beta
 
-1. Download **VGenToolNya-0.3.0-beta.1.zip** from [GitHub Releases](https://github.com/Nekori347/VGenToolNya/releases). Extract it to a folder you plan to keep.
+1. Download **`VGenToolNya-<version>.zip`** from [GitHub Releases](https://github.com/Nekori347/VGenToolNya/releases). Extract it to a folder you plan to keep.
 2. Open `chrome://extensions`, turn on Developer mode, and choose **Load unpacked**.
 3. Select the extracted `chrome-mv3` folder containing `manifest.json`, then refresh VGen. Open the extension settings from the gear on VGen.
 
