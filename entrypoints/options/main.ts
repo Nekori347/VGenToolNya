@@ -25,6 +25,7 @@ import {mountDialoguePreview} from '../../src/settings-dialogue-preview';
 import {mountOrderPresetManager} from '../../src/order-preset-manager';
 import {mountClientReviewPreview} from '../../src/settings-rating-preview';
 import {isAiBusiness} from '../../src/ai-business';
+import {aiStorageKeys} from '../../src/ai-settings-store';
 import {mountCommunicationSettings,mountContentTranslationSettings,translationSettingsLink} from './settings-communication';
 import shellCSS from './settings.css?inline';
 
@@ -107,8 +108,12 @@ const resumeResources=()=>{if(!document.hidden)void refreshWorkResources().catch
 window.addEventListener('pageshow',resumeResources);
 document.addEventListener('visibilitychange',resumeResources);
 document.addEventListener('resume',resumeResources);
+const aiPreferenceKeys=['chatAiLocalV1',...aiStorageKeys];
 chrome.storage.onChanged.addListener((changes,area)=>{
- if(area==='local'&&userKeys.some(key=>Object.hasOwn(changes,key)))void refreshPreferences().catch(()=>{});
+ if(area!=='local')return;
+ if(userKeys.some(key=>Object.hasOwn(changes,key)))void refreshPreferences().catch(()=>{});
+ // Current page only. Cached pages refresh on activation; replaced language trees leave no global listeners.
+ if(!workFrame&&aiPreferenceKeys.some(key=>Object.hasOwn(changes,key)))pages.get(currentPage)?.dispatchEvent(new Event('nya-ai-storage'));
 });
 async function save(patch:Record<string,unknown>,featureChoice?:string){
  try{

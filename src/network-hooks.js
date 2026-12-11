@@ -119,7 +119,9 @@ export class ChatNetworkHooks {
                     return runtime.httpNatives.send.call(xhr, body);
                 };
                 if (runtime.readEnabled && classification.kind === 'read') {
-                    void runtime.readGate.interceptRead({
+                    // An authorized read calls native XHR.send immediately,
+                    // which returns undefined. Only held reads return a Promise.
+                    void Promise.resolve(runtime.readGate.interceptRead({
                         cid: classification.cid,
                         body,
                         perform,
@@ -136,7 +138,7 @@ export class ChatNetworkHooks {
                                 xhr.dispatchEvent(new Event('loadend'));
                             }
                         },
-                    }).catch(() => {});
+                    })).catch(() => {});
                     return undefined;
                 }
                 return perform();

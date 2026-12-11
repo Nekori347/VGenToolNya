@@ -91,8 +91,9 @@ export function clientManager(parent:Node,cfg:Config,save:()=>Promise<void>,refr
     if(e.key==='Enter'){if(!saving)accept.click()}else void finish(false);
    }
   };
-  const link=el('a','原 ID：@'+(client.username||client.handle),wrap);link.className='vgt-original-id';link.href='https://vgen.co/'+encodeURIComponent(profileSlug(client.username||client.handle));link.target='_blank';link.rel='noreferrer';
-  const trigger=el('button','',row);setIcon(trigger,'more',uiLabel('用户操作'));const menu=anchoredPopover(trigger,row,'用户操作');trigger.onclick=()=>menu.open();const actions=menu.panel;setIcon(button(actions,'',()=>{editing=client.id;initialHandle=handle.value=client.username||client.handle;initialNote=note.value=client.note||'';add.textContent=uiLabel('保存修改');title.textContent=uiLabel('编辑用户');dialog.showModal();handle.focus()}),'edit',uiLabel('编辑用户'));
+  const link=el('a',ui('clientVisits.originalId',{handle:'@'+(client.username||client.handle)}),wrap);link.className='vgt-original-id';link.href='https://vgen.co/'+encodeURIComponent(profileSlug(client.username||client.handle));link.target='_blank';link.rel='noreferrer';
+  const userActions=uiLabel('用户操作');
+  const trigger=el('button','',row);setIcon(trigger,'more',userActions);const menu=anchoredPopover(trigger,row,userActions);trigger.onclick=()=>menu.open();const actions=menu.panel;setIcon(button(actions,'',()=>{editing=client.id;initialHandle=handle.value=client.username||client.handle;initialNote=note.value=client.note||'';add.textContent=uiLabel('保存修改');title.textContent=uiLabel('编辑用户');dialog.showModal();handle.focus()}),'edit',uiLabel('编辑用户'));
   for(const [icon,to]of [['up',index-1],['down',index+1]]as [string,number][])setIcon(button(actions,'',async()=>{cfg.clients=reorder(cfg.clients,index,to);await save();render()}),icon,icon==='up'?uiLabel('上移'):uiLabel('下移'));
   if(refresh)setIcon(button(actions,'',async()=>{const updated=await refresh(client);cfg.clients=cfg.clients.map(c=>c.id===client.id?{...c,...updated,id:c.id,note:c.note}:c);await save();render()}),'refresh',uiLabel('刷新资料'));
   labelIcon(button(actions,'',async()=>{if(!confirm(uiLabel('从常用访问中移除此用户？')))return;cfg.clients=cfg.clients.filter(c=>c.id!==client.id);await save();render()}),'delete',uiLabel('删除'));

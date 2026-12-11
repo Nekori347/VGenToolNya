@@ -2,7 +2,7 @@ import {settingsError} from './settings-errors';
 import {ui} from '../../src/locale/ui-language';
 import {el,rpc} from '../../src/ui';
 import {aiProviders,isAiProvider,providerBase,providerOrigin,type AiProvider} from '../../src/ai-providers';
-import {aiStorageKeys,type ReviewAutomatic,type safeAiStatus} from '../../src/ai-settings-store';
+import {type ReviewAutomatic,type safeAiStatus} from '../../src/ai-settings-store';
 import {aiPromptFields,aiPromptLimit,type AiPromptKind} from '../../src/ai-prompts';
 import {supportsAutoGeneration,aiBusinessKinds,type AiBusinessKind} from '../../src/ai-business';
 import {appendSettingCopy,appendSettingsSwitch} from './settings-switch';
@@ -263,7 +263,7 @@ export function mountAiSettings(parent:HTMLElement,view:'service'|'prompts'|'pro
   let revision=0;
   const refresh=()=>{const now=++revision;void rpc('ai-service-status').then(data=>{if(now===revision&&host.isConnected)use(data)},report)};
   parent.addEventListener('nya-ai-show',refresh);
-  chrome.storage.onChanged.addListener((changed,area)=>{if(area==='local'&&aiStorageKeys.some(key=>Object.hasOwn(changed,key)))refresh()});
+  parent.addEventListener('nya-ai-storage',refresh);
   refresh();
  };
  if(view==='service')mountService(host,load);

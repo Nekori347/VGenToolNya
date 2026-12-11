@@ -180,7 +180,7 @@
     "extension.options57.item.manageRecords": "Manage local message history",
     "extension.options57.desc.manageRecords": "Check or clear the current account’s local history.",
     "extension.options57.item.keepUnread": "Keep unread",
-    "extension.options57.desc.keepUnread": "Keep messages unread when opening a chat. Sending a reply or adding a reaction marks that conversation as read.",
+    "extension.options57.desc.keepUnread": "Opening a chat keeps it unread. Sending a reply, adding a reaction, or manually marking the current conversation as read clears its unread status.",
     "extension.options57.item.chatRead": "Enhanced read indicators",
     "extension.options57.desc.chatRead": "Make read status easier to see next to chat messages.",
     "extension.options57.item.showReadBadge": "Read badge",
@@ -190,7 +190,7 @@
     "extension.options57.item.showTimestamps": "Always show message times",
     "extension.options57.desc.showTimestamps": "See message times without hovering.",
     "extension.options57.item.chatJump": "Automatically jump to the latest message",
-    "extension.options57.desc.chatJump": "Start at the latest message when opening or switching conversations. Use the native button to return while reading history.",
+    "extension.options57.desc.chatJump": "Jump to the latest message once when you open or switch chats. While reading history, use the return-to-latest button to jump again.",
     "extension.options57.item.chatQuickPhrases": "Quick replies",
     "extension.options57.desc.chatQuickPhrases": "Fill a draft with a saved phrase from the composer. Manage quick replies in the chat window.",
     "extension.options57.item.chatLanguageReminder": "Message script check",
@@ -3676,8 +3676,8 @@
     "extension.optAi.enableScope": "Select Generate to draft or revise the proposal scope.",
     "extension.optAi.enableWorkflow": "Show drafting and back-translation tools for {name}.",
     "extension.optAi.autoGenerate": "Automatic drafting",
-    "extension.optAi.autoGenerateHelp": "Prepare a draft when you first enter an empty editor for this workflow.",
-    "extension.optAi.autoBackHelp": "When generation finishes or you leave the editor, automatically back-translate only the body text into the active language pack’s language.",
+    "extension.optAi.autoGenerateHelp": "Once an AI service is connected and automatic drafting is authorized, prepare a draft when you first enter an empty editor for this workflow.",
+    "extension.optAi.autoBackHelp": "Back-translate only the generated body into the active language pack’s language. After connecting an AI service and allowing automatic back-translation, leaving the editor also back-translates the body.",
     "extension.optAi.permissionPrefill": "cooperation choice, selected tags, and writing points",
     "extension.optAi.permissionEdit": "the edited text",
     "extension.optAi.permissionBoth": "{first} and {last}",
@@ -3823,7 +3823,13 @@
     "extension.optTrans.cacheLegacyCurrent": "Unassigned translations are not included in this account’s count. Clearing prevents its matching older translations from returning.",
     "extension.optTrans.targetHelp": "AI translation uses {language}, the active language pack’s language. Immersive Translate uses its own language settings.",
     "extension.optTrans.chatLanguageHelp": "Replies meant for the customer follow your current request and conversation context. If the language is unclear, the assistant uses {language}, the active language pack’s language.",
-    "extension.optError.languageChanged": "Language settings changed. Please try again."
+    "extension.optError.languageChanged": "Language settings changed. Please try again.",
+    "extension.clientVisits.originalId": "Original ID: {handle}",
+    "extension.attachmentBatch.fallback": "Click the same button again to use VGen’s download.",
+    "extension.attachmentBatch.started": "Downloading {count, plural, one {# file} other {# files}}…",
+    "extension.attachmentBatch.complete": "Downloaded {count, plural, one {# file} other {# files}}.",
+    "extension.attachmentBatch.partial": "Downloaded {ok, number}/{total, number}; failed: {files}",
+    "extension.attachmentBatch.unavailable": "Download status unavailable. Check Chrome downloads before retrying."
   },
   "formats": {},
   "typography": {
@@ -32253,6 +32259,58 @@
         "source": "Language settings changed. Please try again.",
         "context": [
           "entrypoints/options"
+        ],
+        "parameters": {}
+      },
+      "extension.clientVisits.originalId": {
+        "source": "Original ID: {handle}",
+        "context": [
+          "src/clients"
+        ],
+        "parameters": {
+          "handle": "string"
+        }
+      },
+      "extension.attachmentBatch.fallback": {
+        "source": "Click the same button again to use VGen’s download.",
+        "context": [
+          "src/attachment-download-ui"
+        ],
+        "parameters": {}
+      },
+      "extension.attachmentBatch.started": {
+        "source": "Downloading {count, plural, one {# file} other {# files}}…",
+        "context": [
+          "src/attachment-download-ui"
+        ],
+        "parameters": {
+          "count": "number"
+        }
+      },
+      "extension.attachmentBatch.complete": {
+        "source": "Downloaded {count, plural, one {# file} other {# files}}.",
+        "context": [
+          "src/attachment-download-ui"
+        ],
+        "parameters": {
+          "count": "number"
+        }
+      },
+      "extension.attachmentBatch.partial": {
+        "source": "Downloaded {ok, number}/{total, number}; failed: {files}",
+        "context": [
+          "src/attachment-download-ui"
+        ],
+        "parameters": {
+          "ok": "number",
+          "total": "number",
+          "files": "string"
+        }
+      },
+      "extension.attachmentBatch.unavailable": {
+        "source": "Download status unavailable. Check Chrome downloads before retrying.",
+        "context": [
+          "src/attachment-download-ui"
         ],
         "parameters": {}
       }

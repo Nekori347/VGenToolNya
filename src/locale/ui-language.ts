@@ -10,6 +10,9 @@ export function uiLanguageName(){
  try{return new Intl.DisplayNames([locale],{type:'language'}).of(locale)||locale}
  catch{return locale}
 }
+export function uiList(values:readonly string[]){
+ return new Intl.ListFormat(pack.manifest.locale,{style:'short',type:'unit'}).format(values);
+}
 export function uiDateSettings(){
  return {locale:pack.manifest.locale,time:pack.formats.time??defaultFormats.time,dateTime:pack.formats.dateTime??defaultFormats.dateTime};
 }

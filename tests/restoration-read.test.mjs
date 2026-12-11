@@ -146,3 +146,31 @@ test('表态开关只放行成功添加，其他端表态本身不会改变阅�
  ok=true;await windowObject.fetch(url,{method:'POST'});
  assert.equal(writes,1);
 });
+
+test('native XHR send returns undefined without throwing after a trusted read is permitted', async () => {
+ const gate=new ReadGate({enabled:true}), cid='messaging:fixture';
+ const message={id:'fixture-target',type:'regular',created_at:'2026-12-11T00:00:01Z',user:{id:'peer'}};
+ const sent=[];
+ gate.setAccount('self');
+ gate.observeLatest(cid,message);
+ class NativeXHR extends EventTarget {
+  open(){}
+  send(body){sent.push(JSON.parse(body));queueMicrotask(()=>this.dispatchEvent(new Event('load')))}
+  abort(){}
+ }
+ const windowObject={XMLHttpRequest:NativeXHR};
+ new ChatNetworkHooks({windowObject,readGate:gate}).configureRead(true);
+ const runRead=(data)=>new Promise((resolve,reject)=>{
+  const xhr=new windowObject.XMLHttpRequest();
+  xhr.open('POST','https://chat.stream-io-api.com/channels/messaging/fixture/read');
+  xhr.addEventListener('load',()=>resolve({duration:'fixture'}));
+  xhr.addEventListener('abort',()=>reject(new DOMException('held request canceled','AbortError')));
+  xhr.send(JSON.stringify(data));
+ });
+ const automatic=assert.rejects(runRead({}),{name:'AbortError'});
+ assert.deepEqual(sent,[]);
+ await gate.manualRelease(cid,runRead).operation;
+ await automatic;
+ assert.deepEqual(sent,[{message_id:'fixture-target'}]);
+ assert.equal(gate.confirmations.has(cid),false);
+});

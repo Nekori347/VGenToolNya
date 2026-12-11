@@ -271,5 +271,6 @@
   "请核对当前服务商及所选自动翻译区域": "extension.optError.autoScopeProvider",
   "仅可在设置管理翻译缓存": "extension.optError.cacheSettings",
   "翻译范围无效": "extension.optError.invalidRegion",
-  "Language settings changed. Please try again.": "extension.optError.languageChanged"
+  "Language settings changed. Please try again.": "extension.optError.languageChanged",
+  "添加链接": "extension.clients.addLink"
 }

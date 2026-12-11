@@ -4,7 +4,6 @@ import {ui,uiLanguageName,uiNumber} from '../../src/locale/ui-language';
 import {el,rpc} from '../../src/ui';
 import {appendSettingCopy,appendSettingsSwitch} from './settings-switch';
 import {setIcon} from '../../src/icons';
-import {aiStorageKeys} from '../../src/ai-settings-store';
 import {translationSurfaces,type TranslationSurface} from '../../src/communication-translation-cache';
 
 type Surface=TranslationSurface;
@@ -14,7 +13,6 @@ type Status={ready:boolean;providerLabel:string;target:string;enabled:boolean;au
 type Action='assistant'|'prompt';
 let pendingStatus:Promise<Status>|undefined;
 function readStatus(){return pendingStatus??=(rpc('chat-ai-status') as Promise<Status>).finally(()=>{pendingStatus=undefined})}
-const complete=['chatAiLocalV1',...aiStorageKeys];
 const modes=()=>[['off',ui('optTrans.off')],['immersive',ui('optTrans.immersive')],['ai',ui('optTrans.ai')]] as const;
 function node<T extends HTMLElement>(parent:HTMLElement,tag:string,content='',cls=''):T {
  const n=el(tag,content,parent) as T;if(cls)n.className=cls;return n;
@@ -84,7 +82,7 @@ export function mountCommunicationSettings(parent:HTMLElement,kind:Action){
   const id=++revision;void readStatus().then(v=>{if(id===revision&&form.isConnected&&!busy&&!dirty)apply(v)},err=>{if(form.isConnected&&!current)status.textContent=settingsError(err)});
  };
  parent.addEventListener('nya-ai-show',refresh);
- chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&complete.some(k=>Object.hasOwn(changes,k)))refresh()});
+ parent.addEventListener('nya-ai-storage',refresh);
  refresh();
 }
 
@@ -256,7 +254,7 @@ function mountTranslationRanges(parent:HTMLElement,renderOrderLegacy:(host:HTMLE
   },e=>{if(token===revision&&!busy&&parent.isConnected)output.textContent=settingsError(e)});
  }
  parent.addEventListener('nya-ai-show',refresh);
- chrome.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&complete.some(k=>Object.hasOwn(changes,k)))refresh()});
+ parent.addEventListener('nya-ai-storage',refresh);
  draw();refresh();
 }
 export function mountContentTranslationSettings(parent:HTMLElement,tab:string,renderOrderLegacy:(host:HTMLElement)=>void){

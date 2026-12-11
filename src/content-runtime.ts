@@ -55,7 +55,7 @@ export async function installContent(ctx:ContentScriptContext,setChatEntry:(hand
  ctx.onInvalidated(()=>chrome.runtime?.onMessage?.removeListener(receiveConfig));
  const loaded=await rpc('load');if(ctx.isInvalid)return;
  cfg=configWithDefaults(configRevision?newest:loaded);stored=structuredClone(cfg);
- installAttachmentDownloads(()=>!ctx.isInvalid&&cfg?.attachmentBatchDownloads!==false,()=>cfg?.displayMode==='original');
+ installAttachmentDownloads(()=>!ctx.isInvalid&&cfg?.attachmentBatchDownloads!==false);
  setUIPack(activePack(cfg));configureLocale(activePack(cfg));localize(cfg.displayMode);
  ctx.onInvalidated(disposeLocale);
  ctx.onInvalidated(installUIFonts());

@@ -190,7 +190,7 @@
     "extension.options57.item.showTimestamps": "常驻消息时间",
     "extension.options57.desc.showTimestamps": "无需悬停即可查看消息时间。",
     "extension.options57.item.chatJump": "自动定位最新消息",
-    "extension.options57.desc.chatJump": "打开或切换会话时定位到最新消息。浏览历史时可用原生按钮返回。",
+    "extension.options57.desc.chatJump": "首次打开或切换会话时定位一次。浏览历史时，只有点击回到最新按钮才会重新定位。",
     "extension.options57.item.chatQuickPhrases": "快捷回复",
     "extension.options57.desc.chatQuickPhrases": "从输入栏选取常用语句填入草稿。在聊天窗口内管理快捷回复。",
     "extension.options57.item.chatLanguageReminder": "发送文字检查",
@@ -3676,8 +3676,8 @@
     "extension.optAi.enableScope": "点击生成，撰写或调整报价提案中的委托内容。",
     "extension.optAi.enableWorkflow": "在{name}中显示正文生成和回译工具。",
     "extension.optAi.autoGenerate": "自动生成",
-    "extension.optAi.autoGenerateHelp": "首次主动进入该业务的空白正文编辑区时准备草稿。",
-    "extension.optAi.autoBackHelp": "生成完成或结束编辑后，只把正文自动回译成当前语言包的语言。",
+    "extension.optAi.autoGenerateHelp": "连接 AI 服务并授权自动生成后，首次主动进入该业务的空白正文编辑区时准备草稿。",
+    "extension.optAi.autoBackHelp": "生成完成后只回译正文，使用当前语言包的语言。连接 AI 服务并授权后，结束编辑时也会自动回译。",
     "extension.optAi.permissionPrefill": "合作选择、所选标签和撰写要点",
     "extension.optAi.permissionEdit": "编辑后的正文",
     "extension.optAi.permissionBoth": "{first}，以及{last}",
@@ -3823,7 +3823,13 @@
     "extension.optTrans.cacheLegacyCurrent": "此账号的统计不含未归属的旧译文。清理后，属于此账号的匹配旧译文不会再次出现。",
     "extension.optTrans.targetHelp": "AI 翻译的目标语是当前语言包的语言：{language}。沉浸式翻译使用它自己的语言设置。",
     "extension.optTrans.chatLanguageHelp": "给客户的回复优先遵循本次要求和沟通上下文。无法判断语种时，使用当前语言包的语言：{language}。",
-    "extension.optError.languageChanged": "语言设置已更改，请重试。"
+    "extension.optError.languageChanged": "语言设置已更改，请重试。",
+    "extension.clientVisits.originalId": "原 ID：{handle}",
+    "extension.attachmentBatch.fallback": "再次点击同一个按钮，即可使用 VGen 原生下载。",
+    "extension.attachmentBatch.started": "正在下载 {count, number} 个文件…",
+    "extension.attachmentBatch.complete": "已下载 {count, number} 个文件。",
+    "extension.attachmentBatch.partial": "已下载 {ok, number}/{total, number}；失败：{files}",
+    "extension.attachmentBatch.unavailable": "暂时无法获取下载状态，请先查看 Chrome 下载记录再重试。"
   },
   "formats": {
     "dateTime": {
