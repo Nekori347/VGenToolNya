@@ -18,7 +18,8 @@ export function workEditorContext(adapter:Surface,state:any):WorkEditorContext|u
  if(body.isFromVerifiedCommission===true){
   const container=adapter.surface.querySelector('[class*="ShowcaseModal__Container"],.vg__sc-ab8eb32f-0');
   const isVerifiedPane=container?.querySelector('.serviceInputColumn .verifiedExplainerBar');
-  const localModal=isVerifiedPane&&walkAncestorProps(container,(_props,fiber)=>{
+  const localModal=isVerifiedPane&&walkAncestorProps(container,(candidate,fiber)=>{
+   if(typeof candidate?.isOpen!=='boolean')return;
    const props=committedDiscoveryProps(fiber);
    if(typeof props?.isOpen==='boolean'&&typeof props.onRequestClose==='function'&&typeof props.onSaveNewShowcase==='function')return props;
   });

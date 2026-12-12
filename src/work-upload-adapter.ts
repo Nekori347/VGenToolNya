@@ -7,7 +7,8 @@ import {sameWorkEditor,workEditorContext} from './work-editor-context';
 // is optional and belongs to the native sidebar, not to commissionID.
 function serviceEditable(surface:HTMLElement){
  for(const marker of surface.querySelectorAll<HTMLElement>('.serviceSideColumn .commissionMarker')){
-  const toggle=walkAncestorProps(marker,(_props,fiber)=>{
+  const toggle=walkAncestorProps(marker,(candidate,fiber)=>{
+   if(candidate?.title!=='Link commission service')return;
    const p=committedDiscoveryProps(fiber);
    if(p?.title==='Link commission service')return p.content?.props;
   });

@@ -136,16 +136,22 @@ export function walkAncestorProps(element, visitor) {
 // other tree too. Read only the discovery props actually linked to HostRoot.current
 // (including a shared child list after React bails out), never speculative pendingProps.
 export function committedDiscoveryProps(fiber) {
-    const checked = new Map();
-    function mounted(node, depth = 0) {
-        if (!node || depth > 85) return false;
-        if (node.tag === 3) return node.stateNode?.current === node;
-        if (checked.has(node)) return checked.get(node);
-        checked.set(node, false);
-        for (const parent of fiberCandidates(node.return)) {
-            for (let child = parent.child; child; child = child.sibling) {
-                if (child === node && mounted(parent, depth + 1)) {
-                    checked.set(node, true);return true;
+    // Commission editors sit under portals and can be deeper than the portfolio
+    // editor. Verify actual parent membership all the way to the current root.
+    function mounted(start) {
+        const pending = [start], seen = new Set();
+        while (pending.length) {
+            const node = pending.pop();
+            if (seen.has(node)) continue;
+            seen.add(node);
+            if (node.tag === 3) {
+                if (node.stateNode?.current === node) return true;
+                continue;
+            }
+            for (const parent of fiberCandidates(node.return)) {
+                if (seen.has(parent)) continue;
+                for (let child = parent.child; child; child = child.sibling) {
+                    if (child === node) { pending.push(parent); break; }
                 }
             }
         }
@@ -160,7 +166,8 @@ function findDiscoveryBridge(surface) {
     if (!section) return null;
     const controls = [section,...section.querySelectorAll(DISCOVERY_GROUP_SELECTOR),section.querySelector(DISCOVERY_INPUT_SELECTOR)].filter(Boolean);
     for (const control of controls) {
-        const bridge = walkAncestorProps(control, (_props, fiber) => {
+        const bridge = walkAncestorProps(control, (candidate, fiber) => {
+            if (!candidate?.formValues || typeof candidate.onFormValueChange !== 'function') return null;
             const props = committedDiscoveryProps(fiber);
             if (props?.formValues && typeof props.formValues === 'object' && typeof props.onFormValueChange === 'function') {
                 return { values: props.formValues, commit: props.onFormValueChange };
@@ -457,10 +464,21 @@ export class VGenUploadAdapter {
             for (const optionId of keys) {
                 const multiple = schema.find(option => option.optionID === optionId)?.allowMultipleSelections || Array.isArray(form.values[optionId]);
                 const value = Object.hasOwn(values, optionId) ? values[optionId] : multiple ? [] : '';
-                await form.commit(optionId, structuredClone(value));
+                form.commit(optionId, structuredClone(value));
             }
-            return;
+            // React can defer a whole batch beyond one task. Read back from the
+            // mounted form; never retry writes or use its initial Redux snapshot.
+            const expected = discoveryKeys(values).sort();
+            for (const delay of [0, 16, 32, 64, 128, 192]) {
+                await new Promise(resolve => setTimeout(resolve, delay));
+                const current = findDiscoveryBridge(this.surface);
+                if (!current) throw Error('unavailable');
+                const actual = discoveryKeys(readDiscoveryValues(this.surface, [], current)).sort();
+                if (actual.length === expected.length && actual.every((v,i) => v === expected[i])) return;
+            }
+            throw Error('unavailable');
         }
+        if (this.findDiscoverySection()) throw Error('unavailable');
         const bridge = this.bridge();
         const store = findStore(bridge);
         if (!store) throw new Error('VGen Discovery form is not ready');
