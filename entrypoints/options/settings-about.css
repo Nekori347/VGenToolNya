@@ -30,3 +30,10 @@
 .sf-about-legal{border-block-start:1px solid var(--sf-rule);color:var(--sf-muted);padding-block-start:14px;margin:0;font-size:calc(12px * var(--nya-ui-scale,1))}
 .sf-about :is(a,button):focus-visible{outline:2px solid var(--sf-accent);outline-offset:2px}
 @container settings-content (max-width:350px){.sf-about-link{padding-inline:5px}.sf-about-platforms{gap:4px 7px}}
+
+.sf-release-install{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-block-start:1px solid var(--sf-rule)}
+.sf-release-install[hidden]{display:none}
+.sf-release-install h3{font-size:1em;margin:0;color:var(--sf-text)}
+.sf-release-install .sf-note,.sf-release-install-status{margin:0}
+.sf-release-install-status:empty{display:none}
+.sf-release-install progress{max-inline-size:100%;inline-size:min(300px,100%);accent-color:var(--sf-accent)}

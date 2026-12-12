@@ -5,6 +5,11 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chooseRelease,parseReleaseIndex,releaseDownload,releaseDownloadName} from '../src/release-index.ts';
 
+import {installAssetURLs} from '../src/release-install-download.ts';
+import {verifyReleaseProof} from '../src/release-install-proof.ts';
+import {parseVerifiedReleaseZip} from '../src/release-install-zip.ts';
+import {releaseTrustRoot} from '../src/release-install-trust-root.ts';
+
 const api='https://api.github.com/repos/Nekori347/VGenToolNya';
 const assets=new Set(['github.com','release-assets.githubusercontent.com','objects.githubusercontent.com']);
 const cap=28*1024*1024;
@@ -27,6 +32,33 @@ async function json(fetcher,url){
  const result=await request(fetcher,url,'application/vnd.github+json');
  return JSON.parse((await readBounded(result,2*1024*1024)).toString('utf8'));
 }
+
+async function releaseBytes(fetcher,initial,limit){
+ let url=initial;
+ for(let redirect=0;redirect<=3;redirect++){
+  const res=await request(fetcher,url,'application/octet-stream');
+  if([301,302,303,307,308].includes(res.status)){
+   const nextURL=new URL(res.headers.get('location')||'',url);
+   if(nextURL.href===url||nextURL.protocol!=='https:'||!assets.has(nextURL.host)||nextURL.username||nextURL.password)
+    throw Error('Release asset redirected outside GitHub');
+   await res.body?.cancel().catch(()=>{});url=nextURL.href;continue;
+  }
+  return readBounded(res,limit);
+ }
+ throw Error('No downloadable release asset');
+}
+const needsSignature=version=>{
+ const nums=version.split('-')[0].split('.').map(Number);
+ return nums[0]>0||nums[1]>3||nums[1]===3&&nums[2]>=1;
+};
+function officialAsset(release,name,url){
+ const list=Array.isArray(release.assets)?release.assets.filter(asset=>asset.name===name):[];
+ assert.equal(list.length,1,'Expected one official release asset '+name);
+ const [asset]=list;
+ assert.equal(asset.state,'uploaded');assert.equal(asset.browser_download_url,url);
+ return asset;
+}
+
 /** Anonymous live checks before updating the local index; never publishes anything. */
 export async function verifyReleaseForIndex(build,archive,indexValue,fetcher=fetch){
  assert.ok(Buffer.isBuffer(archive)&&archive.length>0&&archive.length<=cap,'Missing or oversized release ZIP');
@@ -41,26 +73,28 @@ export async function verifyReleaseForIndex(build,archive,indexValue,fetcher=fet
  assert.equal(release.tag_name,next.tag);assert.equal(release.draft,false,'A draft does not reach users');
  assert.equal(release.prerelease,channel==='beta');assert.ok(Number.isFinite(Date.parse(release.published_at)),'The release is not public');
  assert.equal(commit.sha,build.commit,'The published tag does not identify this build source');
- const matches=Array.isArray(release.assets)?release.assets.filter(asset=>asset.name===releaseDownloadName(next)):[];
- assert.equal(matches.length,1,'Expected exactly one official ZIP asset');
- const [asset]=matches;
- assert.equal(asset.state,'uploaded');assert.equal(asset.browser_download_url,releaseDownload(next));
+
+ const zipURL=releaseDownload(next),asset=officialAsset(release,releaseDownloadName(next),zipURL);
  assert.equal(asset.size,archive.length,'Published size differs');
  if(asset.digest)assert.equal(asset.digest.toLowerCase(),'sha256:'+next.sha256,'Published asset digest differs');
- let url=releaseDownload(next),binary;
- for(let redirect=0;redirect<=3;redirect++){
-  const res=await request(fetcher,url,'application/octet-stream');
-  if([301,302,303,307,308].includes(res.status)){
-   const nextURL=new URL(res.headers.get('location')||'',url);
-   if(nextURL.href===url||nextURL.protocol!=='https:'||!assets.has(nextURL.host)||nextURL.username||nextURL.password)
-    throw Error('Release asset redirected outside GitHub');
-   await res.body?.cancel().catch(()=>{});url=nextURL.href;continue;
-  }
-  binary=await readBounded(res,cap);break;
- }
- assert.ok(binary,'No downloadable archive');
+ const binary=await releaseBytes(fetcher,zipURL,cap);
  assert.equal(binary.length,archive.length);assert.equal(sha(binary),next.sha256,'Downloaded ZIP differs');
+ if(needsSignature(build.version)){
+  assert.ok(releaseTrustRoot,'Signed releases require a fixed production authority');
+  const names=installAssetURLs(next);
+  const m=officialAsset(release,names.manifest.split('/').at(-1),names.manifest),s=officialAsset(release,names.signature.split('/').at(-1),names.signature);
+  assert.ok(m.size>0&&m.size<=128*1024&&s.size===64,'Published signature asset size differs');
+  const [raw,signature]=await Promise.all([releaseBytes(fetcher,names.manifest,128*1024),releaseBytes(fetcher,names.signature,64)]);
+  assert.equal(raw.length,m.size);assert.equal(signature.length,s.size);
+  if(m.digest)assert.equal(m.digest.toLowerCase(),'sha256:'+sha(raw));
+  if(s.digest)assert.equal(s.digest.toLowerCase(),'sha256:'+sha(signature));
+  const d=await verifyReleaseProof(raw,signature,releaseTrustRoot,next);
+  assert.equal(d.commit,build.commit);assert.equal(d.channel,build.channel);
+  assert.equal(d.zip.bytes,binary.length);
+  await parseVerifiedReleaseZip(binary,d.files);
+ }
  return {...index,[channel]:next};
+
 }
 
 async function cli(){

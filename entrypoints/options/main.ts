@@ -478,11 +478,16 @@ function updateBadge(link=sectionButtons.get('about')){
  link.setAttribute('aria-label',hasReleaseUpdate?t('nav.about')+' · '+ui('releaseUpdate.notice'):t('nav.about'));
 }
 const readReleaseBadge=()=>void rpc('release-update-badge').then(value=>{hasReleaseUpdate=value?.available===true;updateBadge()}).catch(()=>{});
+function syncOpenReleaseAbout(){
+ const shown=Array.from(pages.values()).find(p=>!p.hidden&&p.dataset.route?.startsWith('about/'));
+ shown?.dispatchEvent(new Event('nya-release-update-show'));
+}
 chrome.runtime.onMessage.addListener((message,sender)=>{
- if(sender.id===chrome.runtime.id&&!sender.tab&&message?.type==='release-update-state'){
-  readReleaseBadge();const shown=Array.from(pages.values()).find(p=>!p.hidden&&p.dataset.route?.startsWith('about/'));shown?.dispatchEvent(new Event('nya-release-update-show'));
- }
+ if(sender.id!==chrome.runtime.id||sender.tab)return;
+ if(message?.type==='release-update-state'){readReleaseBadge();syncOpenReleaseAbout()}
+ else if(message?.type==='release-update-prepared-state')syncOpenReleaseAbout();
 });
+if(!embedded)chrome.permissions?.onRemoved?.addListener(syncOpenReleaseAbout);
 refreshNav();readReleaseBadge();syncTheme();window.addEventListener('hashchange',activate);
 void refreshPreferences().catch(()=>{});
 

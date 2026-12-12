@@ -98,7 +98,11 @@ Manage language, translation areas, AI services, workflows, and local data in on
 
 Extract the new ZIP to a temporary folder. Copy the **contents** of the new `chrome-mv3` folder over the directory you originally loaded. In `chrome://extensions`, choose **Reload** on the existing VGenToolNya entry, then refresh VGen. Keeping the same entry and directory preserves your settings, presets, and caches in the current browser.
 
-**Settings → About the extension** offers manual checks and optional daily checks. If an update is available, open GitHub and replace the files as described above. Beta builds can find Beta and stable releases; the stable channel follows stable releases only.
+Use the manual steps above once to upgrade from 0.3.0 to 0.3.1.
+
+In 0.3.1, open the full **Settings → About the extension** tab, allow release downloads, and select the folder Chrome already loads. Choose **Update now** when a signed update is available. Background downloads are optional; you still decide when to install. Reconnect the folder if Chrome no longer grants access. Beta can find Beta and stable releases; stable follows stable releases only.
+
+Use the GitHub ZIP for protected folders or releases that need permission changes. If an update was interrupted, restore the previous version in **About**. If Settings cannot open, download the previous ZIP, replace the files in the same folder, and reload it.
 
 ## Requirements and privacy
 

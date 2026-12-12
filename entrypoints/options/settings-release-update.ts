@@ -4,6 +4,7 @@ import {el,rpc} from '../../src/ui';
 import {releaseDownload,releasePage,releaseRepository} from '../../src/release-index';
 import type {ReleaseStatus} from '../../src/release-update-worker';
 import {appendSettingsSwitch} from './settings-switch';
+import {mountReleaseInstaller} from './settings-release-installer';
 
 const tr=(key:string,values:Record<string,string>={})=>ui('releaseUpdate.'+key,values);
 function external(parent:HTMLElement,text:string,icon:string){
@@ -23,8 +24,10 @@ export function mountReleaseUpdate(parent:HTMLElement){
  const log=external(controls,tr('changelog'),'note');
  const download=external(controls,tr('download'),'download');
  const instruction=el('p',tr('install'),available);instruction.className='sf-note';
+ const installer=mountReleaseInstaller(area);
  let last:ReleaseStatus|undefined,busy=false,epoch=0;
  function render(state:ReleaseStatus){
+  installer.sync(state);
   last=state;area.hidden=!state.supported;
   auto.input.checked=state.auto;
   let label=state.state==='failed'?tr('failed'):state.available?tr('available',{version:state.available.tag.slice(1)}):state.state==='current'?tr('current'):'';

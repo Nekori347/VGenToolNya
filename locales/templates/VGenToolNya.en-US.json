@@ -3799,6 +3799,43 @@
     "extension.optError.cacheSettings": "Manage the translation cache from settings.",
     "extension.optError.invalidRegion": "Invalid translation content type.",
     "extension.optError.catalogHttp": "Could not load the model list (HTTP {status, number}).",
+    "extension.releaseInstall.heading": "Update inside the extension",
+    "extension.releaseInstall.openFull": "Open full settings to update",
+    "extension.releaseInstall.openFullDescription": "Authorize the installation folder and install updates in the full settings tab.",
+    "extension.releaseInstall.browserFallback": "This browser does not allow folder writes. Download the ZIP, replace the files in the original folder, then reload the extension.",
+    "extension.releaseInstall.autoDownload": "Automatically download updates",
+    "extension.releaseInstall.autoDownloadHelp": "Download and verify updates in the background. The extension only installs and reloads after you select Update now.",
+    "extension.releaseInstall.hostScope": "Downloads require Chrome access to GitHub and its release asset site. Chrome grants access by domain; the updater only reads release assets for VGenToolNya.",
+    "extension.releaseInstall.grantDownload": "Allow release asset downloads",
+    "extension.releaseInstall.downloadAccessNeeded": "Downloads have not been authorized. You can also update manually from GitHub.",
+    "extension.releaseInstall.downloadAccessGranted": "Release asset downloads are allowed.",
+    "extension.releaseInstall.selectDirectory": "Select installation folder",
+    "extension.releaseInstall.chooseAgain": "Choose another folder",
+    "extension.releaseInstall.reconnect": "Reconnect folder",
+    "extension.releaseInstall.noDirectory": "Installation folder not connected",
+    "extension.releaseInstall.directoryReady": "Installation folder connected",
+    "extension.releaseInstall.reconnectRequired": "Reconnect the installation folder.",
+    "extension.releaseInstall.manualFallback": "Installation reloads the extension. Finish any edits or uploads first. The ZIP above is available for manual updates.",
+    "extension.releaseInstall.installNow": "Update now",
+    "extension.releaseInstall.restore": "Restore previous version",
+    "extension.releaseInstall.reload": "Reload extension",
+    "extension.releaseInstall.updated": "Updated to {version}.",
+    "extension.releaseInstall.restored": "Restored {version}.",
+    "extension.releaseInstall.finishRecovery": "The last update did not finish. Restore the previous version, or download its ZIP, replace the files in the original folder, and reload.",
+    "extension.releaseInstall.reloadPending": "The new files are verified and ready to reload.",
+    "extension.releaseInstall.verifyProof": "Verifying the release signature…",
+    "extension.releaseInstall.downloading": "Downloading the signed update…",
+    "extension.releaseInstall.verify": "Checking update files…",
+    "extension.releaseInstall.validate": "Checking the current installation folder…",
+    "extension.releaseInstall.write": "Installing: {done} / {total}",
+    "extension.releaseInstall.prepared": "The update is verified and ready to install.",
+    "extension.releaseInstall.reloading": "Installation complete. Reloading…",
+    "extension.releaseInstall.rolledBack": "The update was interrupted. The previous version was restored. You can try again.",
+    "extension.releaseInstall.wrongDirectory": "This is not the loaded release folder, or its files have changed. Check the folder and select it again.",
+    "extension.releaseInstall.localConflict": "An unexpected file conflicts with the update. Your current version was kept. Resolve the conflict before retrying.",
+    "extension.releaseInstall.verificationFailed": "The update did not pass signature or integrity checks. The current version is unchanged.",
+    "extension.releaseInstall.manualRequired": "Download this release from GitHub, replace the files in the original folder, and reload the extension.",
+    "extension.releaseInstall.failed": "The update couldn't finish. Try again or download the ZIP and update manually.",
     "extension.releaseUpdate.check": "Check for updates",
     "extension.releaseUpdate.checking": "Checking…",
     "extension.releaseUpdate.auto": "Automatically check for updates",
@@ -33513,6 +33550,272 @@
         "parameters": {
           "status": "number"
         }
+      },
+      "extension.releaseInstall.heading": {
+        "source": "Update inside the extension",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.openFull": {
+        "source": "Open full settings to update",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.openFullDescription": {
+        "source": "Authorize the installation folder and install updates in the full settings tab.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.browserFallback": {
+        "source": "This browser does not allow folder writes. Download the ZIP, replace the files in the original folder, then reload the extension.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.autoDownload": {
+        "source": "Automatically download updates",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.autoDownloadHelp": {
+        "source": "Download and verify updates in the background. The extension only installs and reloads after you select Update now.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.hostScope": {
+        "source": "Downloads require Chrome access to GitHub and its release asset site. Chrome grants access by domain; the updater only reads release assets for VGenToolNya.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.grantDownload": {
+        "source": "Allow release asset downloads",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.downloadAccessNeeded": {
+        "source": "Downloads have not been authorized. You can also update manually from GitHub.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.downloadAccessGranted": {
+        "source": "Release asset downloads are allowed.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.selectDirectory": {
+        "source": "Select installation folder",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.chooseAgain": {
+        "source": "Choose another folder",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.reconnect": {
+        "source": "Reconnect folder",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.noDirectory": {
+        "source": "Installation folder not connected",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.directoryReady": {
+        "source": "Installation folder connected",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.reconnectRequired": {
+        "source": "Reconnect the installation folder.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.manualFallback": {
+        "source": "Installation reloads the extension. Finish any edits or uploads first. The ZIP above is available for manual updates.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.installNow": {
+        "source": "Update now",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.restore": {
+        "source": "Restore previous version",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.reload": {
+        "source": "Reload extension",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.updated": {
+        "source": "Updated to {version}.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {
+          "version": "Installed extension version"
+        }
+      },
+      "extension.releaseInstall.restored": {
+        "source": "Restored {version}.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {
+          "version": "Installed extension version"
+        }
+      },
+      "extension.releaseInstall.finishRecovery": {
+        "source": "The last update did not finish. Restore the previous version, or download its ZIP, replace the files in the original folder, and reload.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.reloadPending": {
+        "source": "The new files are verified and ready to reload.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.verifyProof": {
+        "source": "Verifying the release signature…",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.downloading": {
+        "source": "Downloading the signed update…",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.verify": {
+        "source": "Checking update files…",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.validate": {
+        "source": "Checking the current installation folder…",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.write": {
+        "source": "Installing: {done} / {total}",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {
+          "done": "Completed files",
+          "total": "Files to install or retire"
+        }
+      },
+      "extension.releaseInstall.prepared": {
+        "source": "The update is verified and ready to install.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.reloading": {
+        "source": "Installation complete. Reloading…",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.rolledBack": {
+        "source": "The update was interrupted. The previous version was restored. You can try again.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.wrongDirectory": {
+        "source": "This is not the loaded release folder, or its files have changed. Check the folder and select it again.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.localConflict": {
+        "source": "An unexpected file conflicts with the update. Your current version was kept. Resolve the conflict before retrying.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.verificationFailed": {
+        "source": "The update did not pass signature or integrity checks. The current version is unchanged.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.manualRequired": {
+        "source": "Download this release from GitHub, replace the files in the original folder, and reload the extension.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.failed": {
+        "source": "The update couldn't finish. Try again or download the ZIP and update manually.",
+        "context": [
+          "entrypoints/options/settings-release-installer"
+        ],
+        "parameters": {}
       },
       "extension.releaseUpdate.check": {
         "source": "Check for updates",

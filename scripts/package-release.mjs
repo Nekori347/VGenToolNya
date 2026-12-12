@@ -38,6 +38,7 @@ const actualID=[...createHash('sha256').update(Buffer.from(manifest.key,'base64'
  .flatMap(byte=>[byte>>4,byte&15]).map(n=>String.fromCharCode(97+n)).join('');
 assert.equal(actualID,identity.id);
 assert.equal(manifest.manifest_version,3);assert.equal(manifest.version,expected);assert.equal(manifest.version_name,project.version);
+assert.deepEqual(manifest.options_ui,{open_in_tab:true,page:'options.html'});
 assert.equal(manifest.default_locale,'en');assert.equal(manifest.description,'__MSG_extensionDescription__');
 const iconSizes=[16,32,48,128];
 assert.deepEqual(manifest.icons,Object.fromEntries(iconSizes.map(size=>[size,'icons/icon-'+size+'.png'])));
@@ -55,7 +56,7 @@ assert.equal(build.dirty,false,'Release packages must come from an audited clean
 assert.match(build.commit,/^[0-9a-f]{40}$/);
 assert.deepEqual(manifest.permissions,['storage','alarms','scripting']);assert.deepEqual(manifest.optional_permissions,['downloads']);
 assert.deepEqual(manifest.host_permissions,['https://vgen.co/*','https://api.vgen.co/*','https://vsona.vgen.co/*']);
-assert.deepEqual(manifest.optional_host_permissions,['https://api.deepseek.com/*','https://api.openai.com/*','https://api.x.ai/*','https://dashscope.aliyuncs.com/*']);
+assert.deepEqual(manifest.optional_host_permissions,['https://api.deepseek.com/*','https://api.openai.com/*','https://api.x.ai/*','https://dashscope.aliyuncs.com/*','https://github.com/*','https://release-assets.githubusercontent.com/*']);
 for(const key of ['externally_connectable','update_url','nativeMessaging'])assert.ok(!Object.hasOwn(manifest,key),key);
 for(const [f,bytes] of packageFiles)if(f.endsWith('.js'))assert.ok(!bytes.includes('sourceMappingURL='),f);
 const crcTable=Uint32Array.from({length:256},(_,i)=>{for(let b=0;b<8;b++)i=(i&1)?(0xedb88320^(i>>>1)):(i>>>1);return i>>>0});

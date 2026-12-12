@@ -1,6 +1,6 @@
 {
   "name": "vgentoolnya",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "private": true,
   "license": "MIT",
@@ -11,7 +11,9 @@
     "check": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.mjs",
     "locale:generate": "node --import tsx scripts/generate-locale-contracts.mts",
-    "release:verify-index": "node --import tsx scripts/verify-release-index.mjs"
+    "release:verify-index": "node --import tsx scripts/verify-release-index.mjs",
+    "release:prepare-proof": "node --import tsx scripts/prepare-release-proof.mts",
+    "release:verify-proof": "node --import tsx scripts/prepare-release-proof.mts --verify"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
@@ -24,7 +26,7 @@
   },
   "config": {
     "channel": "stable",
-    "manifestBuild": 88
+    "manifestBuild": 89
   },
   "dependencies": {
     "@formatjs/icu-messageformat-parser": "^3.5.23",

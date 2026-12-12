@@ -1,0 +1,120 @@
+
+import {buildInfo} from './build-info';
+import {releaseTrustRoot} from './release-install-trust-root';
+import {downloadReleaseProof,downloadReleasePackage,releaseInstallOrigins} from './release-install-download';
+import {requireUpdateTarget,verifyReleaseProof,verifyInstallArchive,type ReleaseSignedDescriptor} from './release-install-proof';
+import type {ReleaseInfo} from './release-index';
+
+export const releaseAutoDownloadKey='releasePrepareAutoV1';
+export const releasePrepareEvent='release-update-prepared-state';
+export type SignedEnvelope={manifest:Uint8Array;signature:Uint8Array};
+export type PreparedUpdate=SignedEnvelope&{zip:Uint8Array;release:ReleaseInfo;preparedAt:number};
+let database:Promise<IDBDatabase>|undefined;
+function db(){
+ if(!database)database=new Promise((resolve,reject)=>{
+  const r=indexedDB.open('vgentoolnya-signed-updates',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('state');
+  r.onblocked=()=>reject(Error('update-storage'));
+  r.onerror=()=>reject(Error('update-storage'));
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();database=undefined};resolve(d)};
+ });
+ return database;
+}
+export const releaseRecords={
+ async get<T>(key:'directory'|'current-proof'|'prepared'|'journal'|'receipt'):Promise<T|undefined>{
+  const d=await db();
+  return new Promise((resolve,reject)=>{
+   const t=d.transaction('state','readonly'),r=t.objectStore('state').get(key);
+   t.oncomplete=()=>resolve(r.result);
+   t.onerror=t.onabort=()=>reject(Error('update-storage'));
+  });
+ },
+ async set(key:'directory'|'current-proof'|'prepared'|'journal'|'receipt',value:unknown){
+  const d=await db();
+  return new Promise<void>((resolve,reject)=>{
+   const t=d.transaction('state','readwrite',{durability:'strict'}),store=t.objectStore('state');
+   if(value===undefined||value===null)store.delete(key);else store.put(value,key);
+   t.oncomplete=()=>resolve();
+   t.onerror=t.onabort=()=>reject(Error('update-storage'));
+  });
+ }
+};
+export function hasReleaseTrustRoot(){return !!releaseTrustRoot}
+export function updaterInstalled(){
+ return {version:buildInfo.version,manifestVersion:chrome.runtime.getManifest().version,channel:buildInfo.channel};
+}
+export function sameRelease(a:ReleaseInfo,b:ReleaseInfo){
+ return a.tag===b.tag&&a.manifestVersion===b.manifestVersion&&a.sha256===b.sha256;
+}
+export async function hasReleaseDownloadAccess(){
+ try{return !!chrome.permissions&&await chrome.permissions.contains({origins:[...releaseInstallOrigins]})}catch{return false}
+}
+export async function grantReleaseDownloadAccess(){
+ try{return !!chrome.permissions&&await chrome.permissions.request({origins:[...releaseInstallOrigins]})}catch{return false}
+}
+export async function getPreparedUpdate(target:ReleaseInfo){
+ const record=await releaseRecords.get<PreparedUpdate>('prepared');
+ return record&&sameRelease(record.release,target)?record:undefined;
+}
+async function proofFor(envelope:SignedEnvelope,target?:ReleaseInfo){
+ if(!releaseTrustRoot)throw Error('untrusted-release');
+ return verifyReleaseProof(envelope.manifest,envelope.signature,releaseTrustRoot,target);
+}
+export async function getCurrentReleaseProof():Promise<ReleaseSignedDescriptor>{
+ const installed=updaterInstalled();
+ const verify=async (packet:SignedEnvelope)=>{
+  const p=await proofFor(packet);
+  if(p.tag!=='v'+installed.version||p.manifestVersion!==installed.manifestVersion||p.commit!==buildInfo.commit||p.channel!==installed.channel)throw Error('current-proof');
+  return p;
+ };
+ const cached=await releaseRecords.get<SignedEnvelope>('current-proof');
+ if(cached)try{return await verify(cached)}catch{}
+ if(!await hasReleaseDownloadAccess())throw Error('download-permission');
+ const signal=AbortSignal.timeout(30_000);
+ const from=await downloadReleaseProof({tag:'v'+installed.version,manifestVersion:installed.manifestVersion,sha256:'0'.repeat(64)},signal);
+ const p=await verify(from);
+ await releaseRecords.set('current-proof',from);
+ return p;
+}
+export async function validatePrepared(record:PreparedUpdate,target:ReleaseInfo){
+ if(!sameRelease(record.release,target))throw Error('untrusted-release');
+ const d=await proofFor(record,target);
+ const files=await verifyInstallArchive(record.zip,d,updaterInstalled(),chrome.runtime.getManifest() as unknown as Record<string,unknown>);
+ return {d,files};
+}
+export async function prepareSignedUpdate(target:ReleaseInfo,prepareOptions:{automatic?:boolean;onStage?:(stage:'proof'|'download'|'verify')=>void}={}){
+ if(!hasReleaseTrustRoot())throw Error('untrusted-release');
+ if(!navigator.locks)throw Error('unsupported-browser');
+ const work=async()=>{
+  const old=await getPreparedUpdate(target);
+  if(old)try{await validatePrepared(old,target);return old}catch{await releaseRecords.set('prepared',undefined)}
+  if(!await hasReleaseDownloadAccess())throw Error('download-permission');
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),80_000);
+  const revoke=()=>ctl.abort();
+  const disable=(changes:Record<string,chrome.storage.StorageChange>,area:string)=>{if(area==='local'&&changes[releaseAutoDownloadKey]?.newValue!==true)ctl.abort()};
+  chrome.permissions.onRemoved.addListener(revoke);
+  if(prepareOptions.automatic)chrome.storage.onChanged.addListener(disable);
+  try{
+   prepareOptions.onStage?.('proof');
+   const envelope=await downloadReleaseProof(target,ctl.signal),d=await proofFor(envelope,target);
+   requireUpdateTarget(d,updaterInstalled());
+   prepareOptions.onStage?.('download');
+   const zip=await downloadReleasePackage(target,ctl.signal);
+   prepareOptions.onStage?.('verify');
+   await verifyInstallArchive(zip,d,updaterInstalled(),chrome.runtime.getManifest() as unknown as Record<string,unknown>);
+   if(ctl.signal.aborted||!await hasReleaseDownloadAccess())throw Error('download-permission');
+   if(prepareOptions.automatic&&(await chrome.storage.local.get(releaseAutoDownloadKey))[releaseAutoDownloadKey]!==true)throw Error('download-disabled');
+   const next={...envelope,zip,release:target,preparedAt:Date.now()};
+   await releaseRecords.set('prepared',next);
+   void chrome.runtime.sendMessage({type:releasePrepareEvent}).catch(()=>{});
+   return next;
+  }finally{
+   clearTimeout(timer);chrome.permissions.onRemoved.removeListener(revoke);chrome.storage.onChanged.removeListener(disable);
+  }
+ };
+ return navigator.locks.request('vgtn-release-download',{mode:'exclusive'},work);
+}
+export async function autoPrepareSignedUpdate(available:ReleaseInfo|null){
+ if(!available||!hasReleaseTrustRoot()||(await chrome.storage.local.get(releaseAutoDownloadKey))[releaseAutoDownloadKey]!==true||!await hasReleaseDownloadAccess())return;
+ return prepareSignedUpdate(available,{automatic:true});
+}

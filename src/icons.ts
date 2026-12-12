@@ -8,6 +8,7 @@ const icons: Record<string,string> = {
   "back": "<path d='m12 5-7 7 7 7M5 12h15'/>",
   "download": "<path d='M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5'/>",
   "upload": "<path d='M12 15V3m-4 4 4-4 4 4M5 16v5h14v-5'/>",
+  "folder": "<path d='M5 5h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'/>",
   "file": "<path d='M6 3h8l5 5v13H6zM14 3v6h5m-9 5h5m-5 3h5'/>",
   "image": "<rect x='3' y='3' width='18' height='18' rx='2'/><circle cx='8.5' cy='8.5' r='1'/><path d='m3 17 5-5 4 4 3-3 6 6'/>",
   "search": "<circle cx='10.5' cy='10.5' r='6.5'/><path d='m16 16 4 4'/>",

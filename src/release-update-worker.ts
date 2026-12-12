@@ -1,4 +1,5 @@
 import {buildInfo} from './build-info';
+import {autoPrepareSignedUpdate} from './release-install-stage';
 import {chooseRelease,parseReleaseIndex,releaseIndexURL,type ReleaseIndex,type ReleaseInfo} from './release-index';
 
 export const releaseAutoKey='releaseUpdateAutoV1';
@@ -82,7 +83,7 @@ export function registerReleaseUpdateWorker(){
    const current=(await read()).auto;
    if(!work.manual&&!current)return status(false,result);
    await local.set({[releaseResultKey]:next});
-   const snapshot=status(current,next);void notify(!!snapshot.available).catch(()=>{});return snapshot;
+   const snapshot=status(current,next);if(!next.error)void autoPrepareSignedUpdate(snapshot.available).catch(()=>{});void notify(!!snapshot.available).catch(()=>{});return snapshot;
   })().finally(()=>{if(active===work)active=undefined});
   return work.job;
  }
