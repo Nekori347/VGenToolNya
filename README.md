@@ -4,6 +4,8 @@
 
 <img src="public/icons/icon-128.png" width="64" alt="VGenToolNya">
 
+本项目采用 Vibe Coding 的方式开发完成。
+
 VGenToolNya 是面向画师和委托人的 Chrome 扩展。从读懂第一条询价、确认委托范围到交付和评价，你可以在 VGen 页面中翻译内容、查找沟通记录和填写常用资料，也能直接整理作品集。
 
 **[下载最新版](https://github.com/Nekori347/VGenToolNya/releases/latest)** · [安装](#guide-install) · [升级](#guide-upgrade) · [使用说明](#guide-use) · [反馈与建议](https://github.com/Nekori347/VGenToolNya/issues) · [English](README.en.md)

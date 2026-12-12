@@ -4,6 +4,8 @@
 
 <img src="public/icons/icon-128.png" width="64" alt="VGenToolNya">
 
+This project was built using vibe coding.
+
 VGenToolNya is a Chrome extension for artists and clients on VGen. Translate a brief, find a detail you agreed on in chat, prepare a proposal and delivery note, or arrange your portfolio, all on the pages where you work.
 
 **[Download](https://github.com/Nekori347/VGenToolNya/releases/latest)** · [Install](#guide-install) · [Upgrade](#guide-upgrade) · [Usage](#guide-use) · [Feedback](https://github.com/Nekori347/VGenToolNya/issues) · [简体中文](README.md)
