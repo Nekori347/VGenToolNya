@@ -24,7 +24,7 @@ VGenToolNya is a browser extension for VGen with interface localization, content
 
 ## Feature details
 
-The screenshots show release 0.3.0 on the live VGen website and in extension settings. Bilingual examples show the original site text with its Simplified Chinese translation.
+The screenshots show release 0.3.0 on the live VGen site and in extension settings. Personal and sensitive details are redacted in workflow screenshots. The chat AI assistant is described in text. Bilingual screenshots show the original text with its Simplified Chinese translation.
 
 ### Interface localization
 
@@ -52,13 +52,21 @@ Quote selected messages in a workspace beside the conversation. Ask follow-up qu
 
 Proposal scope and final delivery notes have their own presets and writing points. Apply a preset in the native form or draft text, check its back-translation, and insert it with the optional assistant. Attachments and final submission stay in VGen’s native flow. Supported attachments can be downloaded in batches.
 
+![Delivery presets, native attachment controls, and writing points in the live VGen final delivery form](docs/screenshots/vgen-delivery-live.webp)
+
 ### Cooperation reviews
 
 Review presets can store the recommendation choice, tags, text, and anonymity. Private notes have their own text presets. AI writing and back-translation can be configured separately for each field, with the actual review and submission handled by VGen’s native form.
 
+![Review presets and writing points alongside the recommendation controls in the live cooperation review form](docs/screenshots/vgen-review-live.webp)
+
+![Separate presets and writing points in the live private note form](docs/screenshots/vgen-private-note-live.webp)
+
 ### Client information
 
 See profile details, recommendation rates, and recent review summaries in supported order and chat views and copy available profile information. The information comes from VGen and depends on what the native page shows to your account.
+
+![Client information card with a recent review preview, with identity and business details redacted](docs/screenshots/vgen-client-card-live.webp)
 
 ### Portfolio tools
 

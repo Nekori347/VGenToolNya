@@ -11,7 +11,9 @@ VGenToolNya 首个正式版。面向需要在 VGen 上处理跨语言沟通、�
 
 ![真实 VGen 页面中打开的插件设置 / Extension settings opened from the live VGen page](docs/screenshots/vgen-settings-live.png)
 
-<sub>0.3.0 正式插件在 VGen 真实网站的实拍。 / Release 0.3.0 running on the live VGen website.</sub>
+![真实最终交付表单：交付预设、附件与撰写辅助 / Live final delivery with presets, attachments, and writing assistance](docs/screenshots/vgen-delivery-live.webp)
+
+<sub>0.3.0 正式插件在 VGen 真实网站的实拍。业务截图中的身份和敏感信息已遮盖。 / Release 0.3.0 running on the live VGen site, with sensitive details redacted in workflow screenshots.</sub>
 
 **安装与升级：** 从下方 Assets 下载 **`VGenToolNya-0.3.0.zip`**。首次安装在 `chrome://extensions` 加载含 `manifest.json` 的 `chrome-mv3` 文件夹。升级时解压新版，将 `chrome-mv3` 内的文件覆盖到原加载目录，对原扩展点「重新加载」，然后刷新 VGen。[完整安装说明](https://github.com/Nekori347/VGenToolNya#安装) · [反馈与建议](https://github.com/Nekori347/VGenToolNya/issues)
 
