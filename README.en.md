@@ -25,8 +25,8 @@ VGenToolNya is a Chrome extension for artists and clients on VGen. Translate a b
 | Proposals | Adapt saved scopes to new requests. | [View](#feature-proposal) |
 | Final delivery | Prepare a handoff note for each delivery. | [View](#feature-delivery) |
 | Collaboration reviews | Reuse ratings, tags and review text. | [View](#feature-review) |
-| Private feedback | Save personal notes separately. | [View](#feature-private) |
-| Portfolio sorting | Reorder work in the portfolio grid. | [View](#feature-portfolio) |
+| Private feedback | Save reusable private feedback for the other party. | [View](#feature-private) |
+| Portfolio sorting | Drag thumbnails to reorder work in the masonry grid. | [View](#feature-portfolio) |
 | Portfolio insights | See views and likes on thumbnails. | [View](#feature-insights) |
 | Publishing presets | Reuse titles, descriptions and tags. | [View](#feature-publishing) |
 | Frequent visits | Keep profile and chat links in the sidebar. | [View](#feature-frequent) |
@@ -41,7 +41,7 @@ Screenshots show the Simplified Chinese interface. Personal and commission detai
 
 ↑ [All features](#features)
 
-Use the language control in the VGen header. Choose translated labels for everyday use, or keep the original names visible when following a VGen guide.
+Read VGen menus, buttons and forms in translation. Bilingual mode keeps the original labels handy when you’re following a VGen guide.
 
 ![Home navigation and search in Simplified Chinese](docs/screenshots/vgen-localization-live.png)
 
@@ -60,7 +60,7 @@ Use the language control in the VGen header. Choose translated labels for everyd
 
 ↑ [All features](#features)
 
-Open Content translation to choose Immersive Translate, AI translation or neither for each area. You can read a brief in two languages while keeping service descriptions in the original.
+Translate content separately in chat, commissions, reviews and elsewhere. Keep a client’s words alongside the translation, or leave service descriptions and artist bios in their original language.
 
 ![Translation choices by area](docs/screenshots/content-translation-zh.png)
 
@@ -80,7 +80,7 @@ Open Content translation to choose Immersive Translate, AI translation or neithe
 
 ↑ [All features](#features)
 
-Open the message drawer from the header. Switch between all conversations, active clients and your requests. Full previews keep long messages and translations together so you can see what needs attention.
+Manage commission conversations in one drawer. Preview long and bilingual messages, pin or shelve threads, and return to an earlier message from search.
 
 ![Keep unread, search, filters and shelved conversations](docs/screenshots/messages.png)
 
@@ -98,7 +98,7 @@ Open the message drawer from the header. Switch between all conversations, activ
 
 ↑ [All features](#features)
 
-A conversation can open at the latest message. Scroll back to review earlier decisions and use the jump button when you’re ready to return to the bottom.
+The chat window brings together unread controls, saved replies and conversation search. Return to the latest message after browsing history, or insert a saved reply as an editable draft.
 
 ![Keep unread, message read receipts and saved replies beside the composer](docs/screenshots/conversation.png)
 
@@ -116,14 +116,14 @@ A conversation can open at the latest message. Scroll back to review earlier dec
 
 ↑ [All features](#features)
 
-Open the assistant beside a conversation, or use the sparkle on a message to quote it. Ask what the client means, add context and refine a reply in the same workspace.
+Draft replies in a workspace beside the conversation. Quote the client’s message, refine a reply over several turns and check its back-translation before putting it into the VGen composer.
 
 ![AI assistant and instruction field in the chat sidebar](docs/screenshots/assistant.png)
 
 - Select a model in AI services, then enable the assistant in Chat and set your preferred tone and instructions. Requests include 10 turns of context by default. Set this to zero to send only your instruction and explicit quotes.
 - Continue your discussion in the side panel or start a new topic. Automatic back-translation focuses on the reply intended for the client.
 - Compare versions, edit the draft, undo or redo changes and read a back-translation. Use the paper plane to insert a selection or a full answer. Append to an existing draft or replace it.
-- Make final edits in the VGen composer and send it yourself. The selected provider processes AI requests and may charge for them.
+- The assistant fills the draft; you send it from VGen when it is ready. See [Usage and privacy](#guide-use) for AI service requirements.
 
 ←&nbsp;[Chat window](#feature-conversation) · [All features](#features) · [Notification drawer](#feature-notifications)&nbsp;→
 
@@ -135,7 +135,7 @@ Open the assistant beside a conversation, or use the sparkle on a message to quo
 
 ↑ [All features](#features)
 
-Open the bell in the header to filter by commissions, shop activity or requests. Scroll through earlier alerts or return to All for a chronological view across categories.
+Browse recent and older notifications by category. Likes and follows can be grouped separately, keeping individual commission and review alerts easy to spot.
 
 ![Category filters, grouped interactions and earlier alerts](docs/screenshots/notifications.png)
 
@@ -152,7 +152,7 @@ Open the bell in the header to filter by commissions, shop activity or requests.
 
 ↑ [All features](#features)
 
-Look for recommendation cues on the commission card and in chat. The card border and accent lines reflect the client’s recommendation rate.
+See a client’s recommendation rate and available reviews from the commission card or chat window. The same controls give you quick access to their handle and profile link.
 
 ![Client card and recommendations on a commission](docs/screenshots/vgen-client-card-live.webp)
 
@@ -169,7 +169,7 @@ Look for recommendation cues on the commission card and in chat. The card border
 
 ↑ [All features](#features)
 
-Read the client’s answers on the commission page. Copy the original to preserve a character name or required wording, or copy a translation into your work notes.
+Translate individual answers on a commission form and copy the original or translation as plain text. Batch download groups attachments into a folder for the client.
 
 ![Bilingual form prompts, translation and copy controls, and a reference attachment](docs/screenshots/brief.png)
 
@@ -186,7 +186,7 @@ Read the client’s answers on the commission page. Copy the original to preserv
 
 ↑ [All features](#features)
 
-Choose a preset in the proposal’s scope field. Reuse standard deliverables, file specifications and revision terms, then tailor them to the request.
+Reuse a saved scope or delivery specification in a new proposal. The proposal assistant can also draft from your writing points and provide a back-translation before you insert the text.
 
 - Keep reusable text, writing points and instructions for proposals. Select the points that apply to this job and use your configured AI service to draft and back-translate the scope.
 - Insert the reviewed text in the proposal body. Confirm pricing, payment terms, scheduling and other conditions in their own VGen fields.
@@ -201,7 +201,7 @@ Choose a preset in the proposal’s scope field. Reuse standard deliverables, fi
 
 ↑ [All features](#features)
 
-Select a delivery preset in the final delivery form and add details about the files and versions included. Delivery notes have their own library, separate from proposals.
+Start a final delivery note from a preset and add details about the files, versions or instructions. Delivery has its own writing points and prompts, separate from proposals.
 
 ![Delivery presets and drafting controls in the final handoff](docs/screenshots/vgen-delivery-live.webp)
 
@@ -218,12 +218,12 @@ Select a delivery preset in the final delivery form and add details about the fi
 
 ↑ [All features](#features)
 
-After a commission, start with a saved combination and check the recommendation, tags, anonymity choice and text against this collaboration.
+Reuse a combination of recommendation, tags, anonymity and review text. The review assistant can turn writing points from the current commission into an editable draft.
 
 ![Recommendation, presets and writing points in a review](docs/screenshots/vgen-review-live.webp)
 
 - Choose writing points about communication, feedback or delivery to guide an AI draft.
-- Writing points guide the draft. Check the actual VGen review tags separately before submitting.
+- Writing points guide the draft and are separate from VGen’s review tags.
 
 ←&nbsp;[Final delivery](#feature-delivery) · [All features](#features) · [Private feedback](#feature-private)&nbsp;→
 
@@ -235,12 +235,11 @@ After a commission, start with a saved combination and check the recommendation,
 
 ↑ [All features](#features)
 
-Select a saved note in the private feedback field. A personal message to the client can use a different tone from a review for fellow artists.
+Private feedback for the other party has its own saved text, writing points and AI prompts, separate from the review other artists may see.
 
 ![Separate presets and editor for private feedback](docs/screenshots/vgen-private-note-live.webp)
 
 - Private notes have their own text presets, writing points and AI instructions. Keep your usual sign-off and personalize the rest.
-- Check the recipient and submit through the original form.
 
 ←&nbsp;[Collaboration reviews](#feature-review) · [All features](#features) · [Portfolio sorting](#feature-portfolio)&nbsp;→
 
@@ -252,12 +251,11 @@ Select a saved note in the private feedback field. A personal message to the cli
 
 ↑ [All features](#features)
 
-Open sorting in your own portfolio and drag a piece by the handle at its top. Move closer to the top or bottom edge of the window to scroll faster. Compare thumbnails as you move a recent piece to the front or group a series.
+Reorder work directly in the portfolio’s masonry grid. Thumbnails stay visible as you drag, so you can see where a piece fits. VGen’s original list sorting is still available.
 
 ![Portfolio grid with drag handles, a list toggle and the control to finish sorting](docs/screenshots/portfolio.png)
 
-- You need editing access and visual sorting enabled in portfolio settings. VGen saves changes automatically. You can switch back to list sorting.
-- When browsing, turn on title protection to keep the artist’s original titles.
+- In your portfolio, open Reorder with visual sorting enabled in the extension’s portfolio settings. VGen saves the updated order automatically.
 
 ←&nbsp;[Private feedback](#feature-private) · [All features](#features) · [Portfolio insights](#feature-insights)&nbsp;→
 
@@ -269,14 +267,14 @@ Open sorting in your own portfolio and drag a piece by the handle at its top. Mo
 
 ↑ [All features](#features)
 
-Open your portfolio and find the combined eye and heart icon below the heading. Turn it on to compare views and likes at the bottom right of published thumbnails without opening each piece.
+See views and likes directly on published thumbnails without opening individual pieces. Turn the counts on or off from your portfolio.
 
 ![Stats switch below the portfolio heading](docs/screenshots/insights-switch.png)
 
 ![Views and likes on a published piece with the artwork masked](docs/screenshots/insights-card.png)
 
 - Counts appear only for your own published work when both figures are available.
-- The switch also controls **Portfolio insights** in settings. Turn it off in the grid for a clear view of the artwork.
+- The Stats switch below the portfolio heading stays in sync with **Portfolio insights** in settings.
 
 ←&nbsp;[Portfolio sorting](#feature-portfolio) · [All features](#features) · [Publishing presets](#feature-publishing)&nbsp;→
 
@@ -288,7 +286,7 @@ Open your portfolio and find the combined eye and heart icon below the heading. 
 
 ↑ [All features](#features)
 
-Start a new piece or edit an existing one. Apply a full preset for a series, or choose individual presets beside the fields you want to reuse.
+Reuse titles, formatted descriptions and tags when publishing work. Apply an entire preset at once or reuse a single field.
 
 ![Preset selectors and settings beside the title and description on a new portfolio piece](docs/screenshots/publishing.png)
 
@@ -305,7 +303,7 @@ Start a new piece or edit an existing one. Apply a full preset for a series, or 
 
 ↑ [All features](#features)
 
-Expand Frequent visits in the VGen sidebar. Open a client or artist profile from its card, or start a chat when messaging is available.
+Keep clients and artists you revisit in the VGen sidebar. Their profiles, chats and your own notes are available from the same list.
 
 ![Frequent visits in the creator sidebar](docs/screenshots/frequent.png)
 
@@ -322,7 +320,7 @@ Expand Frequent visits in the VGen sidebar. Open a client or artist profile from
 
 ↑ [All features](#features)
 
-Choose a primary and secondary currency in settings. Compare the reference amount beside supported prices when browsing services, reviewing a request or preparing a quote.
+See an estimated conversion alongside the original amount on services, commissions and supported quotes. The conversion updates when the quote amount changes.
 
 ![Service prices with converted amounts](docs/screenshots/vgen-currency-live.png)
 
@@ -339,7 +337,7 @@ Choose a primary and secondary currency in settings. Compare the reference amoun
 
 ↑ [All features](#features)
 
-Open settings from the VGen header. Choose a light or dark theme or follow VGen, then adjust chat, notification and commission tools independently.
+Manage appearance, AI services, presets and local data in one place. Language packs and personal resources can be backed up or moved, and About handles extension updates.
 
 ![Extension settings on VGen](docs/screenshots/vgen-settings-live.png)
 
