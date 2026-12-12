@@ -355,7 +355,7 @@ function renderPage(parent:HTMLElement,domain:string,tab:string,detail:string,se
   translationSettingsLink(parent,tab);
  }else if(key==='portfolio/browse'){
   const area=group(parent,'portfolioBrowse');
-  toggle(area,'portfolioReorder');toggle(area,'blockPortfolioTitleTranslation');
+  toggle(area,'portfolioReorder');toggle(area,'portfolioStats');toggle(area,'blockPortfolioTitleTranslation');
   translationSettingsLink(parent,'portfolio');translationSettingsLink(parent,'service');translationSettingsLink(parent,'profile');
  }else if(key==='portfolio/publish'){
   const publish=group(parent,'publish');

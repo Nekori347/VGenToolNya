@@ -6,6 +6,7 @@ import {createCommissionTextPresets} from './commission-text-presets';
 import {orderPresetRoute} from './order-text-presets';
 import {createDeliveryDrop} from './delivery-drop';
 import {installAttachmentDownloads} from './attachment-download-ui';
+import {portfolioStatsSwitch} from './portfolio-stats-switch';
 import {observeCreatorTitleBlock} from './portfolio-title';
 import {observePortfolioFilterTranslation,observeCreatorCommissionFilterTranslation,observePublicCommissionFilterTranslation} from './portfolio-filter-translation';
 import {mountHomepagePreviewCardFlow} from './home-card-layout';
@@ -204,7 +205,7 @@ export async function installContent(ctx:ContentScriptContext,setChatEntry:(hand
   input.setAttribute('aria-label',ui('chat.keepUnreadGlobal'));input.title=ui('chat.keepUnreadGlobal');input.querySelector('span').textContent=name;
  }}
  function configureChat(){
-  return bridge('config',{value:{clientReviews:{enabled:cfg.clientReviewSignals,labels:{heading:ui('clientReview.heading'),summary:ui('clientReview.summary',{percent:'{percent}',count:'{count}'}),loading:ui('clientReview.loading'),error:ui('clientReview.error'),empty:ui('clientReview.empty'),noText:ui('clientReview.noText')}},notificationUI:{enabled:cfg.notificationDrawer,likes:cfg.foldNotificationLikes,follows:cfg.foldNotificationFollows,labels:notificationLabels(ui),typography:uiTypography()},orderTranslation:{auto:cfg.orderAutoTranslateAnswers&&communication.scopeMode()==='immersive',immersive:communication.scopeMode()!=='off',labels:{translate:ui('order.translateAnswer'),inactive:ui('order.translationInactive'),empty:ui('order.translationEmpty'),present:ui('order.translationPresent'),copyOriginal:ui('order.copyOriginal'),copyTranslation:ui('order.copyTranslation'),copyUnavailable:ui('order.copyUnavailable'),copySucceeded:ui('order.copySucceeded'),copyFailed:ui('order.copyFailed')}},chatLanguage:{enabled:cfg.chatLanguageReminder,mode:cfg.chatLanguageMode,scripts:cfg.chatLanguageMode==='block'?cfg.chatBlockedScripts:cfg.chatAllowedScripts,labels:{notice:ui('chat.languageNotice'),hint:ui('chat.languageHint')}},portfolio:{enabled:cfg.portfolioReorder,blockTitleTranslation:cfg.blockPortfolioTitleTranslation,labels:Object.fromEntries(['reorder','finish','list','drag','saved','saving','saveFailed','failed','outdated'].map(key=>[key,ui('portfolio.'+key)]))},modules:cfg.modules,keepUnread:cfg.keepUnread,showSeen:cfg.showSeen,showTimestamps:cfg.showTimestamps,showReadBadge:cfg.showReadBadge,autoCollapseDiscovery:cfg.autoCollapseDiscovery,dateFormats:uiDateSettings(),labels:{
+  return bridge('config',{value:{clientReviews:{enabled:cfg.clientReviewSignals,labels:{heading:ui('clientReview.heading'),summary:ui('clientReview.summary',{percent:'{percent}',count:'{count}'}),loading:ui('clientReview.loading'),error:ui('clientReview.error'),empty:ui('clientReview.empty'),noText:ui('clientReview.noText')}},notificationUI:{enabled:cfg.notificationDrawer,likes:cfg.foldNotificationLikes,follows:cfg.foldNotificationFollows,labels:notificationLabels(ui),typography:uiTypography()},orderTranslation:{auto:cfg.orderAutoTranslateAnswers&&communication.scopeMode()==='immersive',immersive:communication.scopeMode()!=='off',labels:{translate:ui('order.translateAnswer'),inactive:ui('order.translationInactive'),empty:ui('order.translationEmpty'),present:ui('order.translationPresent'),copyOriginal:ui('order.copyOriginal'),copyTranslation:ui('order.copyTranslation'),copyUnavailable:ui('order.copyUnavailable'),copySucceeded:ui('order.copySucceeded'),copyFailed:ui('order.copyFailed')}},chatLanguage:{enabled:cfg.chatLanguageReminder,mode:cfg.chatLanguageMode,scripts:cfg.chatLanguageMode==='block'?cfg.chatBlockedScripts:cfg.chatAllowedScripts,labels:{notice:ui('chat.languageNotice'),hint:ui('chat.languageHint')}},portfolio:{enabled:cfg.portfolioReorder,stats:cfg.portfolioStats,blockTitleTranslation:cfg.blockPortfolioTitleTranslation,labels:Object.fromEntries(['reorder','finish','list','drag','saved','saving','saveFailed','failed','outdated','views','likes'].map(key=>[key,ui('portfolio.'+key)]))},modules:cfg.modules,keepUnread:cfg.keepUnread,showSeen:cfg.showSeen,showTimestamps:cfg.showTimestamps,showReadBadge:cfg.showReadBadge,autoCollapseDiscovery:cfg.autoCollapseDiscovery,dateFormats:uiDateSettings(),labels:{
    recording:uiLabel('诊断正在记录'),stopExport:uiLabel('停止并导出'),confirming:uiLabel('正在等待已读确认'),
    unread:uiLabel('未读 · 点击标记为已读'),readFailed:ui('chat.readFailed'),readByMe:uiLabel('我已读'),readByOther:uiLabel('对方已读'),seen:cfg.displayMode==='original'?'[seen]':ui('chat.seen'),
   }}});
@@ -265,10 +266,12 @@ export async function installContent(ctx:ContentScriptContext,setChatEntry:(hand
  const commissionScope=()=>creatorPortfolio()?'[class*="portfolio__Container"]':creatorServices()?'[class*="ServicesScreen__Container"]':'[class*="ProfileScreen__Container"]';
  let profileRoot:HTMLElement|null,disposeCommissionFilters:(()=>void)|undefined;
 
+ const statsSwitch=portfolioStatsSwitch(()=>cfg);
  let stopTitleBlock:(()=>void)|undefined;
  function syncTitleBlock(){if(creatorPortfolio()&&profileRoot&&cfg.blockPortfolioTitleTranslation!==false)stopTitleBlock??=observeCreatorTitleBlock(profileRoot);
   else {stopTitleBlock?.();stopTitleBlock=undefined}}
  function syncCommissionProfile(found=document.querySelector<HTMLElement>(commissionScope())){
+  statsSwitch.sync(creatorPortfolio()?found:null);
   if(profileRoot===found)return;
   disposeCommissionFilters?.();stopTitleBlock?.();stopTitleBlock=undefined;profileRoot=found;syncTitleBlock();
   const observe=creatorPortfolio()?observePortfolioFilterTranslation:creatorServices()?observeCreatorCommissionFilterTranslation:observePublicCommissionFilterTranslation;
@@ -276,7 +279,10 @@ export async function installContent(ctx:ContentScriptContext,setChatEntry:(hand
  }
  function discoverCommissionProfile(records:MutationRecord[]){
   const selector=commissionScope();
-  if(profileRoot?.isConnected&&profileRoot.matches(selector))return;
+  if(profileRoot?.isConnected&&profileRoot.matches(selector)){
+   if(creatorPortfolio())statsSwitch.sync(profileRoot);
+   return;
+  }
   if(profileRoot)syncCommissionProfile(null);
   if(!creatorPortfolio()&&!creatorServices()&&!/^\/[A-Za-z0-9_-]+(?:\/(?:commissions|services))?\/?$/.test(location.pathname))return;
   for(const record of records)if(record.type==='childList')for(const node of record.addedNodes){
@@ -297,7 +303,7 @@ export async function installContent(ctx:ContentScriptContext,setChatEntry:(hand
   syncTitleBlock();theme(host,cfg);
   settingsWindow.syncTheme();
   for(const {host} of readControls.values())theme(host,cfg);
-  setUIPack(activePack(cfg));communication.localeChanged();reviewAi.sync();controls.syncLanguage();controls.schedule();configureLocale(activePack(cfg));localize(cfg.displayMode);
+  setUIPack(activePack(cfg));statsSwitch.refresh();communication.localeChanged();reviewAi.sync();controls.syncLanguage();controls.schedule();configureLocale(activePack(cfg));localize(cfg.displayMode);
   const configuring=configureChat();
   configuring.catch(()=>{});
   prepareChat();userCopy.sync();deliveryDrop.sync();orderTextPresets?.sync();
@@ -368,7 +374,7 @@ export async function installContent(ctx:ContentScriptContext,setChatEntry:(hand
  const observer=new MutationObserver(records=>{
   userCopy.changes(records);deliveryDrop.changes(records);reviewAi.changes(records);orderTextPresets?.changes(records);discoverCommissionProfile(records);
   if(records.some(r=>r.target===document.documentElement)){
-   theme(host,cfg);settingsWindow.syncTheme();controls.schedule();orderTextPresets?.sync();
+   theme(host,cfg);statsSwitch.refresh();settingsWindow.syncTheme();controls.schedule();orderTextPresets?.sync();
    for(const {host} of readControls.values())theme(host,cfg);
    for(const item of attached.values())theme(item.host,cfg);
   }
@@ -393,7 +399,7 @@ export async function installContent(ctx:ContentScriptContext,setChatEntry:(hand
  observer.observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
  const routeChanged=()=>{reviewAi.route();syncCommissionProfile();syncHomepagePreviews();chat.prepare();localize(cfg.displayMode);controls.schedule();schedule()};ctx.addEventListener(window,'popstate',routeChanged);ctx.addEventListener(window,'hashchange',routeChanged);ctx.addEventListener(window,'nya-route',routeChanged);
  ctx.onInvalidated(()=>{
-  observer.disconnect();communication.dispose();reviewAi.dispose();workManager?.close();for(const item of attached.values())item.dispose();attached.clear();stopTitleBlock?.();disposeCommissionFilters?.();disposeHomepagePreviews?.();quickPhrases.dispose();userCopy.dispose();deliveryDrop.dispose();orderTextPresets?.dispose();chat.dispose();inspector.dispose();readLayout.disconnect();for(const dispose of sidebarLayouts.values())dispose();sidebarLayouts.clear();
+  observer.disconnect();statsSwitch.dispose();communication.dispose();reviewAi.dispose();workManager?.close();for(const item of attached.values())item.dispose();attached.clear();stopTitleBlock?.();disposeCommissionFilters?.();disposeHomepagePreviews?.();quickPhrases.dispose();userCopy.dispose();deliveryDrop.dispose();orderTextPresets?.dispose();chat.dispose();inspector.dispose();readLayout.disconnect();for(const dispose of sidebarLayouts.values())dispose();sidebarLayouts.clear();
   clients.dispose();controls.dispose();settingsWindow.dispose();for(const item of readControls.values())item.host.remove();chatStyle.remove();host.remove();
   for(const p of pending.values())p.reject(Error('扩展已重新加载'));pending.clear();
  });

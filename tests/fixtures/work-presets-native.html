@@ -34,6 +34,22 @@ const $=id=>document.getElementById(id);
 const rich=text=>JSON.stringify([{type:'paragraph',children:[{text,bold:true}]}]);
 const first={showcaseID:'showcase-fixture',userID:'fixture-user',title:'Original showcase',description:rich('Original rich description'),tags:['original','shared'],searchCategoryVariantKeys:['style_cartoon','technique_pixel','vibe_cute'],isDraft:true,isFromVerifiedCommission:false,isAvailableAsService:true,linkedServiceID:'service-one',hasTaggedCharacterProfiles:true,taggedCharacterProfiles:[{characterID:'character-one',characterConceptID:'concept-one'}],containsMatureContent:true,contentWarnings:{flashing:true},showcaseItems:[{id:'do-not-replace',type:'IMAGE',url:'fixture.png'}]};
 const state=window.fixtureState={session:{userID:'fixture-user'},showcase:{isModalOpen:true,body:structuredClone(first)},services:{services:[]},characters:{characters:[]},characterConcepts:{characterConcepts:[]}};
+const verifiedMode=new URLSearchParams(location.search).get('verified');
+if(new URLSearchParams(location.search).get('ordinary')==='new'){
+ Object.assign(first,{showcaseID:'',userID:''});state.showcase.body=structuredClone(first);
+}
+if(verifiedMode){
+ const isNew=verifiedMode==='new';
+ state.showcase.isModalOpen=false;
+ Object.assign(first,{isFromVerifiedCommission:true,commissionID:'commission-fixture',showcaseID:isNew?'':first.showcaseID,userID:isNew?'':first.userID});
+ state.showcase.body=structuredClone(first);
+ state.commission={body:{commissionID:first.commissionID,userID:'fixture-user',clientUserID:'fixture-client',finalDelivery:{verifiedShowcaseID:first.showcaseID}}};
+ const callout=document.createElement('div');callout.className='verifiedExplainerBar';callout.textContent='This is a verified showcase';
+ document.querySelector('.inputGroup').before(callout);
+ if(verifiedMode==='other-account')state.commission.body.userID='other-owner';
+ if(verifiedMode==='wrong-commission')state.commission.body.commissionID='different-commission';
+ if(verifiedMode==='wrong-showcase')state.commission.body.finalDelivery.verifiedShowcaseID='different-showcase';
+}
 const writes=window.fixtureWrites=[], requests=window.fixtureRequests=[];
 const discoverySchema=window.fixtureDiscovery=[
  {optionID:'style',slug:'style',label:'Style',allowMultipleSelections:false,variants:[{variantID:'cartoon',slug:'cartoon',name:'Cartoon',label:'Cartoon'},{variantID:'manga',slug:'anime-manga',name:'Anime / Manga',label:'Anime / Manga'}]},
@@ -52,7 +68,9 @@ function setDiscovery(id,value){formValues={...formValues,[id]:value};discoveryR
 window.fixtureDiscoveryValues=()=>structuredClone(formValues);
 const discoveryRoot={},discoveryRoots=[{tag:3,stateNode:discoveryRoot},{tag:3,stateNode:discoveryRoot}];discoveryRoot.current=discoveryRoots[0];
 const store={getState:()=>state,dispatch,subscribe(listener){waiters.add(listener);return ()=>waiters.delete(listener)}};
-const owner={memoizedProps:{store}};
+const nativeShowcase={memoizedProps:verifiedMode?{isOpen:verifiedMode!=='closed',onRequestClose(){},onSaveNewShowcase(){writes.push({type:'UNEXPECTED-PUBLISH'})}}:null};
+document.querySelector('.ShowcaseModal__Container-vg__sc-ab8eb32f-0').__reactFiber$fixture={return:nativeShowcase};
+const owner={memoizedProps:{store},return:nativeShowcase};
 const tagProps={initialTags:first.tags,tagLimit:20,showSelectedTags:true,onChange(tags){writes.push({type:'tags-native',tags:[...tags]});state.showcase.body.tags=[...tags];syncTags();notify()}};
 $('tag-input').__reactFiber$fixture={memoizedProps:tagProps,return:owner};
 const editor={children:JSON.parse(first.description),onChange(){},apply(op){if(op.type==='remove_node')this.children.splice(op.path[0],1);else if(op.type==='insert_node')this.children.splice(op.path[0],0,op.node);renderDescription()},withoutNormalizing(fn){fn()}};
@@ -108,6 +126,7 @@ $('tag-input').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefaul
 $('native-suggestions').onclick=e=>{if(e.target.dataset.tag)addTag(e.target.dataset.tag)};
 $('title').oninput=e=>{state.showcase.body.title=e.target.value;$('native-heading').textContent=e.target.value;notify()};
 $('description').oninput=e=>{editor.children=[{type:'paragraph',children:[{text:e.target.innerText}]}];state.showcase.body.description=JSON.stringify(editor.children);notify()};
+$('native-service').closest('.commissionMarker').__reactFiber$fixture={get memoizedProps(){return {title:'Link commission service',content:{props:{checked:$('native-service').checked,disabled:$('native-service').disabled,onChange:$('native-service').onchange}}}},return:owner};
 $('native-service').onchange=e=>dispatch({type:'SHOWCASE/UPDATE-IS-AVAILABLE-AS-SERVICE',isAvailableAsService:e.target.checked});
 $('native-service-id').onchange=e=>dispatch({type:'SHOWCASE/UPDATE-LINKED-SERVICE-ID',linkedServiceID:e.target.value});
 $('native-characters').onchange=e=>dispatch({type:'SHOWCASE/UPDATE-HAS-TAGGED-CHARACTER-PROFILES',hasTaggedCharacterProfiles:e.target.checked});

@@ -7,7 +7,11 @@ const title={scopeId:'1',fieldId:'2',kind:'title',value:'Draft',expected};
 
 test('accepts only fixed native draft kinds and ordinary bound field tokens',()=>{
  assert.deepEqual(checkedTrustedWorkWrite(title),title);
- assert.deepEqual(checkedTrustedWorkWrite({...title,expected:{...expected,showcaseId:null}})?.expected.showcaseId,null);
+ assert.equal(checkedTrustedWorkWrite({...title,expected:{...expected,showcaseId:null}})?.expected.showcaseId,'');
+ assert.equal(checkedTrustedWorkWrite({...title,expected:{...expected,showcaseId:''}})?.expected.showcaseId,'');
+ assert.equal(checkedTrustedWorkWrite({...title,expected:{...expected,showcaseId:undefined}}),null);
+ assert.equal(checkedTrustedWorkWrite({...title,expected:{...expected,commissionId:'commission-1'}})?.expected.commissionId,'commission-1');
+ assert.equal(checkedTrustedWorkWrite({...title,expected:{...expected,commissionId:'commission/1'}}),null);
  for(const p of [{kind:'publish'},{fieldId:'1'},{scopeId:'2'},{value:'x'.repeat(251)},{expected:{...expected,stamp:'stale'}},{expected:{...expected,account:''}}]){
   assert.equal(checkedTrustedWorkWrite({...title,...p}),null);
  }

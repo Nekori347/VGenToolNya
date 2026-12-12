@@ -166,7 +166,8 @@ export function installNative(){
     if(!observedWorkStores.has(store)&&typeof store.subscribe==='function'){
      const signature=()=>{
       const state=store.getState(),showcase=state?.showcase,b=showcase?.body;
-      return [state?.session?.userID,showcase?.isModalOpen,b?.showcaseID,b?.title,b?.description,b?.tags,b?.searchCategoryVariantKeys,
+      return [state?.session?.userID,showcase?.isModalOpen,b?.showcaseID,b?.userID,b?.isFromVerifiedCommission,b?.commissionID,
+       state?.commission?.body?.commissionID,state?.commission?.body?.userID,state?.commission?.body?.finalDelivery?.verifiedShowcaseID,b?.title,b?.description,b?.tags,b?.searchCategoryVariantKeys,
        b?.isAvailableAsService,b?.linkedServiceID,b?.hasTaggedCharacterProfiles,b?.taggedCharacterProfiles,b?.containsMatureContent,b?.contentWarnings,b?.isDraft];
      };
      let previous=signature();
@@ -176,11 +177,11 @@ export function installNative(){
      }));
     }
    }
-   const original=store?.getState?.(),key=JSON.stringify([original?.session?.userID, original?.showcase?.body?.showcaseID]);
+   const nativeIdentity=trustedWorkIdentity(a,store);
+   const original=store?.getState?.(),key=JSON.stringify([original?.session?.userID,original?.showcase?.body?.showcaseID,nativeIdentity?.commissionId,!!nativeIdentity]);
    let identity=workIdentity.get(surface);
    if(!identity||identity.key!==key){identity={key,epoch:++workEpoch,stamp:crypto.randomUUID()};workIdentity.set(surface,identity)}
    const epoch=()=>identity.epoch;
-   const nativeIdentity=trustedWorkIdentity(a,store);
    if(nativeIdentity)(surface as HTMLElement).dataset.nyaWorkStamp=identity.stamp;
    else delete (surface as HTMLElement).dataset.nyaWorkStamp;
    const globalMeta={work:()=>({store:a.store(),metadata:a.metadata()}),epoch,scope:()=> (surface as HTMLElement).dataset.nyaField,

@@ -3866,7 +3866,12 @@
     "extension.attachmentBatch.started": "正在下载 {count, number} 个文件…",
     "extension.attachmentBatch.complete": "已下载 {count, number} 个文件。",
     "extension.attachmentBatch.partial": "已下载 {ok, number}/{total, number}；失败：{files}",
-    "extension.attachmentBatch.unavailable": "暂时无法获取下载状态，请先查看 Chrome 下载记录再重试。"
+    "extension.attachmentBatch.unavailable": "暂时无法获取下载状态，请先查看 Chrome 下载记录再重试。",
+    "extension.options57.item.portfolioStats": "作品数据速览",
+    "extension.options57.desc.portfolioStats": "在已发布的作品缩略图上显示浏览量和点赞量。",
+    "extension.portfolio.stats": "统计",
+    "extension.portfolio.views": "浏览量",
+    "extension.portfolio.likes": "点赞量"
   },
   "formats": {
     "dateTime": {

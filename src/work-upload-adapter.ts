@@ -1,6 +1,21 @@
-import {VGenUploadAdapter,walkAncestorProps} from './upload-adapter';
+import {VGenUploadAdapter,walkAncestorProps,committedDiscoveryProps} from './upload-adapter';
 import {gatedWarnings,normalizeSchema,normalizeWork,sameCharacter,warningKeys,type PresetContext,type WorkValues} from './work-presets';
 import type {workPresetResources} from './work-preset-resources';
+import {sameWorkEditor,workEditorContext} from './work-editor-context';
+
+// A verified commission link is immutable. The separate promotion switch
+// is optional and belongs to the native sidebar, not to commissionID.
+function serviceEditable(surface:HTMLElement){
+ for(const marker of surface.querySelectorAll<HTMLElement>('.serviceSideColumn .commissionMarker')){
+  const toggle=walkAncestorProps(marker,(_props,fiber)=>{
+   const p=committedDiscoveryProps(fiber);
+   if(p?.title==='Link commission service')return p.content?.props;
+  });
+  if(toggle)return typeof toggle.onChange==='function'&&typeof toggle.checked==='boolean'&&!toggle.disabled&&!toggle.readOnly&&
+   !marker.closest('[inert],[aria-disabled=true],fieldset:disabled')&&!marker.querySelector(':disabled,[aria-disabled=true],[readonly]');
+ }
+ return false;
+}
 
 /** Production ShowcaseModal state, separate from presentational field anchors. */
 export class WorkUploadAdapter extends VGenUploadAdapter {
@@ -8,9 +23,10 @@ export class WorkUploadAdapter extends VGenUploadAdapter {
   const content=super.read({includeDiscovery,includeDiscoverySchema});
   if(!includeProperties)return content;
   const current=this.store()?.getState?.(),body=current?.showcase?.body;
-  if(!body||current.showcase.isModalOpen!==true)return content;
-  const account=current.session?.userID,values:WorkValues={};
-  if(typeof account==='string'&&typeof body.isAvailableAsService==='boolean') values.linkedService={enabled:body.isAvailableAsService,id:String(body.linkedServiceID||''),account};
+  const context=workEditorContext(this,current);
+  if(!context)return content;
+  const {account}=context,values:WorkValues={};
+  if(typeof account==='string'&&typeof body.isAvailableAsService==='boolean'&&serviceEditable(this.surface)) values.linkedService={enabled:body.isAvailableAsService,id:String(body.linkedServiceID||''),account};
   if(typeof account==='string'&&body.isFromVerifiedCommission===false&&typeof body.hasTaggedCharacterProfiles==='boolean')
    values.characters={enabled:body.hasTaggedCharacterProfiles,refs:(body.taggedCharacterProfiles??[]).map(({characterID,characterConceptID})=>({characterID,characterConceptID})),account};
   if(typeof body.containsMatureContent==='boolean')
@@ -26,13 +42,12 @@ export class WorkUploadAdapter extends VGenUploadAdapter {
  }
  async applyCombination(raw:unknown,loadCatalog?:ReturnType<typeof workPresetResources>,fieldWritable?:(kind:string)=>boolean){
   const preset=normalizeWork(raw),store=this.store(),old=store?.getState?.(),effects:{key:string;run:()=>unknown}[]=[],skipped:{field:string;reason:string}[]=[];
-  const exact=old?.showcase?.isModalOpen===true,owner=old?.session?.userID,showcaseID=old?.showcase?.body?.showcaseID;
+  const context=workEditorContext(this,old);
+  if(!context)throw Error('unavailable');
+  const owner=context.account;
   const stays=()=>{
    if(!this.isOpen()||!this.bridge()||this.store()!==store)throw Error('unavailable');
-   if(exact){
-    const current=store.getState();
-    if(current.session?.userID!==owner||current.showcase?.isModalOpen!==true||current.showcase?.body?.showcaseID!==showcaseID)throw Error('unavailable');
-   }
+   if(!sameWorkEditor(workEditorContext(this,store.getState()),context))throw Error('unavailable');
   };
   const add=(key:string,run:()=>unknown)=>effects.push({key,run});
   const skip=(field:string,reason='unavailable')=>skipped.push({field,reason});
@@ -42,7 +57,7 @@ export class WorkUploadAdapter extends VGenUploadAdapter {
   if(Object.hasOwn(preset,'tags'))add('tags',()=>this.setTags(preset.tags));
   const extra=(['linkedService','characters','sensitive','visibility'] as const).filter(key=>Object.hasOwn(preset,key));
   if(extra.length){
-   const linked=Boolean(preset.linkedService?.enabled||preset.characters?.enabled);
+   const linked=Boolean(preset.linkedService?.enabled&&serviceEditable(this.surface)||preset.characters?.enabled&&old.showcase.body.isFromVerifiedCommission===false);
    const catalog:PresetContext=loadCatalog&&(linked||preset.sensitive)?await loadCatalog(store,this.metadata(),true,linked):{};
    stays();
    const body=store?.getState?.()?.showcase?.body;
@@ -52,14 +67,16 @@ export class WorkUploadAdapter extends VGenUploadAdapter {
    const dispatch=Array.from(sidebar?.querySelectorAll('.commissionMarker')??[]).map(node=>walkAncestorProps(node,p=>
     p?.context==='showcase'&&typeof p.dispatchWithChanges==='function'?p.dispatchWithChanges:null)).find(Boolean);
    for(const key of extra){
-    if(!exact||!body||!dispatch){skip(key);continue}
+    if(!body||!dispatch){skip(key);continue}
     if(key==='linkedService'){
+     if(!serviceEditable(this.surface)){skip(key);continue}
      const item=preset.linkedService;
      if(item.enabled&&(!catalog.services||!owner||catalog.account!==owner||item.account&&item.account!==owner||
       !catalog.services.some(service=>service.id===item.id))){
       skip(key,catalog.services?'invalidService':'unavailable');continue;
      }
      add(key,()=>{
+      if(!serviceEditable(this.surface))throw Error('unavailable');
       dispatch({type:'SHOWCASE/UPDATE-IS-AVAILABLE-AS-SERVICE',isAvailableAsService:item.enabled});
       if(item.enabled)dispatch({type:'SHOWCASE/UPDATE-LINKED-SERVICE-ID',linkedServiceID:item.id});
      });

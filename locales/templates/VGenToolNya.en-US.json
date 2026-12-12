@@ -3866,7 +3866,12 @@
     "extension.attachmentBatch.started": "Downloading {count, plural, one {# file} other {# files}}…",
     "extension.attachmentBatch.complete": "Downloaded {count, plural, one {# file} other {# files}}.",
     "extension.attachmentBatch.partial": "Downloaded {ok, number}/{total, number}; failed: {files}",
-    "extension.attachmentBatch.unavailable": "Download status unavailable. Check Chrome downloads before retrying."
+    "extension.attachmentBatch.unavailable": "Download status unavailable. Check Chrome downloads before retrying.",
+    "extension.options57.item.portfolioStats": "Portfolio insights",
+    "extension.options57.desc.portfolioStats": "See views and likes on published portfolio thumbnails.",
+    "extension.portfolio.stats": "Stats",
+    "extension.portfolio.views": "Views",
+    "extension.portfolio.likes": "Likes"
   },
   "formats": {},
   "typography": {
@@ -34066,6 +34071,41 @@
         "source": "Download status unavailable. Check Chrome downloads before retrying.",
         "context": [
           "src/attachment-download-ui"
+        ],
+        "parameters": {}
+      },
+      "extension.options57.item.portfolioStats": {
+        "source": "Portfolio insights",
+        "context": [
+          "entrypoints/options"
+        ],
+        "parameters": {}
+      },
+      "extension.options57.desc.portfolioStats": {
+        "source": "See views and likes on published portfolio thumbnails.",
+        "context": [
+          "entrypoints/options"
+        ],
+        "parameters": {}
+      },
+      "extension.portfolio.stats": {
+        "source": "Stats",
+        "context": [
+          "Portfolio insights"
+        ],
+        "parameters": {}
+      },
+      "extension.portfolio.views": {
+        "source": "Views",
+        "context": [
+          "Portfolio insights"
+        ],
+        "parameters": {}
+      },
+      "extension.portfolio.likes": {
+        "source": "Likes",
+        "context": [
+          "Portfolio insights"
         ],
         "parameters": {}
       }

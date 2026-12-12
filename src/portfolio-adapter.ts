@@ -1,3 +1,5 @@
+import {displayPortfolioMetrics,portfolioMetrics,statsStyle,type StatLabels} from './portfolio-stats';
+import {reactValue} from './stream-chat-adapter';
 import {nativeAccent} from './native-accent';
 import {tapClientReviewChunk} from './client-review-data';
 import {tapClientReviewChatChunk} from './client-review-chat';
@@ -8,6 +10,7 @@ import {createPortfolioSession,isIds,sameIds,type PortfolioNative,type Portfolio
 import {animateMasonry,readCardBoxes,gridSelector,liftCard} from './portfolio-motion';
 
 import {insertionSlot} from './portfolio-geometry';
+import {edgeScrollStep,edgeScrollVelocity} from './portfolio-edge-scroll';
 import {mountTitleStyle,observePortfolioTitle} from './portfolio-title';
 import {findMasonryFactory} from './portfolio-module';
 
@@ -19,8 +22,8 @@ const nativeDialog='[class*="ReorderShowcasesModal__Container"]';
 const heading='[class*="CreatorPageHeading__Heading"] > [class*="CreatorPageHeading__Actions"]';
 const nativeButton='[class*="Button__ButtonElement"],[class*="vg__sc-f26cb67a-0"]';
 const filterSelector='[class*="ShowcasesScreenHeader__AdminFiltersRow"] .swipeableFilters label[class*="TextToggle__Container"]';
-type Labels={reorder:string;finish:string;list:string;drag:string;saved:string;saving:string;saveFailed:string;failed:string;outdated:string};
-const english:Labels={reorder:'Reorder',finish:'Done',list:'List reorder',drag:'Drag to reorder',saved:'Autosaved',saving:'Saving order…',saveFailed:'Save failed',failed:'Order not confirmed; current order restored.',outdated:'Refresh before reordering again.'};
+type Labels=StatLabels&{reorder:string;finish:string;list:string;drag:string;saved:string;saving:string;saveFailed:string;failed:string;outdated:string};
+const english:Labels={views:'Views',likes:'Likes',reorder:'Reorder',finish:'Done',list:'List reorder',drag:'Drag to reorder',saved:'Autosaved',saving:'Saving order…',saveFailed:'Save failed',failed:'Order not confirmed; current order restored.',outdated:'Refresh before reordering again.'};
 
 function css(root:Document){
  const node=root.createElement('style');node.dataset.nya='';
@@ -45,7 +48,8 @@ function css(root:Document){
  [data-nya-order-status] span{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-block:1px}
  [data-nya-order-status] svg{flex:none}
  [data-nya-order-save="failed"]{color:var(--theme-ERROR,#b34757)}
- [data-nya-order-toolbar][data-nya-order-mode="idle"] [data-nya-order-status]{visibility:hidden}
+ [data-nya-order-toolbar][data-nya-order-mode="idle"] [data-nya-order-status]{display:none}
+ @media(max-width:680px){[data-nya-order-status]{width:auto}[data-nya-order-status] span{display:none}}
  [data-nya-order-filter]{opacity:.45}
  [data-nya-order-card]{width:100%;height:100%;position:relative;isolation:isolate}
  [data-nya-order-card][data-nya-order-picked]{visibility:hidden}
@@ -160,6 +164,7 @@ function pointer(session:Session,start:PointerEvent,owner:HTMLElement){
  if(!lifted){session.cancel();return}
  start.preventDefault();start.stopPropagation();
  let x=start.clientX,y=start.clientY,lastX=x,lastY=y,frame=0,scrolling=false,closed=false;
+ let prevFrame=performance.now(),carry=0,lastScroller:HTMLElement|null=null;
  let previous:PortfolioSlot,sinceChange={x,y};
  const pid=start.pointerId;
  document.body.dataset.nyaOrderDrag='';
@@ -172,8 +177,8 @@ function pointer(session:Session,start:PointerEvent,owner:HTMLElement){
   const next=insertionSlot({cards:readCardBoxes(grid),ids,source:id,point:{x,y},sinceChange,previous,scrolling:force});
   if(next&&session.over(next)){previous=next;sinceChange={x,y}}
  }
- const frameUpdate=()=>{
-  if(session.get().status!=='dragging'){done(false);return}
+ const frameUpdate=(time:number)=>{
+  if(!page()||session.get().status!=='dragging'){done(false);return}
   const grid=document.querySelector<HTMLElement>(gridSelector);
   if(!grid||!grid.isConnected||document.querySelector(nativeDialog)){done(false);return}
   lifted.move(x,y);targetAt(grid,scrolling);
@@ -181,18 +186,22 @@ function pointer(session:Session,start:PointerEvent,owner:HTMLElement){
   for(let node=grid.parentElement;node&&node!==document.body;node=node.parentElement){
    if(/auto|scroll/.test(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight){scroll=node;break}
   }
-  const bounds=scroll===document.scrollingElement?{top:0,bottom:innerHeight}:scroll.getBoundingClientRect();
-  const edge=64,speed=y<bounds.top+edge?-Math.min(23,(bounds.top+edge-y)*.33):y>bounds.bottom-edge?Math.min(23,(y-bounds.bottom+edge)*.33):0;
+  const rect=scroll===document.scrollingElement?null:scroll.getBoundingClientRect();
+  const top=rect?Math.max(0,rect.top+scroll.clientTop):0;
+  const bottom=rect?Math.min(innerHeight,rect.top+scroll.clientTop+scroll.clientHeight):innerHeight;
+  const {distance,carry:remaining}=edgeScrollStep(edgeScrollVelocity(y,top,bottom),time-prevFrame,lastScroller===scroll?carry:0);
+  carry=remaining;prevFrame=time;lastScroller=scroll;
   scrolling=false;
-  if(speed){
+  if(distance){
    if(!previousScroll.has(scroll)){previousScroll.set(scroll,scroll.style.scrollBehavior);scroll.style.scrollBehavior='auto'}
-   const old=scroll.scrollTop;scroll.scrollTop+=speed;scrolling=old!==scroll.scrollTop;
+   const old=scroll.scrollTop;scroll.scrollTop+=distance;scrolling=old!==scroll.scrollTop;
+   if(!scrolling)carry=0;
   }
   frame=requestAnimationFrame(frameUpdate);
  };
  function done(commit:boolean){
   if(closed)return;
-  closed=true;listen.abort();cancelAnimationFrame(frame);delete document.body.dataset.nyaOrderDrag;lifted.dispose();
+  closed=true;listen.abort();unsubscribe();cancelAnimationFrame(frame);delete document.body.dataset.nyaOrderDrag;lifted.dispose();
   for(const [node,value] of previousScroll)node.style.scrollBehavior=value;
   if(commit)void session.release();else session.cancel();
  }
@@ -205,11 +214,14 @@ function pointer(session:Session,start:PointerEvent,owner:HTMLElement){
   if(!e.isTrusted||e.pointerId!==pid)return;
   const grid=document.querySelector<HTMLElement>(gridSelector);
   if(!grid?.contains(document.elementFromPoint(e.clientX,e.clientY))||document.querySelector(nativeDialog)){done(false);return}
-  x=e.clientX;y=e.clientY;targetAt(grid);done(true);
+  x=e.clientX;y=e.clientY;targetAt(grid,scrolling);done(true);
  },{signal,capture:true});
  window.addEventListener('pointercancel',e=>{if(e.isTrusted&&e.pointerId===pid)done(false)},{signal,capture:true});
  window.addEventListener('keydown',e=>{if(e.isTrusted&&e.key==='Escape'){e.preventDefault();e.stopPropagation();done(false)}},{signal,capture:true});
  window.addEventListener('blur',()=>done(false),{signal});
+ window.addEventListener('pagehide',()=>done(false),{signal});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)done(false)},{signal});
+ const unsubscribe=session.subscribe(()=>{if(session.get().status!=='dragging')done(false)});
  frame=requestAnimationFrame(frameUpdate);
 }
 function nativeOrderRoute(entry:unknown[]){
@@ -236,10 +248,10 @@ function nativeChunkRelease(record:unknown[]):string|undefined{
   if(url.origin==='https://assets.vgen.co'&&!url.username&&!url.password)return /^\/([a-f0-9]{7,40})\/_next\/static\/chunks\/[\w.-]+\.js$/.exec(url.pathname)?.[1];
  }catch{}
 }
-type Options={enabled:boolean;blockTitleTranslation?:boolean;labels?:Partial<Labels>};
+type Options={enabled:boolean;stats?:boolean;blockTitleTranslation?:boolean;labels?:Partial<Labels>};
 export function installPortfolioAdapter(){
  let config:Options={enabled:false,blockTitleTranslation:true};
- let notifyConfig=()=>{};
+ let notifyConfig=(_layout:boolean)=>{};
  let selected:Session, toolbar:ReturnType<typeof makeToolbar>, ordinal=0, lastOrder:PortfolioOrder,lastSession:Session;
  const words=()=>({...english,...config.labels});
  const win=window as Window&{TURBOPACK?:{push:Function}};
@@ -290,8 +302,22 @@ export function installPortfolioAdapter(){
   let route:any;
   const stateCache=new WeakMap<object,{session:Session;who:{current:string}}>();
   const empty={status:'idle'} as const;
-  function Tile({id,block,measure,children,draggable,picked}:{id:string;block:boolean;measure:(id:string,n:number)=>void;children:any;draggable:boolean;picked:boolean}){
+  function Tile({id,block,measure,children,draggable,picked,item,accountStore,stats}:{item:any;accountStore:any;stats?:StatLabels;id:string;block:boolean;measure:(id:string,n:number)=>void;children:any;draggable:boolean;picked:boolean}){
    const ref=react.useRef(null);
+   react.useLayoutEffect(()=>{
+    if(!stats)return;
+    const store=accountStore??reactValue(ref.current,'store');
+    if(typeof store?.getState!=='function')return;
+    let clear:()=>void,prior:string;
+    const sync=()=>{
+     const value=portfolioMetrics(item,id,store.getState());
+     const key=value?value.views+':'+value.likes:'';
+     if(key===prior)return;
+     prior=key;clear?.();clear=value?displayPortfolioMetrics(ref.current,value,stats):undefined;
+    };
+    sync();const unsubscribe=store.subscribe?.(sync);
+    return ()=>{unsubscribe?.();clear?.()};
+   },[id,item,accountStore,stats?.views,stats?.likes]);
    react.useLayoutEffect(()=>block?undefined:observePortfolioTitle(ref.current,n=>measure(id,n)),[id,block,measure]);
    return jsx('div',{ref,'data-nya-portfolio-tile':id,'data-nya-order-card':draggable?id:undefined,'data-nya-order-picked':picked?'':undefined,
     style:{width:'100%',height:'100%',position:'relative'},children});
@@ -309,10 +335,10 @@ export function installPortfolioAdapter(){
     state={session:createPortfolioSession(native),who};stateCache.set(store,state);
    }
    state.who.current=user;
-   return jsx(Adapted,{...props,session:state.session});
+   return jsx(Adapted,{...props,accountStore:store,session:state.session});
   }
   const noSubscribe=()=>()=>{},getEmpty=()=>empty;
-  function Adapted({session,...props}:any){
+  function Adapted({session,accountStore,...props}:any){
    const eligible=page()&&props.className==='masonryContainer'&&typeof props.getItemKey==='function'&&typeof props.renderItem==='function'&&Array.isArray(props.items);
    const snapshot=react.useSyncExternalStore(session?.subscribe??noSubscribe,session?.get??getEmpty,getEmpty);
    const [launchReady,setLaunchReady]=react.useState(false);
@@ -328,9 +354,10 @@ export function installPortfolioAdapter(){
    react.useLayoutEffect(()=>{
     if(!eligible)return;
     const dispose=mountTitleStyle(document);
-    const notify=()=>{const value=config.blockTitleTranslation!==false;if(value)extras.current.clear();ordinal++;applyBlock(value);remeasure()};
+    const statsSheet=document.createElement('style');statsSheet.dataset.nya='';statsSheet.textContent=statsStyle;document.head.append(statsSheet);
+    const notify=(layout:boolean)=>{if(layout){const value=config.blockTitleTranslation!==false;if(value)extras.current.clear();ordinal++;applyBlock(value)}remeasure()};
     notifyConfig=notify;
-    return ()=>{dispose();if(notifyConfig===notify)notifyConfig=()=>{}};
+    return ()=>{dispose();statsSheet.remove();if(notifyConfig===notify)notifyConfig=()=>{}};
    },[eligible]);
    react.useLayoutEffect(()=>{
     if(!eligible||!session)return;
@@ -364,7 +391,7 @@ export function installPortfolioAdapter(){
     const handle=can?jsx('button',{type:'button',title:labels.drag,'aria-label':labels.drag,
      'data-nya':'','data-nya-order-handle':id,onPointerDown:(e:any)=>pointer(session,e.nativeEvent,e.currentTarget),
      onClick:(e:any)=>{e.preventDefault();e.stopPropagation()},children:grip(jsx)}):null;
-    return jsx(Tile,{id,block,measure,draggable:can,picked:can&&snapshot.dragging===id,children:[props.renderItem(item,layout),handle]});
+    return jsx(Tile,{id,item,accountStore,stats:config.stats?labels:undefined,block,measure,draggable:can,picked:can&&snapshot.dragging===id,children:[props.renderItem(item,layout),handle]});
    };
    if(eligible){
     // A fresh ordered input must discard the virtualizer's cached lane assignments. Its native
@@ -446,7 +473,8 @@ export function installPortfolioAdapter(){
  }catch{}
  return (next:Options)=>{
   const changed=(config.blockTitleTranslation!==false)!==(next.blockTitleTranslation!==false);
-  config=next;if(changed)notifyConfig();toolbar?.sync();
+  const statsChanged=config.stats!==next.stats||config.labels?.views!==next.labels?.views||config.labels?.likes!==next.labels?.likes;
+  config=next;if(changed||statsChanged)notifyConfig(changed);toolbar?.sync();
   if(!next.enabled&&selected)void selected.finish();
  };
 }

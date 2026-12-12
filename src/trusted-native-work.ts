@@ -1,12 +1,12 @@
 import {WorkUploadAdapter} from './work-upload-adapter';
 import {workPresetResources} from './work-preset-resources';
+import {nativeWorkId,sameWorkEditor,workEditorContext,type WorkEditorContext} from './work-editor-context';
 
 export const nativeWorkKinds=['global','title','description','tags','discovery'] as const;
 type NativeWorkKind=typeof nativeWorkKinds[number];
-export type NativeWorkIdentity={account:string;showcaseId:string|null;stamp:string};
+export type NativeWorkIdentity=WorkEditorContext&{stamp:string};
 export type TrustedWorkWrite={fieldId:string;scopeId:string;kind:NativeWorkKind;value:string;expected:NativeWorkIdentity};
 export type NativeWorkResult=string|{applied:string[];skipped:{field:string;reason:string}[]};
-const nativeId=/^[\w-]{1,128}$/;
 const fieldId=/^\d{1,12}$/;
 const stamp=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const unavailable=()=>Error('unavailable');
@@ -16,17 +16,15 @@ export function checkedTrustedWorkWrite(raw:unknown):TrustedWorkWrite|null{
  const r=raw as Partial<TrustedWorkWrite>, e=r.expected;
  if(typeof r.fieldId!=='string'||!fieldId.test(r.fieldId)||typeof r.scopeId!=='string'||!fieldId.test(r.scopeId)
   ||!nativeWorkKinds.includes(r.kind)||typeof r.value!=='string'||r.value.length>(r.kind==='title'?250:r.kind==='global'?320000:100000)
-  ||!e||typeof e.account!=='string'||!nativeId.test(e.account)||(e.showcaseId!==null&&(typeof e.showcaseId!=='string'||!nativeId.test(e.showcaseId)))
+  ||!e||typeof e.account!=='string'||!nativeWorkId.test(e.account)||(e.showcaseId!==null&&e.showcaseId!==''&&(typeof e.showcaseId!=='string'||!nativeWorkId.test(e.showcaseId)))
+  ||(e.commissionId!==undefined&&(typeof e.commissionId!=='string'||!nativeWorkId.test(e.commissionId)))
   ||typeof e.stamp!=='string'||!stamp.test(e.stamp)||(r.kind==='global')!==(r.fieldId===r.scopeId))return null;
- return {fieldId:r.fieldId,scopeId:r.scopeId,kind:r.kind,value:r.value,expected:{account:e.account,showcaseId:e.showcaseId,stamp:e.stamp}};
+ return {fieldId:r.fieldId,scopeId:r.scopeId,kind:r.kind,value:r.value,expected:{account:e.account,showcaseId:e.showcaseId??'',stamp:e.stamp,...(e.commissionId?{commissionId:e.commissionId}:{})}};
 }
 
 /** The stamp binds a mounted native editor, never authorizes writing on its own. */
 export function trustedWorkIdentity(adapter:WorkUploadAdapter,store=adapter.store()):Omit<NativeWorkIdentity,'stamp'>|undefined{
- const state=store?.getState?.(),showcase=state?.showcase,body=showcase?.body,account=state?.session?.userID,id=body?.showcaseID;
- if(showcase?.isModalOpen!==true||!body||!adapter.isOpen()||typeof account!=='string'||!nativeId.test(account)
-  ||(body.userID&&body.userID!==account)||(id&&(!body.userID||typeof id!=='string'||!nativeId.test(id))))return;
- return {account,showcaseId:id||null};
+ return workEditorContext(adapter,store?.getState?.());
 }
 function fieldFor(adapter:WorkUploadAdapter,kind:NativeWorkKind):HTMLElement|null{
  if(kind==='global')return adapter.surface;
@@ -59,7 +57,7 @@ export async function executeTrustedWorkWrite(raw:unknown):Promise<NativeWorkRes
  const adapter=new WorkUploadAdapter(found[0]),store=adapter.store(),outer=fieldFor(adapter,kind);
  function sameEditor(){
   const identity=trustedWorkIdentity(adapter);
-  return !!store&&adapter.store()===store&&!!identity&&identity.account===expected.account&&identity.showcaseId===expected.showcaseId
+  return !!store&&adapter.store()===store&&sameWorkEditor(identity,expected)
    &&adapter.surface.dataset.nyaWorkStamp===expected.stamp&&adapter.surface.dataset.nyaField===scopeId
    &&adapter.surface.getClientRects().length>0&&getComputedStyle(adapter.surface).visibility!=='hidden'&&outer===fieldFor(adapter,kind)&&outer?.dataset.nyaField===fieldId
    &&outer.dataset.nyaKind===kind&&writable(outer);
