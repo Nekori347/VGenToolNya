@@ -38,6 +38,7 @@ let ids=state.showcaseOrdering.body.showcaseIDs.slice();
 function api(url,{body,signal,skipAuthRefresh}){
  if(body){
   actions.push(JSON.stringify(body));
+  if(window.holdSave)return new Promise(resolve=>{window.finishSave=()=>resolve({ok:true})});
   const from=ids.indexOf(body.showcaseID);ids.splice(body.targetIndex,0,body.showcaseID);
   ids.splice(from>=body.targetIndex?from+1:from,1);
  }
@@ -106,7 +107,13 @@ try{
  await save('blockPortfolioTitleTranslation');await pill(0).waitFor();
  await page.setViewportSize({width:380,height:700});await page.mouse.move(1,1);await page.waitForTimeout(180);await shot('stats-narrow-dark');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- await page.setViewportSize({width:1024,height:735});await page.locator('[data-nya-order-main]').click();
+ const position=()=>toggle.evaluate(n=>{const r=n.getBoundingClientRect();return [r.left+scrollX,r.top+scrollY]});
+ const mode=page.locator('[data-nya-order-main]');
+ const narrow=await position();await mode.click();await page.locator('[data-nya-order-handle]').first().waitFor();
+ assert.deepEqual(await position(),narrow);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await shot('stats-narrow-order');await mode.click();
+ await page.setViewportSize({width:1024,height:735});await page.evaluate(()=>window.holdSave=true);
+ const normal=await position();await mode.click();await page.locator('[data-nya-order-handle]').first().waitFor();assert.deepEqual(await position(),normal);
  const begin=async()=>{
   await page.evaluate(()=>scrollTo(0,0));
   const grip=page.locator('[data-nya-order-handle="piece-0"]');
@@ -121,6 +128,8 @@ try{
  await page.waitForTimeout(180);assert.equal(await page.evaluate(()=>scrollY),stopped);assert.deepEqual(await page.evaluate(()=>window.actions),[]);
  await begin();await page.mouse.move(360,723);await page.waitForTimeout(600);await page.mouse.move(360,541);await page.waitForTimeout(70);
  await page.mouse.up();await page.waitForFunction(()=>window.actions.length>0);
+ await page.locator('[data-nya-order-save="saving"]').waitFor();assert.deepEqual(await position(),normal);
+ await page.evaluate(()=>window.finishSave());
  const calls=await page.evaluate(()=>window.actions.map(JSON.parse));assert.equal(calls.length,1);assert.equal(calls[0].showcaseID,'piece-0');assert.ok(calls[0].targetIndex>8);
  assert.equal(await page.locator('[data-nya-order-ghost]').count(),0);
  assert.match(await pill(0).getAttribute('aria-label'),/6000/);

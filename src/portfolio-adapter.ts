@@ -54,7 +54,7 @@ function css(root:Document){
  [data-nya-order-card]{width:100%;height:100%;position:relative;isolation:isolate}
  [data-nya-order-card][data-nya-order-picked]{visibility:hidden}
  [data-nya-order-handle]{position:absolute;inset-block-start:8px;inset-inline-start:50%;translate:-50% 0;z-index:4;display:grid;place-items:center;
-  width:min(108px,calc(100% - 16px));height:32px;padding:0;border:0;border-radius:99px;background:#221e2baa;color:#f6f5fb;
+  width:min(clamp(38px,calc(100% - 154px),108px),calc(100% - 16px));height:32px;padding:0;border:0;border-radius:99px;background:#221e2baa;color:#f6f5fb;
   backdrop-filter:blur(12px);box-shadow:0 1px 3px #150f2630;cursor:grab;touch-action:none}
  [data-nya-order-handle]:hover{background:#221e2bca}
  [data-nya-order-handle] svg{pointer-events:none}
