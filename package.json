@@ -3,7 +3,7 @@
   "version": "0.3.2",
   "type": "module",
   "private": true,
-  "license": "MIT",
+  "license": "WTFPL",
   "scripts": {
     "build": "wxt build",
     "build:demo": "npm run build && node scripts/package.mjs sync",

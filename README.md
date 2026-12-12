@@ -392,6 +392,6 @@ VGenToolNya 为 VGen 大部分页面提供了以简体中文汉化为基础的�
 
 个人设置、预设、备注和缓存保存在浏览器本地。详见[隐私与权限说明](docs/PRIVACY.md)。如需[反馈问题](https://github.com/Nekori347/VGenToolNya/issues)，请先遮盖截图中的账号、客户资料、消息和密钥。
 
-VGenToolNya 是独立开发的非官方扩展。源码采用 [MIT 许可证](LICENSE)。
+VGenToolNya 是独立开发的非官方扩展。项目自有源码采用 [WTFPL v2 许可证](LICENSE)。第三方组件与素材沿用[各自的授权](public/third-party-notices.txt)。
 
 [↑ 返回顶部](#tour-top) · [返回功能一览](#features)

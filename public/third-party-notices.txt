@@ -1,4 +1,6 @@
+VGenToolNya original source code: Copyright (c) 2026 Nekori_Net, licensed under WTFPL v2. See LICENSE-VGenToolNya.txt.
+
 Tabler Icons (MIT) — LICENSE-Tabler.txt
 Sarasa Gothic, Rajdhani and JetBrains Mono (SIL Open Font License) — see the corresponding notices in fonts/.
 FormatJS — LICENSE-FormatJS.txt
-Bilibili, VGen and GitHub site icons identify links to their services. Each mark belongs to its respective owner and is not covered by the project's MIT license. The bundled author's public avatar is used with the author's permission.
+Bilibili, VGen and GitHub site icons identify links to their services. Each mark belongs to its respective owner and is not covered by the project license. The bundled author's public avatar is used with the author's permission.

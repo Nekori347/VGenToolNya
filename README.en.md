@@ -392,6 +392,6 @@ Available controls depend on the page, your sign-in status and your role on VGen
 
 The browser stores preferences, presets, notes and caches locally. See [Privacy and permissions](docs/PRIVACY.md). Before [reporting an issue](https://github.com/Nekori347/VGenToolNya/issues), mask account details, client information, messages and keys in screenshots.
 
-VGenToolNya is an independent, unofficial extension released under the [MIT license](LICENSE).
+VGenToolNya is an independent, unofficial extension. Its original source code is licensed under [WTFPL v2](LICENSE). Third-party components and assets retain [their own licenses](public/third-party-notices.txt).
 
 [↑ Back to top](#tour-top) · [All features](#features)
