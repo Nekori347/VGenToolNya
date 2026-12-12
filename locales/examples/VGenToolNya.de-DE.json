@@ -10,6 +10,7 @@
     "direction": "ltr"
   },
   "messages": {
+    "extension.options57.desc.chatLanguageReminder": "Entspricht deine Nachricht nicht den Regeln für Schriftsysteme, erscheint ein Hinweis. Sende sie erneut, um fortzufahren.",
     "extension.optAi.autoGenerateHelp": "Ist ein KI-Dienst verbunden und das automatische Entwerfen erlaubt, wird beim ersten Öffnen eines leeren Textfelds ein Entwurf vorbereitet.",
     "extension.options57.desc.chatJump": "Beim Öffnen oder Wechseln eines Chats einmal zur neuesten Nachricht springen. Beim Lesen des Verlaufs führt nur die Schaltfläche erneut nach unten.",
     "extension.options57.desc.keepUnread": "Beim Öffnen bleibt der Chat ungelesen. Eine gesendete Antwort, eine Reaktion oder das manuelle Markieren als gelesen hebt den Status auf.",

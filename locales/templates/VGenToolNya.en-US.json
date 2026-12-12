@@ -194,7 +194,7 @@
     "extension.options57.item.chatQuickPhrases": "Quick replies",
     "extension.options57.desc.chatQuickPhrases": "Fill a draft with a saved phrase from the composer. Manage quick replies in the chat window.",
     "extension.options57.item.chatLanguageReminder": "Message script check",
-    "extension.options57.desc.chatLanguageReminder": "Check outgoing text against your allowed or blocked writing systems. If warned, send again to confirm.",
+    "extension.options57.desc.chatLanguageReminder": "If your message does not follow your writing-system rules, you’ll see a warning. Send it again to continue.",
     "extension.options57.item.languageMode": "Script rules",
     "extension.options57.desc.languageMode": "Allowed and blocked lists are saved separately.",
     "extension.options57.item.notificationDrawer": "Enhanced notification drawer",

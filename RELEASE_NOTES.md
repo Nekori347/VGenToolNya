@@ -1,17 +1,21 @@
-# VGenToolNya 0.3.0 Beta 3
+# VGenToolNya 0.3.0
 
-- **兼容 VGen 界面更新：** 委托分类遇到新增包装层仍会双行显示原文和译文；首页及作品集的卡片内容重新挂载后会恢复译文布局。作品瀑布流能在模块编号变更后重新识别已支持的布局。
-- **聊天更稳定：** 修正部分页面置顶、归档的状态同步，以及原生对话重新挂载后的手动已读操作。停用聊天列表、消息缓存和搜索后，扩展停止定时检查聊天列表。
-- **语言设置更清楚：** 设置显示当前语言包的翻译目标，区分沉浸式翻译、AI 翻译和回复撰写的语种规则；缓存容量也按当前语言格式显示。
-- **关于插件：** 作者头像随项目仓库中的公开资源更新，并在本地保留最近一次成功加载的头像。
+首个正式版。把界面本地化、委托与作品工具、聊天增强、内容翻译和可选 AI 辅助整合到同一扩展。
 
-已安装：下载 ZIP，把解压后的扩展文件覆盖到原目录，然后在 `chrome://extensions` 点 VGenToolNya 的「重新加载」。保留原目录和现有设置。
+- **聊天更可靠。** 修正部分页面手动标记已读后仍报失败的问题。历史搜索、定位和新到未读继续各自处理。
+- **语言更一致。** Chrome 扩展管理页采用浏览器语言，插件内部继续跟随所选语言包。附件提示、常用访问及富文本操作补齐语言显示。
+- **设置与品牌。** 正式 Logo 已用于 Chrome 和设置页；切换语言后，只有当前页面接收相关设置刷新。
+- **从 Beta 原位升级。** 预设、设置和缓存沿用原浏览器数据，之前的 Beta 安装包保留。
+
+**已有安装：** 解压本页 ZIP，把 `chrome-mv3` 里面的文件覆盖到原加载目录。在 `chrome://extensions` 点 VGenToolNya 的「重新加载」，再刷新 VGen。新用户可按 [安装说明](https://github.com/Nekori347/VGenToolNya#安装) 加载解压后的目录。
 
 ## English
 
-- **VGen compatibility:** Commission categories retain their bilingual layout when the page adds wrappers. Home and portfolio cards recover their translation layout when the card body is rebuilt. The supported portfolio grid can be rediscovered after its module ID changes.
-- **Chat reliability:** Fixed pin and archive state updates on some pages and manual read controls after a conversation is rebuilt. Scheduled chat reconciliation pauses when list enhancements, caching, and search are all disabled.
-- **Language settings:** Settings now identify the active translation language, distinguish it from Immersive Translate and outgoing writing rules, and format cache size for the active language pack.
-- **About:** The author's avatar can refresh from the project's public image. The last successful image is cached locally.
+The first stable release brings VGen localization, commission and portfolio tools, chat enhancements, content translation, and optional AI assistance together.
 
-Already installed? Download the ZIP, replace the files in the existing extension folder, and choose Reload for VGenToolNya at `chrome://extensions` to keep your settings.
+- **More reliable chat.** Fixed some manual read actions reporting failure after succeeding. History search, message navigation, and newly arrived unread messages remain independent.
+- **Consistent language.** Chrome uses its own language for the extension description. The selected language pack still controls text inside the extension, including attachment notices and frequently visited profiles.
+- **Settings and branding.** The official logo appears in Chrome and Settings. Switching languages no longer leaves old settings views listening for changes.
+- **Upgrade in place from a Beta.** Keep your settings, presets, and caches in the same browser profile. Previous Beta packages remain available.
+
+**Already installed?** Extract the ZIP and copy the contents of `chrome-mv3` into the folder you originally loaded. Select **Reload** for VGenToolNya at `chrome://extensions`, then refresh VGen. See the [installation guide](https://github.com/Nekori347/VGenToolNya/blob/main/README.en.md#install) for a new installation.

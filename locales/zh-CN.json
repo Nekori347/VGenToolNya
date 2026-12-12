@@ -194,7 +194,7 @@
     "extension.options57.item.chatQuickPhrases": "快捷回复",
     "extension.options57.desc.chatQuickPhrases": "从输入栏选取常用语句填入草稿。在聊天窗口内管理快捷回复。",
     "extension.options57.item.chatLanguageReminder": "发送文字检查",
-    "extension.options57.desc.chatLanguageReminder": "按允许或拦截的文字类型检查发送内容。命中规则时先提醒，再次发送即可确认。",
+    "extension.options57.desc.chatLanguageReminder": "发送包含不符合文字规则的内容时，先提醒确认，再次发送即可继续。",
     "extension.options57.item.languageMode": "文字规则",
     "extension.options57.desc.languageMode": "允许名单与拦截名单分别保存。",
     "extension.options57.item.notificationDrawer": "通知抽屉增强",

@@ -1,9 +1,9 @@
 .sf-about{max-inline-size:800px}
 .sf-about .sf-section{padding-block-end:19px}
 .sf-about-identity{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
-.sf-about-avatar,.sf-about-wordmark{inline-size:48px;block-size:48px;display:grid;flex:none;place-items:center}
+.sf-about-avatar,.sf-about-product-logo{inline-size:48px;block-size:48px;display:block;flex:none}
 .sf-about-avatar{object-fit:cover;border-radius:50%;background:var(--sf-hover)}
-.sf-about-wordmark{border-radius:13px;background:var(--sf-selected);color:var(--sf-text);font:700 calc(16px * var(--nya-ui-scale,1))/1 "Nya Rajdhani",var(--nya-ui-font,sans-serif);letter-spacing:.045em}
+.sf-about-product-logo{object-fit:contain}
 .sf-about .sf-about-name{margin:0;overflow-wrap:anywhere}
 .sf-about-avatar-link{display:block;flex:none;border-radius:50%}
 .sf-about-platforms{list-style:none;padding:0;margin:13px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}

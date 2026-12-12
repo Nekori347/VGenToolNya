@@ -13,7 +13,9 @@ const fixed=new Set(['manifest.json','build-info.json','options.html','backgroun
  'LICENSE-Tabler.txt','LICENSE-FormatJS.txt','LICENSE-VGenToolNya.txt','third-party-notices.txt',
  'fonts/JetBrainsMono-OFL.txt','fonts/JetBrainsMono-Regular.woff2','fonts/Rajdhani-OFL.txt','fonts/Rajdhani-SemiBold.woff2',
  'fonts/Sarasa-OFL.txt','fonts/SarasaUiSC-Bold.woff2','fonts/SarasaUiSC-Regular.woff2','fonts/SarasaUiSC-SemiBold.woff2',
- 'about/avatar.jpg','about/bilibili.png','about/github.svg','about/vgen.png']);
+ 'about/avatar.jpg','about/bilibili.png','about/github.svg','about/vgen.png',
+ 'icons/icon-16.png','icons/icon-32.png','icons/icon-48.png','icons/icon-128.png',
+ '_locales/en/messages.json','_locales/zh_CN/messages.json','_locales/de/messages.json']);
 const allowedOptions=/^chunks\/options-[a-zA-Z0-9_-]+\.js$/;
 const packageFiles=new Map();
 async function walk(directory,relative=''){
@@ -36,6 +38,18 @@ const actualID=[...createHash('sha256').update(Buffer.from(manifest.key,'base64'
  .flatMap(byte=>[byte>>4,byte&15]).map(n=>String.fromCharCode(97+n)).join('');
 assert.equal(actualID,identity.id);
 assert.equal(manifest.manifest_version,3);assert.equal(manifest.version,expected);assert.equal(manifest.version_name,project.version);
+assert.equal(manifest.default_locale,'en');assert.equal(manifest.description,'__MSG_extensionDescription__');
+const iconSizes=[16,32,48,128];
+assert.deepEqual(manifest.icons,Object.fromEntries(iconSizes.map(size=>[size,'icons/icon-'+size+'.png'])));
+for(const size of iconSizes){
+ const icon=packageFiles.get(manifest.icons[size]);
+ assert.equal(icon.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+ assert.equal(icon.readUInt32BE(16),size);assert.equal(icon.readUInt32BE(20),size);assert.equal(icon[25],6,'Brand icon must preserve RGBA transparency');
+}
+for(const locale of ['en','zh_CN','de']){
+ const description=JSON.parse(text('_locales/'+locale+'/messages.json')).extensionDescription?.message;
+ assert.ok(typeof description==='string'&&description.length>0&&description.length<=132);
+}
 assert.equal(build.manifestVersion,expected);assert.equal(build.version,project.version);assert.equal(build.channel,project.config.channel);
 assert.equal(build.dirty,false,'Release packages must come from an audited clean source revision');
 assert.match(build.commit,/^[0-9a-f]{40}$/);

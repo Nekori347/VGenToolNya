@@ -1,33 +1,34 @@
 # VGenToolNya
 
-A browser extension for VGen.  
-[简体中文](README.md) · [Releases](https://github.com/Nekori347/VGenToolNya/releases) · [Feedback](https://github.com/Nekori347/VGenToolNya/issues)
+<img src="public/icons/icon-48.png" width="48" height="48" alt="VGenToolNya">
+
+Browser enhancements for VGen, including localization, commission tools, AI assistance, and content translation.
+
+[简体中文](README.md) · [Download 0.3.0](https://github.com/Nekori347/VGenToolNya/releases/tag/v0.3.0) · [Release history](https://github.com/Nekori347/VGenToolNya/releases) · [Feedback](https://github.com/Nekori347/VGenToolNya/issues)
 
 ## Features
 
-- Simplified Chinese and English interfaces with importable language packs and original, localized, or bilingual display.
+- Simplified Chinese and English interfaces, importable language packs, and original, localized, or bilingual page display.
 - A chat drawer, quick replies, message search, grouped notifications, and shortcuts to frequently visited profiles.
-- Portfolio and publishing presets, plus presets for commission descriptions, deliveries, reviews, and private notes.
-- Content translation, optional AI communication and writing tools, and reference currency conversion.
+- Portfolio publishing and ordering tools, plus presets for commission descriptions, deliveries, reviews, and private notes.
+- Content translation, optional AI writing and chat tools, and reference currency conversion.
 
-## Install 0.3.0 Beta
+## Install
 
-1. Download **`VGenToolNya-<version>.zip`** from [GitHub Releases](https://github.com/Nekori347/VGenToolNya/releases). Extract it to a folder you plan to keep.
-2. Open `chrome://extensions`, turn on Developer mode, and choose **Load unpacked**.
-3. Select the extracted `chrome-mv3` folder containing `manifest.json`, then refresh VGen. Open the extension settings from the gear on VGen.
+1. Download **`VGenToolNya-0.3.0.zip`** from the [0.3.0 release](https://github.com/Nekori347/VGenToolNya/releases/tag/v0.3.0) and extract it to a folder you plan to keep.
+2. At `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**.
+3. Select the `chrome-mv3` folder containing `manifest.json`, then refresh VGen. Open settings from the gear at the top of VGen.
 
-## Update
+## Upgrade from a Beta or older build
 
-Go to **Settings → About the extension** to check for updates or turn on a daily background check. An available update links to its release notes and official package.
+Extract the new ZIP to a temporary folder. Copy the **contents** of its `chrome-mv3` folder over the folder you originally loaded. Select **Reload** on the VGenToolNya entry at `chrome://extensions`, then refresh VGen. Keeping the same extension entry and folder preserves your settings, presets, and cache.
 
-**For an existing installation, extract the new ZIP and copy the contents of its `chrome-mv3` folder over the folder you originally loaded.** At `chrome://extensions`, reload VGenToolNya, then refresh VGen. Keep the original folder and extension entry rather than uninstalling, so your settings, presets, and cache carry over. GitHub's unpacked builds require this manual file replacement.
+Open **Settings → About the extension** to check manually or turn on a daily check. If an update is available, follow the GitHub link and replace the files as above. Beta builds can find both Beta and stable updates. Stable builds follow the stable channel.
 
-Beta builds can notify you about newer Betas or stable releases. Stable builds only follow stable releases.
+## AI and local data
 
-## AI and data
+AI features are optional. In **AI service**, select your provider, add your own API key, and choose your models. Automatic AI actions have separate controls. The selected provider receives the content needed for each action, and its account and model pricing apply.
 
-Choose a provider, add your own API key, and select models in **AI service**. You can then turn on the relevant chat, commission, or content-translation features. AI requests send the content needed for the selected action to your provider. Automatic AI actions are enabled separately. Provider pricing applies.
+Settings, presets, notes, enabled message history, and translation caches stay in your browser’s extension storage. Ordinary backups exclude the API key. See [Privacy and data](docs/PRIVACY.md) for details.
 
-Settings, presets, private notes, enabled message history, and translation caches are kept in the extension's browser profile. Your API key is stored locally by the extension and excluded from ordinary backups. Update checks read this project's public release index. See [Privacy and data](docs/PRIVACY.md).
-
-VGenToolNya is an unofficial extension for VGen. Source code is available under the [MIT license](LICENSE); third-party assets and fonts retain their own notices.
+VGenToolNya is an unofficial extension for VGen. Source code uses the [MIT license](LICENSE); third-party assets and fonts retain their own notices.

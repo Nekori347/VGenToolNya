@@ -6,7 +6,7 @@
 .sf-resource-view,.sf-resource-page{height:100%;min-width:0;min-height:0;overflow:hidden}
 .sf-sidebar{display:flex;flex-direction:column;min-width:0;min-height:0;gap:25px;padding:29px 16px;border-inline-end:1px solid var(--sf-rule);background:var(--sf-rail)}
 .sf-product{display:flex;flex-direction:column;gap:3px;padding:0 12px}
-.sf-product strong{font:600 calc(22px * var(--nya-ui-scale,1)) "Nya Rajdhani",var(--nya-ui-font,sans-serif);line-height:1.1}
+.sf-product strong{display:flex;align-items:center;gap:7px;font:600 calc(22px * var(--nya-ui-scale,1)) "Nya Rajdhani",var(--nya-ui-font,sans-serif);line-height:1.1}
 .sf-product small{font:400 calc(11px * var(--nya-ui-scale,1)) "Nya JetBrains Mono",monospace;color:var(--sf-muted)}
 .sf-sidebar nav{display:grid;align-content:start;gap:3px;overflow:auto;padding:2px}
 .sf-sidebar a{position:relative;display:flex;align-items:center;min-height:38px;padding:6px 12px;gap:10px;color:var(--sf-muted);font-weight:500;text-decoration:none;border-radius:10px;overflow-wrap:anywhere}

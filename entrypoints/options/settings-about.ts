@@ -47,7 +47,7 @@ export function mountAboutSettings(host:HTMLElement){
  const information=el('section','',view);information.className='sf-section';
  const header=el('div','',information);header.className='sf-about-identity';
  const manifest=chrome.runtime.getManifest();
- const wordmark=el('span','VGN',header);wordmark.className='sf-about-wordmark';wordmark.setAttribute('aria-hidden','true');
+ const logo=el('img','',header);logo.className='sf-about-product-logo';logo.alt='';logo.src=chrome.runtime.getURL('icons/icon-128.png');logo.width=48;logo.height=48;
  const headings=el('div','',header);
  el('h2',manifest.name,headings).className='sf-about-name';
  const version=el('p',manifest.version_name||buildLabel||manifest.version,headings);version.className='sf-about-version';
