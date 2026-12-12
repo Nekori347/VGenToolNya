@@ -2,112 +2,115 @@
 
 <img src="public/icons/icon-128.png" width="64" height="64" alt="VGenToolNya logo">
 
-VGenToolNya is a browser extension for VGen with interface localization, content translation, chat enhancements, AI communication assistance, and commission tools. Publishing presets, client details, and profile shortcuts help reduce repetitive work.
+VGenToolNya is a browser extension for VGen. It puts translation, chat, commission, and publishing tools on the pages where you already work, so you can understand client requests and reuse what you write without jumping between tabs.
 
-**[Download the latest release](https://github.com/Nekori347/VGenToolNya/releases/latest)** · [Release history](https://github.com/Nekori347/VGenToolNya/releases) · [Feedback](https://github.com/Nekori347/VGenToolNya/issues) · [简体中文](README.md)
+**[Download the latest version](https://github.com/Nekori347/VGenToolNya/releases/latest)** · [Install](#install) · [Upgrade](#upgrade) · [Feedback](https://github.com/Nekori347/VGenToolNya/issues) · [简体中文](README.md)
 
-## Features at a glance
+## At a glance
 
-| Module | Features |
+| Feature | Description |
 | --- | --- |
-| Interface localization | Localized VGen controls, original and bilingual display, imported language packs |
-| Content translation | Immersive Translate compatibility, separate AI translation, per-area controls, cached translations |
-| Chat enhancements | Pin and archive conversations, search and jump to messages, manage read status, quick replies and writing-system checks |
-| AI communication assistant | Quote messages, ask follow-up questions, draft and revise replies, translate and back-translate, insert drafts |
-| Commission tools | Proposal and final delivery text presets, AI writing, and attachment downloads |
-| Cooperation reviews | Review and private note presets, writing points, AI drafting and back-translation |
-| Client information | Recommendation rate, recent reviews, profile indicators, and quick profile copying |
-| Portfolio tools | Drag to reorder, global publishing presets, title and rich-text presets, discovery and search tags |
-| Notification enhancements | Categories, history, and grouped like and follow notifications |
-| Utilities | Frequent-visit shortcuts, secondary currency display, batch attachment downloads |
-| Settings and maintenance | In-browser settings, AI service setup, backups and update checks |
+| Interface translation | Browse VGen in a language you know. Read the original interface, use a translation, or keep both side by side. You can import your own language pack, too. |
+| Content translation | Read translations as you browse portfolios, review commissions, or talk with clients. Choose Immersive Translate or AI translation separately for chat, commissions, and other areas. |
+| Chat tools | Pin conversations you’re still working on, archive older ones, and jump back to an earlier message from search. Keep a conversation unread when you’re not ready to reply, and save replies you use often. |
+| AI chat assistant | Quote a client’s message in the panel beside your chat. Ask what they mean, talk through how to reply, or polish a draft. A translation back into your language helps you check what the client would read. |
+| Commission tools | Save commission details and delivery instructions you write often, then tailor them to the next job. Ask AI to help draft the text, or download several available reference attachments at once. |
+| Cooperation reviews | Save your usual recommendation choices, tags, review text, and private notes. For a review that needs a personal touch, give AI the points you want to cover. |
+| Client at a glance | Use the color on a client card to get a quick sense of the recommendation rate, hover over the rate to read available reviews, and copy client details when you need them. |
+| Portfolio and publishing | Drag works into a new order in your portfolio grid. When publishing, reuse saved titles, descriptions, discovery choices, and search tags instead of filling them in again. |
+| Notifications | Group likes and follows so new commissions and other reminders are easier to find. Switch categories and scroll back through older notices. |
+| Frequent visits | Keep clients and artists you visit often in a sidebar, where you can open their profile or glance at a personal note you left for yourself. |
+| Currency conversion | See a reference amount in a second currency beside a price, so you can compare services or estimate a commission budget without switching to a converter. |
+| Settings and backups | Choose which features to use, adjust the theme and language, and set up your preferred AI service and writing preferences. Export settings and presets for a backup or when moving browsers. |
 
-## Feature details
+To use the AI features, set up a supported service of your choice. You can add context about your work, how you like to talk with clients, and what to include in your drafts.
 
-The screenshots show release 0.3.0 on the live VGen site and in extension settings. Personal and sensitive details are redacted in workflow screenshots. The chat AI assistant is described in text. Bilingual screenshots show the original text with its Simplified Chinese translation.
+## In everyday use
 
-### Interface localization
+These screenshots show the extension in use on VGen. Some personal and commission details have been redacted.
 
-Translate navigation, controls, and system labels on supported VGen pages. Switch between original, localized, and bilingual display from the header. Simplified Chinese and English are included, and you can import compatible language packs. Creator names, artwork titles, and customer messages are handled separately from interface labels.
+### Interface translation
 
-![Live VGen homepage with Simplified Chinese navigation, heading, and search](docs/screenshots/vgen-localization-live.png)
+If you’re new to VGen, read the menus, buttons, and notices in Simplified Chinese. If you’re following an English help article, switch to bilingual so you can match the labels. Simplified Chinese and English are built in, and you can import language packs. For titles and descriptions that artists write themselves, use content translation.
 
-![Live VGen homepage with bilingual navigation, heading, and search](docs/screenshots/vgen-bilingual-live.png)
+![The VGen homepage with navigation and search in Simplified Chinese](docs/screenshots/vgen-localization-live.png)
+
+![The VGen homepage with both original labels and Chinese translations](docs/screenshots/vgen-bilingual-live.png)
 
 ### Content translation
 
-Choose Off, Immersive Translate, or AI translation for supported areas such as chat, commission text, delivery notes, and reviews. The Immersive Translate extension supplies those translations; VGenToolNya adjusts the layout and interactions in supported areas. Built-in AI translation uses the service you configure. Supported commission answers offer separate plain-text copying for the original and its available translation. Manage translation caches in Settings.
+Want a translation in chat but prefer to read commission text as written? Set those areas separately. Immersive Translate provides its own translations, and VGenToolNya adjusts how they fit on the page. You can also translate with the AI service you configure. When copy buttons appear beside a client’s answer, choose to copy just the original or just the translation. Translations still in the cache can be reused.
 
-![The extension’s Simplified Chinese settings offer separate translation controls for each area](docs/screenshots/content-translation-zh.png)
+![Choosing separate translation options for chat and commission content](docs/screenshots/content-translation-zh.png)
 
-### Chat enhancements
+### Chat tools
 
-Manage conversations in the drawer and pin or archive them. Use history search to jump to matching messages, configure read controls independently of read indicators, and insert a quick reply. A writing-system check asks you to confirm when your draft doesn’t match the configured rule; try sending again to continue.
+When you have several commissions going, pin the conversations you check often and archive the ones that can wait. If you need a line the client confirmed earlier, search and jump straight to it. Keep the conversation unread if you’d rather reply later. For routine messages such as asking for sketch approval, put a saved reply into the composer and adjust it before sending. If the text doesn’t match the sending rules you set, the extension asks you to confirm.
 
-### AI communication assistant
+### AI chat assistant
 
-Quote selected messages in a workspace beside the conversation. Ask follow-up questions, draft or revise replies, translate them, or check a back-translation. Insert chosen text into the native composer for editing before you send. Quick replies remain a separate tool.
+If you’re not sure how to respond, quote the relevant client messages in the panel beside the chat. Ask AI for help understanding them, discuss the tone, or draft a reply. Read the translation back into your language and put the draft you like into the VGen composer, where you can keep editing it. You can tell the assistant how you address clients and what rules it should keep in mind when drafting for you.
 
 ### Commission tools
 
-Proposal scope and final delivery notes have their own presets and writing points. Apply a preset in the native form or draft text, check its back-translation, and insert it with the optional assistant. Attachments and final submission stay in VGen’s native flow. Supported attachments can be downloaded in batches.
+If you often send the same scope of work, file-format notes, or delivery instructions, save them and bring them into the next proposal or final delivery. For something less routine, ask AI to organize this commission’s requirements into a draft. When a client sends several downloadable reference files, you can download them together.
 
-![Delivery presets, native attachment controls, and writing points in the live VGen final delivery form](docs/screenshots/vgen-delivery-live.webp)
+![Delivery presets, attachments, and writing tools on a VGen final delivery form](docs/screenshots/vgen-delivery-live.webp)
 
 ### Cooperation reviews
 
-Review presets can store the recommendation choice, tags, text, and anonymity. Private notes have their own text presets. AI writing and back-translation can be configured separately for each field, with the actual review and submission handled by VGen’s native form.
+If you use the same recommendation choice or review tags often, save them with your usual text. You can keep separate presets for cooperation reviews, which other artists can refer to, and private notes, which only the other person can see. If you want to write something specific to this job, give AI the points you want to mention.
 
-![Review presets and writing points alongside the recommendation controls in the live cooperation review form](docs/screenshots/vgen-review-live.webp)
+![Recommendation options, review presets, and writing points on a VGen review form](docs/screenshots/vgen-review-live.webp)
 
-![Separate presets and writing points in the live private note form](docs/screenshots/vgen-private-note-live.webp)
+![Separate presets and writing points for a private note](docs/screenshots/vgen-private-note-live.webp)
 
-### Client information
+### Client at a glance
 
-See profile details, recommendation rates, and recent review summaries in supported order and chat views and copy available profile information. The information comes from VGen and depends on what the native page shows to your account.
+When a new request comes in, check the client’s recommendation rate from the information beside the commission or chat. Hover over the rate to see available feedback from other artists. You can also copy a client’s details into your own records.
 
-![Client information card with a recent review preview, with identity and business details redacted](docs/screenshots/vgen-client-card-live.webp)
+![Client card and cooperation feedback on a VGen commission page](docs/screenshots/vgen-client-card-live.webp)
 
-### Portfolio tools
+### Portfolio and publishing
 
-Use the enhanced visual drag-to-reorder view or switch to VGen’s native list. Apply a full publishing preset or choose individual title, rich-text description, and discovery tag presets. Reuse and manage search tag groups in batches. Presets fill the form; you decide when to publish.
+Bring a recent piece to the front by dragging it in your portfolio grid, or switch to VGen’s list view to reorder. When publishing a series, use a preset for the title, description, discovery choices, and search tags you tend to repeat. You can also pick just one part, such as a description, and adjust it for that specific piece before publishing.
 
-### Notification enhancements
+### Notifications
 
-Switch between notification categories and browse further into your history. Group likes and follows separately while keeping each group’s unread indicator and the other notification types distinct.
+When there are a lot of likes and follows, group each kind to make it easier to pick out new commissions and other alerts. Switch categories to find the notifications you care about, then scroll back to earlier ones.
 
-### Utilities
+### Frequent visits
 
-Save shortcuts to frequently visited VGen profiles with your own notes. Show a secondary currency where supported and view reference rates in the header; VGen still determines the quote, order currency, and amount paid. Attachment tools reduce the need to open download pages one by one.
+Save the artists or clients whose profiles you look at regularly in the sidebar. Open a profile from there the next time you need it, and leave a personal note if there’s something to remember before you get in touch.
 
-![A live VGen service card showing its original price and the secondary currency conversion](docs/screenshots/vgen-currency-live.png)
+### Currency conversion
 
-### Settings and maintenance
+See a second currency at pricing spots where conversion is available. For example, compare a USD quote with an estimate in CNY while you’re budgeting or looking at services. Quotes, invoices, and payments use the actual amounts on VGen.
 
-Manage language, translation areas, AI services, workflows, and local data in one place. Back up settings, presets, and resources, or open About to view the installed version and check for updates.
+![A VGen service price shown with a second-currency estimate](docs/screenshots/vgen-currency-live.png)
 
-![The Simplified Chinese settings window opened from the live VGen header](docs/screenshots/vgen-settings-live.png)
+### Settings and backups
+
+Open the extension’s settings from the top of VGen. Choose the features you want, change the theme or language, and export your settings, presets, or language packs. The same settings area is where you configure AI, adjust how it drafts different kinds of text, or check for an extension update.
+
+![Opening VGenToolNya settings from a VGen page](docs/screenshots/vgen-settings-live.png)
 
 ## Install
 
-1. Download the **VGenToolNya ZIP** from the assets on the [latest release page](https://github.com/Nekori347/VGenToolNya/releases/latest). Extract it to a folder you plan to keep.
-2. Open `chrome://extensions` in Chrome, enable **Developer mode**, and select **Load unpacked**.
-3. Select the `chrome-mv3` folder containing `manifest.json`. Refresh VGen and open settings with the gear in the page header.
+1. Open the [latest release](https://github.com/Nekori347/VGenToolNya/releases/latest), download the VGenToolNya ZIP from **Assets**, and extract it to a folder you’ll keep.
+2. Open `chrome://extensions` in Chrome, turn on **Developer mode**, and choose **Load unpacked**.
+3. Select the extracted `chrome-mv3` folder that contains `manifest.json`. Refresh VGen and open the extension settings from the top of the page.
 
 ## Upgrade
 
-Extract the new ZIP to a temporary folder. Copy the **contents** of the new `chrome-mv3` folder over the directory you originally loaded. In `chrome://extensions`, choose **Reload** on the existing VGenToolNya entry, then refresh VGen. Keeping the same entry and directory preserves your settings, presets, and caches in the current browser.
+**From 0.3.0 to 0.3.1:** Do this update manually. Download the [0.3.1 ZIP](https://github.com/Nekori347/VGenToolNya/releases/download/v0.3.1/VGenToolNya-0.3.1.zip) and copy the contents of its `chrome-mv3` folder into the original folder Chrome loads. At `chrome://extensions`, choose **Reload** for the existing VGenToolNya entry, then refresh VGen. This keeps your existing settings, presets, and local data.
 
-Use the manual steps above once to upgrade from 0.3.0 to 0.3.1.
-
-In 0.3.1, open the full **Settings → About the extension** tab, allow release downloads, and select the folder Chrome already loads. Choose **Update now** when a signed update is available. Background downloads are optional; you still decide when to install. Reconnect the folder if Chrome no longer grants access. Beta can find Beta and stable releases; stable follows stable releases only.
-
-Use the GitHub ZIP for protected folders or releases that need permission changes. If an update was interrupted, restore the previous version in **About**. If Settings cannot open, download the previous ZIP, replace the files in the same folder, and reload it.
+**Starting with 0.3.1:** Open **About the extension** in the full Settings tab, allow release downloads, and select the folder Chrome already loads. When a release is available, select **Update now** to install and reload. Background downloads are optional; you still choose when to install. Reconnect the folder if Chrome asks, or keep using the ZIP for manual updates.
 
 ## Requirements and privacy
 
-Installation requires desktop Chrome. Some features depend on your VGen login, role, and the controls VGen provides on that page. Bilingual formatting requires the relevant translations from Immersive Translate. AI is optional: choose a provider and model under **AI Service**, then add your own API key. Enabled AI actions send only the content needed for the selected operation to your provider, and the provider’s pricing applies.
+Chat and commission tools depend on which pages you can access with your VGen account. Install the Immersive Translate extension before selecting it here. AI is optional: choose a provider and model in **AI Services** and supply your own API key. When you use an AI feature, the selected content goes to that provider and any charges follow your account and model.
 
-Settings, presets, personal notes, enabled history, and translation caches are stored in your browser’s extension storage. Standard backups exclude API keys. See [Privacy and data](docs/PRIVACY.md).
+Settings, presets, personal notes, and cached translations are stored in the browser. Standard backups exclude your API key. See [Privacy and permissions](docs/PRIVACY.md) for details or use [GitHub Issues](https://github.com/Nekori347/VGenToolNya/issues) to ask a question or report a problem.
 
-VGenToolNya is an unofficial extension for VGen. The source code uses the [MIT license](LICENSE); third-party assets and fonts retain their own licenses.
+VGenToolNya is an independent extension, not an official VGen product. Its source code is available under the [MIT License](LICENSE).
