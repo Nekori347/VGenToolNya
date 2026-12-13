@@ -1,4 +1,5 @@
 import {convertDisplayAmount,displayCurrencyCode,type DisplayExchangeRateTable} from './display-exchange-rates';
+import {createUpdateNotice} from './release-update-notice';
 import {activePack} from './locale/packs';
 import type {DisplayMode} from './locale/contracts';
 import {applyUITypography, ui, uiDate, uiNumber, websiteModeLabel} from './locale/ui-language';
@@ -56,7 +57,7 @@ const styles = `
  button.nya-fx-rate:active{background:color-mix(in srgb,currentColor 24%,transparent)}
  button.nya-fx-rate:focus-visible{outline:1px solid currentColor;outline-offset:1px}
  .nya-global-controls .settings-trigger{position:relative;inline-size:var(--nav-height,36px)}
- .nya-global-controls .settings-trigger[data-available-update]::after{content:'';position:absolute;inset-block-start:7px;inset-inline-end:7px;inline-size:6px;block-size:6px;border-radius:50%;background:var(--theme-SUCCESS,#87a71d)}
+ .nya-global-controls .settings-trigger[data-available-update]::after{content:'';position:absolute;inset-block-start:7px;inset-inline-end:7px;inline-size:7px;block-size:7px;border-radius:50%;background:#b8ff26;box-shadow:0 0 0 1.5px #314614}
  .nya-global-controls button:focus-visible{outline:2px solid currentColor;outline-offset:-3px;border-radius:var(--nav-radius,44px)}
  .nya-global-controls .separator{inline-size:1px;block-size:45%;background:color-mix(in srgb,currentColor 24%,transparent)}
  .nya-global-controls .caption{max-inline-size:19ch;overflow:hidden;text-overflow:ellipsis}
@@ -69,7 +70,7 @@ const styles = `
  :host([data-density=merged]) :is(.separator,.settings-trigger),
  :host([data-rate-menu]) button.nya-fx-rate{display:none}
  :host(:not([data-density=full])) .language-trigger{inline-size:var(--nav-height,36px);padding-inline:0;position:relative}
- :host([data-density=merged]) .language-trigger[data-available-update]::after{content:'';position:absolute;inset-block-start:5px;inset-inline-end:5px;inline-size:6px;block-size:6px;border-radius:50%;background:var(--theme-SUCCESS,#87a71d)}
+ :host([data-density=merged]) .language-trigger[data-available-update]::after{content:'';position:absolute;inset-block-start:5px;inset-inline-end:5px;inline-size:7px;block-size:7px;border-radius:50%;background:#b8ff26;box-shadow:0 0 0 1.5px #314614}
  :host([data-overflow-lane]){position:absolute;inset-inline-end:8px;top:calc(100% + 4px);padding:0}
  :host([data-overflow-lane]) .nya-global-controls{background-color:var(--theme-WHITE,var(--bg));box-shadow:0 1px 5px #0002}
  .nya-language-menu{max-inline-size:calc(100vw - 16px);overflow-wrap:anywhere}
@@ -110,11 +111,13 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
   const label=ui('settings.title')+(hasReleaseUpdate?' · '+ui('releaseUpdate.notice'):'');gear.setAttribute('aria-label',label);gear.title=label;
  }
  setIcon(gear,'settings',ui('settings.title'));
+ const notice=createUpdateNotice(config,()=>openSettings(host.dataset.density==='merged'?language:gear,'about/update'));
+ let receivedUpdate=false;
  const receiveUpdate=(message:any,sender:chrome.runtime.MessageSender)=>{if(sender.id===chrome.runtime.id&&!sender.tab&&message?.type==='release-update-availability'){
-  hasReleaseUpdate=message.available===true;paintUpdateBadge();schedule();
+  receivedUpdate=true;notice.update(message);hasReleaseUpdate=message.available===true;paintUpdateBadge();schedule();
  }};
  chrome.runtime.onMessage.addListener(receiveUpdate);
- void rpc('release-update-badge').then(value=>{hasReleaseUpdate=value?.available===true;paintUpdateBadge();schedule()}).catch(()=>{});
+ void rpc('release-update-badge').then(value=>{if(receivedUpdate)return;notice.update(value??{});hasReleaseUpdate=value?.available===true;paintUpdateBadge();schedule()}).catch(()=>{});
  const menu=anchoredPopover(language,root,ui('language.menu'));
  menu.panel.classList.add('nya-language-menu');
  const closeMenu=()=>{if(menu.panel.matches(':popover-open'))menu.close()};
@@ -198,6 +201,7 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
  function syncRate(next:DisplayExchangeRateTable|null){rateTable=next;renderRate();schedule()}
  function syncNativeCurrency(value:unknown){verifiedNativeCurrency=displayCurrencyCode(value);renderRate();schedule()}
  function syncLanguage(){
+  notice.sync();
   const cfg=config();
   const label=(mode:DisplayMode)=>mode==='localized'?websiteModeLabel(mode,true):ui('language.'+mode);
   caption.textContent=label(cfg.displayMode);
@@ -320,6 +324,7 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
  scheme.addEventListener('change',schedule);
  return {syncLanguage,syncRate,syncNativeCurrency,schedule,dispose(){
   cancelAnimationFrame(frame);
+  notice.dispose();
   chrome.runtime.onMessage.removeListener(receiveUpdate);
   changes.disconnect();
   resize.disconnect();

@@ -455,6 +455,9 @@ function activate(){
   target?.scrollIntoView({block:'start'});
   target?.querySelector<HTMLElement>('[role=radio][aria-checked=true]:enabled')?.focus({preventScroll:true});
  }
+ if(domain==='about'&&location.hash==='#about/update'){
+  pages.get(key)?.querySelector('.sf-release-update')?.dispatchEvent(new Event('nya-release-update-reveal'));
+ }
  if(domain==='data'&&/\/records$/.test(location.hash)){
   const target=pages.get(key)?.querySelector<HTMLElement>('#message-records');target?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});
  }

@@ -1,7 +1,7 @@
 
 import identity from '../../extension-identity.json';
 import {createReleaseInstaller,type InstallJournal} from '../../src/release-install-fs';
-import {autoPrepareSignedUpdate,getCurrentReleaseProof,getPreparedUpdate,grantReleaseDownloadAccess,hasReleaseDownloadAccess,hasReleaseTrustRoot,prepareSignedUpdate,releaseAutoDownloadKey,releaseRecords,updaterInstalled,validatePrepared} from '../../src/release-install-stage';
+import {autoPrepareSignedUpdate,getAutoPrepareProgress,getCurrentReleaseProof,getPreparedUpdate,grantReleaseDownloadAccess,hasReleaseDownloadAccess,hasReleaseTrustRoot,prepareSignedUpdate,releaseAutoDownloadKey,releaseRecords,updaterInstalled,validatePrepared} from '../../src/release-install-stage';
 import type {ReleaseStatus} from '../../src/release-update-worker';
 import {el} from '../../src/ui';
 import {ui,uiNumber} from '../../src/locale/ui-language';
@@ -68,6 +68,7 @@ export function mountReleaseInstaller(parent:HTMLElement){
  el('p',tr('manualFallback'),area).className='sf-note';
  const operations=el('div','',area);operations.className='sf-release-actions';
  const install=plainButton(operations,'download',tr('installNow'));
+ const retry=plainButton(operations,'refresh',tr('retryDownload'));retry.hidden=true;
  const restore=plainButton(operations,'undo',tr('restore'));
  const reload=plainButton(operations,'refresh',tr('reload'));
  const status=el('p','',area);status.className='sf-release-status sf-release-install-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -97,6 +98,8 @@ export function mountReleaseInstaller(parent:HTMLElement){
   info.textContent=tr(!dir?'noDirectory':authorized?'directoryReady':'reconnectRequired');
   install.hidden=!latest?.available||!!recovery;
   install.disabled=busy||!authorized||!access;
+  retry.disabled=busy||!access;
+  if(!latest?.available||recovery||!auto.input.checked)retry.hidden=true;
   restore.hidden=!recovery;restore.disabled=busy||!authorized;
   reload.hidden=recovery?.phase!=='installed';reload.disabled=busy||!authorized;
   grant.disabled=busy;
@@ -124,9 +127,10 @@ export function mountReleaseInstaller(parent:HTMLElement){
      finally{busy=false;paint()}
     }else message(recovery.phase==='installed'?'reloadPending':'finishRecovery');
    }else if(latest?.available){
-    const source=await getPreparedUpdate(latest.available);
+    const [source,download]=await Promise.all([getPreparedUpdate(latest.available),getAutoPrepareProgress(latest.available)]);
     if(guard!==epoch||busy)return;
-    if(source&&!actionFeedback)message('prepared');
+    retry.hidden=!!source||download?.state!=='failed'||!access;
+    if(!actionFeedback){if(source)message('prepared');else if(download)message(download.state==='downloading'?'downloading':'autoDownloadFailed');else status.textContent='';}
    }else{
     const r=await releaseRecords.get<Receipt>('receipt');
     if(guard===epoch&&r&&!actionFeedback)message(r.kind==='installed'?'updated':'restored',{version:r.version});
@@ -142,11 +146,16 @@ export function mountReleaseInstaller(parent:HTMLElement){
    feedback(access?'downloadAccessGranted':'downloadAccessNeeded');
   }finally{setBusy(false);void refresh()}
  };
+ retry.onclick=async event=>{
+  if(!allowEvent(event)||!latest?.available||retry.hidden||busy)return;
+  actionFeedback=false;retry.hidden=true;message('downloading');
+  await autoPrepareSignedUpdate(latest.available).catch(()=>{});void refresh();
+ };
  auto.input.onchange=async event=>{
   if(!allowEvent(event)||busy||!access)return;
   const on=auto.input.checked;
   await chrome.storage.local.set({[releaseAutoDownloadKey]:on});
-  if(on&&latest?.available)void autoPrepareSignedUpdate(latest.available).then(()=>refresh()).catch(()=>{});
+  actionFeedback=false;if(on&&latest?.available)void autoPrepareSignedUpdate(latest.available).catch(()=>{}).finally(()=>refresh());else void refresh();
  };
  select.onclick=async event=>{
   if(!allowEvent(event)||busy||(!access&&!recovery))return;

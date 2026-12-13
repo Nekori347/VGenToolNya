@@ -3871,7 +3871,11 @@
     "extension.portfolio.likes": "Likes",
     "extension.language.localized": "Localized",
     "extension.language.selectedLabel": "{label}: {value}",
-    "extension.options58.preview.todayTime": "Today at {time}"
+    "extension.options58.preview.todayTime": "Today at {time}",
+    "extension.releaseInstall.retryDownload": "Retry download",
+    "extension.releaseInstall.autoDownloadFailed": "Automatic download failed. Retry, or use the manual ZIP link.",
+    "extension.releaseUpdate.view": "View update",
+    "extension.releaseUpdate.dismiss": "Dismiss update notice"
   },
   "formats": {},
   "typography": {
@@ -32661,6 +32665,34 @@
         "parameters": {
           "time": "string"
         }
+      },
+      "extension.releaseInstall.retryDownload": {
+        "source": "Retry download",
+        "context": [
+          "Extension update installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseInstall.autoDownloadFailed": {
+        "source": "Automatic download failed. Retry, or use the manual ZIP link.",
+        "context": [
+          "Extension update installer"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseUpdate.view": {
+        "source": "View update",
+        "context": [
+          "src/release-update-notice"
+        ],
+        "parameters": {}
+      },
+      "extension.releaseUpdate.dismiss": {
+        "source": "Dismiss update notice",
+        "context": [
+          "src/release-update-notice"
+        ],
+        "parameters": {}
       }
     }
   }

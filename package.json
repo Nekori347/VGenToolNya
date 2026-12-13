@@ -26,7 +26,7 @@
   },
   "config": {
     "channel": "stable",
-    "manifestBuild": 91
+    "manifestBuild": 92
   },
   "dependencies": {
     "@formatjs/icu-messageformat-parser": "^3.5.23",

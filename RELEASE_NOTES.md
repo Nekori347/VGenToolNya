@@ -6,11 +6,15 @@
 
 [更新说明](https://github.com/Nekori347/VGenToolNya#guide-upgrade)
 
+- 插件进入 VGen 或浏览器启动时会检查过期的更新信息。发现新版本时，站内只提示一次，关闭后仍可从齿轮进入更新页。自动下载失败时可直接重试。
+
 ## English
 
 - The VGen toolbar adapts to available space so native controls remain accessible. Preset editors reflow at intermediate widths and keep empty picker labels readable.
 - New installs pick a matching language pack from the browser language, with English as the fallback. Updates keep existing choices, display mode, and custom packs.
 - Interface language and website display mode are separate. Chat times and portfolio counts follow the active language pack, and labels such as Review and Quick access are consistent across the extension.
+
+- The extension checks stale update information when Chrome starts or when you open VGen. You get one in-page notice per release; the settings badge remains after dismissal. A failed automatic download can be retried.
 
 [Upgrade guide](https://github.com/Nekori347/VGenToolNya/blob/main/README.en.md#guide-upgrade)
 
@@ -21,6 +25,8 @@
 在自己的作品集里，打开标题下方的「统计」，就能在已发布作品的缩略图上查看浏览量和点赞量。拖动作品调整顺序时，越靠近窗口上下边缘，滚动越快。这个版本也修复了关联已验证委托的作品无法正常使用预设的问题。
 
 [作品数据速览](https://github.com/Nekori347/VGenToolNya#feature-insights) · [作品集排序](https://github.com/Nekori347/VGenToolNya#feature-portfolio) · [作品发布辅助](https://github.com/Nekori347/VGenToolNya#feature-publishing) · [升级说明](https://github.com/Nekori347/VGenToolNya#guide-upgrade)
+
+- 插件进入 VGen 或浏览器启动时会检查过期的更新信息。发现新版本时，站内只提示一次，关闭后仍可从齿轮进入更新页。自动下载失败时可直接重试。
 
 ## English
 
@@ -44,6 +50,8 @@ VGenToolNya 把翻译、聊天、委托处理和作品发布常用的工具放�
 **从 0.3.0 更新到 0.3.1：** 这次请手动更新。下载下方的 `VGenToolNya-0.3.1.zip`，用新版 `chrome-mv3` 里的内容覆盖原加载目录。在 `chrome://extensions` 对原来的 VGenToolNya 点「重新加载」，然后刷新 VGen。[查看升级说明](https://github.com/Nekori347/VGenToolNya#guide-upgrade)
 
 ![「关于插件」中的检查更新和安装目录授权 / Update settings and folder access in About](docs/screenshots/vgen-update-031.png)
+
+- 插件进入 VGen 或浏览器启动时会检查过期的更新信息。发现新版本时，站内只提示一次，关闭后仍可从齿轮进入更新页。自动下载失败时可直接重试。
 
 ## English
 

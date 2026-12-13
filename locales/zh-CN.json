@@ -3871,7 +3871,11 @@
     "extension.portfolio.likes": "点赞量",
     "extension.language.localized": "本地化",
     "extension.language.selectedLabel": "{label}：{value}",
-    "extension.options58.preview.todayTime": "今天 {time}"
+    "extension.options58.preview.todayTime": "今天 {time}",
+    "extension.releaseInstall.retryDownload": "重试下载",
+    "extension.releaseInstall.autoDownloadFailed": "自动下载失败。可以重试，或通过上方链接手动下载 ZIP。",
+    "extension.releaseUpdate.view": "查看更新",
+    "extension.releaseUpdate.dismiss": "关闭更新提醒"
   },
   "formats": {
     "dateTime": {

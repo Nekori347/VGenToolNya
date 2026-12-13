@@ -26,6 +26,12 @@ export function mountReleaseUpdate(parent:HTMLElement){
  const instruction=el('p',tr('install'),available);instruction.className='sf-note';
  const installer=mountReleaseInstaller(area);
  let last:ReleaseStatus|undefined,busy=false,epoch=0;
+ let pendingReveal=false;
+ function reveal(){
+  pendingReveal=area.hidden;
+  if(!pendingReveal)area.scrollIntoView({block:'start',behavior:'instant'});
+ }
+ area.addEventListener('nya-release-update-reveal',reveal);
  function render(state:ReleaseStatus){
   installer.sync(state);
   last=state;area.hidden=!state.supported;
@@ -39,6 +45,7 @@ export function mountReleaseUpdate(parent:HTMLElement){
   if(state.available)download.href=releaseDownload(state.available);else download.removeAttribute('href');
   instruction.hidden=!state.available;
   available.hidden=false;
+  if(pendingReveal)reveal();
  }
  async function read(){
   const n=++epoch;try{const v=await rpc('release-update-status');if(n===epoch&&area.isConnected&&!busy)render(v)}catch{}
