@@ -26,8 +26,6 @@
 
 [作品数据速览](https://github.com/Nekori347/VGenToolNya#feature-insights) · [作品集排序](https://github.com/Nekori347/VGenToolNya#feature-portfolio) · [作品发布辅助](https://github.com/Nekori347/VGenToolNya#feature-publishing) · [升级说明](https://github.com/Nekori347/VGenToolNya#guide-upgrade)
 
-- 插件进入 VGen 或浏览器启动时会检查过期的更新信息。发现新版本时，站内只提示一次，关闭后仍可从齿轮进入更新页。自动下载失败时可直接重试。
-
 ## English
 
 Turn on **Stats** below your portfolio heading to see views and likes on published thumbnails. When reordering work, drag closer to the top or bottom edge to scroll faster. This release also restores presets for work linked to verified commissions.
@@ -50,8 +48,6 @@ VGenToolNya 把翻译、聊天、委托处理和作品发布常用的工具放�
 **从 0.3.0 更新到 0.3.1：** 这次请手动更新。下载下方的 `VGenToolNya-0.3.1.zip`，用新版 `chrome-mv3` 里的内容覆盖原加载目录。在 `chrome://extensions` 对原来的 VGenToolNya 点「重新加载」，然后刷新 VGen。[查看升级说明](https://github.com/Nekori347/VGenToolNya#guide-upgrade)
 
 ![「关于插件」中的检查更新和安装目录授权 / Update settings and folder access in About](docs/screenshots/vgen-update-031.png)
-
-- 插件进入 VGen 或浏览器启动时会检查过期的更新信息。发现新版本时，站内只提示一次，关闭后仍可从齿轮进入更新页。自动下载失败时可直接重试。
 
 ## English
 
