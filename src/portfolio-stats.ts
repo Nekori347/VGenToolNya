@@ -1,6 +1,6 @@
 import {protectOwnUI} from './locale/isolation';
 
-export type StatLabels={views:string;likes:string};
+export type StatLabels={views:string;likes:string;locale?:string;number?:Intl.NumberFormatOptions};
 type Metrics={views:number;likes:number};
 const count=(n:unknown):n is number=>Number.isSafeInteger(n)&&Number(n)>=0;
 function numbers(row:any):Metrics|undefined{
@@ -30,8 +30,11 @@ export function portfolioMetrics(item:any,id:string,state:any):Metrics|undefined
  if(item.userID===account&&item.isDraft===false)return numbers(item);
 }
 
-const compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1});
-export const compactCount=(n:number)=>n<1000?String(n):compact.format(n);
+function portfolioNumber(locale:string|undefined,options:Intl.NumberFormatOptions){
+ try{return new Intl.NumberFormat(locale||'en-US',options)}catch{return new Intl.NumberFormat('en-US',options.notation==='compact'?{notation:'compact',maximumFractionDigits:1}:{})}
+}
+export const localizedCompactCount=(n:number,locale?:string,number:Intl.NumberFormatOptions={})=>portfolioNumber(locale,n<1000?{...number,notation:'standard'}:{maximumFractionDigits:1,...number,notation:'compact'}).format(n);
+export const compactCount=(n:number)=>localizedCompactCount(n);
 const eye='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 const heart='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21 3.6 12.6C-2 6.5 6.6-.4 12 5.3 17.4-.4 26 6.5 20.4 12.6Z"/></svg>';
 export const statsStyle=`
@@ -54,9 +57,9 @@ export function displayPortfolioMetrics(tile:HTMLElement,value:Metrics,labels:St
  const pill=protectOwnUI(document.createElement('span'));
  pill.dataset.nya='';pill.dataset.nyaPortfolioStats='';
  pill.setAttribute('role','img');
- pill.setAttribute('aria-label',labels.views+': '+value.views+'\n'+labels.likes+': '+value.likes);
+ pill.setAttribute('aria-label',labels.views+': '+portfolioNumber(labels.locale,{...labels.number,notation:'standard'}).format(value.views)+'\n'+labels.likes+': '+portfolioNumber(labels.locale,{...labels.number,notation:'standard'}).format(value.likes));
  for(const [icon,n] of [[eye,value.views],[heart,value.likes]] as const){
-  const part=document.createElement('span');part.innerHTML=icon;part.append(compactCount(n));pill.append(part);
+  const part=document.createElement('span');part.innerHTML=icon;part.append(localizedCompactCount(n,labels.locale,labels.number));pill.append(part);
  }
  const size=new ResizeObserver(entries=>{
   for(const {target,contentRect} of entries)if(target===pill.parentElement){

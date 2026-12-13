@@ -12,7 +12,7 @@ import {buildInfo} from '../src/build-info';
 import {applyImportedFeatures,createUserBackup,featureEdits,inspectUserBackup,migrateUserSettings,persistUserSettings,readUserData,restoreUserBackup,settingsPatch,splitUserData,trustedImportedSettings,userKeys,userDataSchema,withoutFeatureEdits} from '../src/user-data';
 import {importData} from '../src/migration';
 import {snapshotRow} from '../src/conversation-preview';
-import {activePack,builtinPacks,defaultPackId,inspectPack,customChineseId,migrateLocalePreferences,type LocalePreferences} from '../src/locale/packs';
+import {activePack,builtinPacks,browserLocalePackId,defaultPackId,initialLocalePackId,inspectPack,customChineseId,migrateLocalePreferences,type LocalePreferences} from '../src/locale/packs';
 import {vsonaLayoutIds,vsonaMessageIds} from '../src/locale/vsona-adapters';
 import {defineBackground} from 'wxt/utils/define-background';
 import {chatCacheLimit,configWithDefaults,defaults} from '../src/core';
@@ -37,7 +37,8 @@ export default defineBackground(()=>{
  const ready=chrome.storage.local.get('userDataSchema').then(async saved=>{
   if(saved.userDataSchema===undefined){
    const legacy=await chrome.storage.local.get('config');
-   const cfg=configWithDefaults(legacy.config);
+   const source=legacy.config??{activeLocalePack:browserLocalePackId()};
+   const cfg=configWithDefaults(source);
    await chrome.storage.local.set({...splitUserData(cfg),userSettings:migrateUserSettings(cfg,legacy.config),userDataSchema});
   }
  });
@@ -76,7 +77,7 @@ export default defineBackground(()=>{
     if(msg.type!=='vsona-locale'||sender.frameId!==0||sender.tab?.id==null)throw Error('Unsupported VSona command');
     const {userSettings}=await chrome.storage.local.get<{userSettings?:Partial<LocalePreferences>}>('userSettings');
     const {displayMode,activeLocalePack}=userSettings??{};
-    const select=typeof activeLocalePack==='string'?activeLocalePack:defaultPackId;
+    const select=typeof activeLocalePack==='string'?activeLocalePack:browserLocalePackId();
     const resources=Object.hasOwn(builtinPacks,select)?undefined:(await chrome.storage.local.get<{userResources?:{localePacks?:LocalePreferences['localePacks']}}>('userResources')).userResources;
     const config=migrateLocalePreferences({displayMode,activeLocalePack:select,localePacks:resources?.localePacks});
     const {manifest:{author:omittedAuthor,...manifest},messages,formats,typography,layout}=activePack(config);
@@ -223,8 +224,9 @@ export default defineBackground(()=>{
        localePacks[id]=result.pack;
       }else if(msg.action==='remove'){
        if(!Object.hasOwn(localePacks,msg.id))throw Error('请先选择已安装的本地语言包');
+       const removedLocale=localePacks[msg.id]?.manifest?.locale;
        delete localePacks[msg.id];
-       if(activeLocalePack===msg.id)activeLocalePack=defaultPackId;
+       if(activeLocalePack===msg.id)activeLocalePack=initialLocalePackId(removedLocale);
       }else if(msg.action==='restore'){
        delete localePacks[customChineseId];activeLocalePack=defaultPackId;
       }else throw Error('请检查语言包操作');

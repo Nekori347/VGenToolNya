@@ -54,7 +54,7 @@
     "extension.options57.item.orderPrivateNotePresets": "Private note presets",
     "extension.options57.desc.orderPrivateNotePresets": "Fill private note text without changing the review.",
     "extension.options57.item.orderReviewManager": "Manage review and private note presets",
-    "extension.options57.desc.orderReviewManager": "Manage cooperation review presets, private note presets, and AI review tags.",
+    "extension.options57.desc.orderReviewManager": "Manage review presets, private note presets, and AI review tags.",
     "extension.orderPreset.orderScope": "Proposal scope presets",
     "extension.orderPreset.orderDelivery": "Final delivery presets",
     "extension.orderPreset.chooseScope": "Choose a proposal preset",
@@ -75,7 +75,7 @@
     "extension.options57.desc.orderDeliveryPresets": "Fill the description when preparing a final delivery.",
     "extension.options57.item.orderTextManager": "Commission text preset management",
     "extension.options57.desc.orderTextManager": "Add, edit and organize proposal and delivery presets.",
-    "extension.options58.preview.order": "Order card",
+    "extension.options58.preview.order": "Commission card",
     "extension.options58.preview.header": "Chat header",
     "extension.options58.preview.right": "User details",
     "extension.options58.preview.ratingLocations": "Preview location",
@@ -109,11 +109,11 @@
     "extension.options57.nav.currency": "Currency and prices",
     "extension.options57.intro.currency": "Choose how prices and exchange rates appear on the website.",
     "extension.options57.nav.orders": "Commissions and clients",
-    "extension.options57.intro.orders": "Configure tools for orders and client information.",
+    "extension.options57.intro.orders": "Configure commission tools and client information.",
     "extension.options57.nav.portfolio": "Portfolio",
     "extension.options57.intro.portfolio": "Manage portfolio browsing, ordering, and publishing presets.",
-    "extension.options57.nav.clients": "Frequent visits",
-    "extension.options57.intro.clients": "Manage frequent contacts and their sidebar cards.",
+    "extension.options57.nav.clients": "Quick access",
+    "extension.options57.intro.clients": "Manage saved contacts and their sidebar cards.",
     "extension.options57.nav.data": "Data and maintenance",
     "extension.options57.intro.data": "Back up your resources and maintain extension data.",
     "extension.options57.nav.about": "About the extension",
@@ -211,10 +211,10 @@
     "extension.options57.desc.attachmentBatchDownloads": "Put the attachment group in a client folder. The save location follows Chrome settings.",
     "extension.options57.item.orderAutoTranslateAnswers": "Auto-translate client answers",
     "extension.options57.desc.orderAutoTranslateAnswers": "Automatically translate client answers in commission forms when Immersive Translate is active.",
-    "extension.options57.item.clientReviewSignals": "Customer review enhancements",
+    "extension.options57.item.clientReviewSignals": "Client review enhancements",
     "extension.options57.desc.clientReviewSignals": "See a color cue for the client’s recommendation rate and hover for relevant reviews.",
     "extension.options57.item.userInfoCopy": "Quick copy for user info",
-    "extension.options57.desc.userInfoCopy": "Copy a profile link or @username from an order’s client card or the chat header.",
+    "extension.options57.desc.userInfoCopy": "Copy a profile link or @username from a commission’s client card or the chat header.",
     "extension.options57.item.portfolioReorder": "Visual portfolio ordering",
     "extension.options57.desc.portfolioReorder": "Drag artwork in the portfolio grid to reorder it. VGen saves the order automatically.",
     "extension.options57.item.blockPortfolioTitleTranslation": "Preserve original artwork titles",
@@ -236,7 +236,7 @@
     "extension.options57.item.workManager": "Manage artwork presets",
     "extension.options57.desc.workManager": "Edit global presets, field presets, and search tag groups. Saved resources remain available when assistance is off.",
     "extension.options57.item.clients": "Quick access sidebar",
-    "extension.options57.desc.clients": "Show frequent contact cards and quick chat links in the VGen sidebar.",
+    "extension.options57.desc.clients": "Show saved contacts and quick chat links in the VGen sidebar.",
     "extension.options57.item.minHeight": "Maximum list height",
     "extension.options57.desc.minHeight": "When sidebar space is limited, the list fits the available height.",
     "extension.options57.item.rowHeight": "Card height",
@@ -276,7 +276,7 @@
     "extension.options57.foldNote": "Grouped notifications do not trigger the badge by themselves. Other unread notifications still do.",
     "extension.options57.conversionNote": "Conversion affects display only. VGen controls the currency for quotes, payments, and orders.",
     "extension.options57.clientSample": "Sample client card",
-    "extension.options57.panelSample": "Frequent visits preview",
+    "extension.options57.panelSample": "Quick access preview",
     "extension.options57.nativeTheme": "Follow VGen",
     "extension.options57.overflowActions": "More actions",
     "extension.options57.importLegacy": "Legacy script backup detected.",
@@ -3110,7 +3110,7 @@
     "extension.common.saved": "Saved",
     "extension.ui.4cd39aa7c731": "Read status",
     "extension.ui.52dc40f6997b": "Layout and browsing",
-    "extension.ui.28ae4f8bbc4e": "Frequent visits",
+    "extension.ui.28ae4f8bbc4e": "Quick access",
     "extension.ui.9e1a42f8db86": "Commissions and orders",
     "extension.ui.58b106900607": "Showcase editor",
     "extension.ui.4f5e3f3c332d": "Service editor",
@@ -3151,7 +3151,7 @@
     "extension.ui.1ebe2b161177": "Compact emoji reactions",
     "extension.ui.4a5c696a5b17": "Message browsing",
     "extension.ui.2df2303ac028": "Assist with jumping to latest",
-    "extension.ui.3aa0f556e3e1": "Enable frequent visits",
+    "extension.ui.3aa0f556e3e1": "Enable Quick access",
     "extension.ui.b82c15ad6028": "Visit list and panel size",
     "extension.ui.9a1ecb9573ba": "Enable showcase editing tools",
     "extension.ui.1f4c63d8798b": "Combined presets",
@@ -3203,7 +3203,7 @@
     "extension.ui.94191ce210d3": "Add",
     "extension.ui.796e23687d68": "Use current profile",
     "extension.ui.17a2a8924ea4": "Refresh all profiles",
-    "extension.ui.5034e96ca5b7": "No frequent visits yet",
+    "extension.ui.5034e96ca5b7": "No saved contacts yet",
     "extension.ui.2980f29315a5": "Drag to reorder",
     "extension.ui.2b78f76f2670": "User avatar",
     "extension.ui.b82157bf5fb2": "Add note",
@@ -3215,15 +3215,15 @@
     "extension.ui.8a0c839791d3": "Move up",
     "extension.ui.05c46fa3b77c": "Move down",
     "extension.ui.f8ffa75cb32f": "Refresh profile",
-    "extension.ui.7952f75a36b6": "Remove this user from frequent visits?",
+    "extension.ui.7952f75a36b6": "Remove this saved contact?",
     "extension.ui.00986bc13337": "List height",
     "extension.ui.de078638f9ac": "Row height",
     "extension.ui.bacf01ed8141": " (pixels)",
-    "extension.ui.4386eef71032": "Frequent visits actions",
-    "extension.ui.0bc54eb48cbd": "Manage frequent visits",
-    "extension.ui.5d8814a39eb4": "Expand frequent visits",
-    "extension.ui.24fc6791f983": "Collapse frequent visits",
-    "extension.ui.8ed5b34ad6a6": "Manage frequent visits to add users",
+    "extension.ui.4386eef71032": "Quick access actions",
+    "extension.ui.0bc54eb48cbd": "Manage saved contacts",
+    "extension.ui.5d8814a39eb4": "Expand Quick access",
+    "extension.ui.24fc6791f983": "Collapse Quick access",
+    "extension.ui.8ed5b34ad6a6": "Manage saved contacts to add users",
     "extension.ui.161521883d56": "Message @",
     "extension.ui.76a888ba4fa7": "Title presets",
     "extension.ui.ae96b6e895cc": "Description presets",
@@ -3232,10 +3232,7 @@
     "extension.ui.a32b088cfd3a": "Preset name",
     "extension.ui.2c06d1791b15": "Custom tags (comma-separated)",
     "extension.ui.b6430e26bc4a": "English result",
-    "extension.ui.625c6685c106": "Independent Chinese back-translation",
     "extension.ui.621aefea166c": "Ready to insert",
-    "extension.ui.e2bdefe8dbf5": "English changed. Update the back-translation before inserting.",
-    "extension.ui.a3603a746ab1": "Update Chinese back-translation",
     "extension.ui.c94532fa8c6c": "Undo or restore translation",
     "extension.ui.022bf3283dd6": "Insert",
     "extension.ui.73aebe0b8f1d": "Inserted",
@@ -3564,9 +3561,9 @@
     "extension.workPresets.usePreset": "Apply preset",
     "extension.workPresets.expandPreview": "Expand preview",
     "extension.workPresets.collapsePreview": "Collapse preview",
-    "extension.options57.previewClient": "Frequent visits preview",
+    "extension.options57.previewClient": "Quick access preview",
     "extension.options57.previewClientName": "Sample creator",
-    "extension.options57.previewClientNote": "A frequent contact",
+    "extension.options57.previewClientNote": "A saved contact",
     "extension.options57.currencyChoiceUnavailable": "The selected currency is unavailable.",
     "extension.options57.nav.ai": "AI service",
     "extension.options57.intro.ai": "Configure providers, models, and writing instructions.",
@@ -3578,10 +3575,10 @@
     "extension.options57.tabs.preferences": "Translation settings",
     "extension.options57.tabs.cache": "Translation cache",
     "extension.options57.tabs.communication": "AI communication",
-    "extension.options57.tabs.customers": "Customer information",
+    "extension.options57.tabs.customers": "Client information",
     "extension.options57.tabs.scope": "Proposal scope",
     "extension.options57.tabs.delivery": "Final delivery",
-    "extension.options57.tabs.review": "Cooperation review",
+    "extension.options57.tabs.review": "Review",
     "extension.options57.tabs.private": "Private note",
     "extension.options57.group.messageDrawer": "Message drawer",
     "extension.optShared.cancel": "Cancel",
@@ -3666,7 +3663,7 @@
     "extension.optAi.promptSaved": "Prompt saved.",
     "extension.optAi.moduleHelp": "Open a workflow to view or edit its prompt or restore the default.",
     "extension.optAi.inlinePrompt": "Edit this workflow’s prompt in place",
-    "extension.optAi.writingReview": "Cooperation review writing",
+    "extension.optAi.writingReview": "Review writing",
     "extension.optAi.writingPrivate": "Private note writing",
     "extension.optAi.writingScope": "Proposal scope writing",
     "extension.optAi.writingDelivery": "Final delivery note writing",
@@ -3702,17 +3699,17 @@
     "extension.optTrans.region.chat": "Chat messages",
     "extension.optTrans.region.scope": "Commission text and notes",
     "extension.optTrans.region.delivery": "Final delivery text",
-    "extension.optTrans.region.review": "Cooperation review",
+    "extension.optTrans.region.review": "Review",
     "extension.optTrans.region.private": "Private notes",
-    "extension.optTrans.region.background": "Customer review history",
+    "extension.optTrans.region.background": "Client review history",
     "extension.optTrans.region.profile": "Artist bio",
     "extension.optTrans.region.service": "Service description",
     "extension.optTrans.desc.chat": "Incoming and outgoing chat messages",
     "extension.optTrans.desc.scope": "Commission requests, proposal text, and saved notes",
     "extension.optTrans.desc.delivery": "Submitted delivery notes",
-    "extension.optTrans.desc.review": "Submitted cooperation reviews",
+    "extension.optTrans.desc.review": "Submitted reviews",
     "extension.optTrans.desc.private": "Submitted private notes",
-    "extension.optTrans.desc.background": "Past reviews in customer review history",
+    "extension.optTrans.desc.background": "Past reviews of the client",
     "extension.optTrans.desc.profile": "The bio on an artist profile",
     "extension.optTrans.desc.service": "The description on a service page",
     "extension.optTrans.link": "Translation for {name}",
@@ -3871,7 +3868,10 @@
     "extension.options57.desc.portfolioStats": "See views and likes on published portfolio thumbnails.",
     "extension.portfolio.stats": "Stats",
     "extension.portfolio.views": "Views",
-    "extension.portfolio.likes": "Likes"
+    "extension.portfolio.likes": "Likes",
+    "extension.language.localized": "Localized",
+    "extension.language.selectedLabel": "{label}: {value}",
+    "extension.options58.preview.todayTime": "Today at {time}"
   },
   "formats": {},
   "typography": {
@@ -5021,7 +5021,7 @@
         "parameters": {}
       },
       "extension.options57.desc.orderReviewManager": {
-        "source": "Manage cooperation review presets, private note presets, and AI review tags.",
+        "source": "Manage review presets, private note presets, and AI review tags.",
         "context": [
           "Creator commission client review presets"
         ],
@@ -5168,7 +5168,7 @@
         "parameters": {}
       },
       "extension.options58.preview.order": {
-        "source": "Order card",
+        "source": "Commission card",
         "context": [
           "dev.58 settings preview"
         ],
@@ -5408,7 +5408,7 @@
         "parameters": {}
       },
       "extension.options57.intro.orders": {
-        "source": "Configure tools for orders and client information.",
+        "source": "Configure commission tools and client information.",
         "context": [
           "entrypoints/options"
         ],
@@ -5429,14 +5429,14 @@
         "parameters": {}
       },
       "extension.options57.nav.clients": {
-        "source": "Frequent visits",
+        "source": "Quick access",
         "context": [
           "entrypoints/options"
         ],
         "parameters": {}
       },
       "extension.options57.intro.clients": {
-        "source": "Manage frequent contacts and their sidebar cards.",
+        "source": "Manage saved contacts and their sidebar cards.",
         "context": [
           "entrypoints/options"
         ],
@@ -6122,7 +6122,7 @@
         "parameters": {}
       },
       "extension.options57.item.clientReviewSignals": {
-        "source": "Customer review enhancements",
+        "source": "Client review enhancements",
         "context": [
           "entrypoints/options"
         ],
@@ -6143,7 +6143,7 @@
         "parameters": {}
       },
       "extension.options57.desc.userInfoCopy": {
-        "source": "Copy a profile link or @username from an order’s client card or the chat header.",
+        "source": "Copy a profile link or @username from a commission’s client card or the chat header.",
         "context": [
           "entrypoints/options"
         ],
@@ -6297,7 +6297,7 @@
         "parameters": {}
       },
       "extension.options57.desc.clients": {
-        "source": "Show frequent contact cards and quick chat links in the VGen sidebar.",
+        "source": "Show saved contacts and quick chat links in the VGen sidebar.",
         "context": [
           "entrypoints/options"
         ],
@@ -6577,7 +6577,7 @@
         "parameters": {}
       },
       "extension.options57.panelSample": {
-        "source": "Frequent visits preview",
+        "source": "Quick access preview",
         "context": [
           "entrypoints/options"
         ],
@@ -28385,7 +28385,7 @@
         "parameters": {}
       },
       "extension.ui.28ae4f8bbc4e": {
-        "source": "Frequent visits",
+        "source": "Quick access",
         "context": [
           "entrypoints/options/main",
           "src/clients"
@@ -28675,7 +28675,7 @@
         "parameters": {}
       },
       "extension.ui.3aa0f556e3e1": {
-        "source": "Enable frequent visits",
+        "source": "Enable Quick access",
         "context": [
           "entrypoints/options/main"
         ],
@@ -29039,7 +29039,7 @@
         "parameters": {}
       },
       "extension.ui.5034e96ca5b7": {
-        "source": "No frequent visits yet",
+        "source": "No saved contacts yet",
         "context": [
           "src/clients"
         ],
@@ -29127,7 +29127,7 @@
         "parameters": {}
       },
       "extension.ui.7952f75a36b6": {
-        "source": "Remove this user from frequent visits?",
+        "source": "Remove this saved contact?",
         "context": [
           "src/clients"
         ],
@@ -29155,35 +29155,35 @@
         "parameters": {}
       },
       "extension.ui.4386eef71032": {
-        "source": "Frequent visits actions",
+        "source": "Quick access actions",
         "context": [
           "src/clients"
         ],
         "parameters": {}
       },
       "extension.ui.0bc54eb48cbd": {
-        "source": "Manage frequent visits",
+        "source": "Manage saved contacts",
         "context": [
           "src/clients"
         ],
         "parameters": {}
       },
       "extension.ui.5d8814a39eb4": {
-        "source": "Expand frequent visits",
+        "source": "Expand Quick access",
         "context": [
           "src/clients"
         ],
         "parameters": {}
       },
       "extension.ui.24fc6791f983": {
-        "source": "Collapse frequent visits",
+        "source": "Collapse Quick access",
         "context": [
           "src/clients"
         ],
         "parameters": {}
       },
       "extension.ui.8ed5b34ad6a6": {
-        "source": "Manage frequent visits to add users",
+        "source": "Manage saved contacts to add users",
         "context": [
           "src/clients"
         ],
@@ -29246,29 +29246,8 @@
         ],
         "parameters": {}
       },
-      "extension.ui.625c6685c106": {
-        "source": "Independent Chinese back-translation",
-        "context": [
-          "src/editor"
-        ],
-        "parameters": {}
-      },
       "extension.ui.621aefea166c": {
         "source": "Ready to insert",
-        "context": [
-          "src/editor"
-        ],
-        "parameters": {}
-      },
-      "extension.ui.e2bdefe8dbf5": {
-        "source": "English changed. Update the back-translation before inserting.",
-        "context": [
-          "src/editor"
-        ],
-        "parameters": {}
-      },
-      "extension.ui.a3603a746ab1": {
-        "source": "Update Chinese back-translation",
         "context": [
           "src/editor"
         ],
@@ -31862,7 +31841,7 @@
         "parameters": {}
       },
       "extension.options57.previewClient": {
-        "source": "Frequent visits preview",
+        "source": "Quick access preview",
         "context": [
           "entrypoints/options"
         ],
@@ -31876,7 +31855,7 @@
         "parameters": {}
       },
       "extension.options57.previewClientNote": {
-        "source": "A frequent contact",
+        "source": "A saved contact",
         "context": [
           "entrypoints/options"
         ],
@@ -31960,7 +31939,7 @@
         "parameters": {}
       },
       "extension.options57.tabs.customers": {
-        "source": "Customer information",
+        "source": "Client information",
         "context": [
           "entrypoints/options"
         ],
@@ -31981,7 +31960,7 @@
         "parameters": {}
       },
       "extension.options57.tabs.review": {
-        "source": "Cooperation review",
+        "source": "Review",
         "context": [
           "entrypoints/options"
         ],
@@ -32590,7 +32569,7 @@
         "parameters": {}
       },
       "extension.optAi.writingReview": {
-        "source": "Cooperation review writing",
+        "source": "Review writing",
         "context": [
           "entrypoints/options"
         ],
@@ -32854,7 +32833,7 @@
         "parameters": {}
       },
       "extension.optTrans.region.review": {
-        "source": "Cooperation review",
+        "source": "Review",
         "context": [
           "entrypoints/options"
         ],
@@ -32868,7 +32847,7 @@
         "parameters": {}
       },
       "extension.optTrans.region.background": {
-        "source": "Customer review history",
+        "source": "Client review history",
         "context": [
           "entrypoints/options"
         ],
@@ -32910,7 +32889,7 @@
         "parameters": {}
       },
       "extension.optTrans.desc.review": {
-        "source": "Submitted cooperation reviews",
+        "source": "Submitted reviews",
         "context": [
           "entrypoints/options"
         ],
@@ -32924,7 +32903,7 @@
         "parameters": {}
       },
       "extension.optTrans.desc.background": {
-        "source": "Past reviews in customer review history",
+        "source": "Past reviews of the client",
         "context": [
           "entrypoints/options"
         ],
@@ -34108,6 +34087,32 @@
           "Portfolio insights"
         ],
         "parameters": {}
+      },
+      "extension.language.localized": {
+        "source": "Localized",
+        "context": [
+          "Extension language and display controls"
+        ],
+        "parameters": {}
+      },
+      "extension.language.selectedLabel": {
+        "source": "{label}: {value}",
+        "context": [
+          "Extension language and display controls"
+        ],
+        "parameters": {
+          "label": "string",
+          "value": "string"
+        }
+      },
+      "extension.options58.preview.todayTime": {
+        "source": "Today at {time}",
+        "context": [
+          "Settings conversation preview"
+        ],
+        "parameters": {
+          "time": "string"
+        }
       }
     },
     "components": {

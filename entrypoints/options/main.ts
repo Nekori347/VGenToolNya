@@ -5,7 +5,7 @@ import {clientManager} from '../../src/clients';
 import {openWorkPresetEditor} from '../../src/work-preset-editor';
 import {normalizeSchema,workEntries} from '../../src/work-presets';
 import {userKeys} from '../../src/user-data';
-import {activePack,builtinPacks} from '../../src/locale/packs';
+import {activePack,installedLocalePacks} from '../../src/locale/packs';
 import {setUIPack,ui,uiLabel,applyUITypography} from '../../src/locale/ui-language';
 import {languagePackManager} from './locale-packs';
 import {buildLabel} from '../../src/build-info';
@@ -40,7 +40,12 @@ host.toggleAttribute('data-embedded',embedded);
 el('style',nativeSettingsPaletteCSS+shellCSS,root);
 const config:Config=await rpc('load');
 let localeIdentity=JSON.stringify(activePack(config));
-setUIPack(activePack(config));applyUITypography(host);
+function applySettingsLanguage(){
+ applyUITypography(host);
+ document.documentElement.lang=host.lang;
+ document.documentElement.dir=host.dir;
+}
+setUIPack(activePack(config));applySettingsLanguage();
 let stored=structuredClone(config);
 let hostDark:boolean|undefined;
 const systemTheme=matchMedia('(prefers-color-scheme:dark)');
@@ -90,7 +95,7 @@ function adopt(next:Config){
  stored=structuredClone(next);Object.assign(config,next);syncTheme();
  const locale=activePack(config),identity=JSON.stringify(locale);
  if(identity!==localeIdentity){
-  localeIdentity=identity;setUIPack(locale);applyUITypography(host);
+  localeIdentity=identity;setUIPack(locale);applySettingsLanguage();
   if(![...drafts].some(item=>item.dirty()))rebuildLanguageUI();else refreshNav();
  }
  syncPreferences.dispatchEvent(new Event('change'));
@@ -211,9 +216,9 @@ function languagePicker(region:HTMLElement){
  const menu=anchoredPopover(trigger,row,name('uiLanguage'));menu.panel.classList.add('sf-settings-popover');
  trigger.onclick=()=>{menu.panel.matches(':popover-open')?menu.close():menu.open()};
  const sync=()=>{
-  caption.textContent=activePack(config).manifest.name;trigger.setAttribute('aria-label',name('uiLanguage')+'：'+caption.textContent);
+  caption.textContent=activePack(config).manifest.name;trigger.setAttribute('aria-label',ui('language.selectedLabel',{label:name('uiLanguage'),value:caption.textContent}));
   menu.panel.replaceChildren();
-  for(const [id,pack] of Object.entries({...builtinPacks,...config.localePacks})){
+  for(const [id,pack] of Object.entries(installedLocalePacks(config.localePacks))){
    const item=button(menu.panel,pack.manifest.name,async()=>{menu.close();trigger.focus();await save({activeLocalePack:id})});
    item.setAttribute('role','menuitemradio');item.setAttribute('aria-checked',String(config.activeLocalePack===id));
   }
@@ -286,7 +291,7 @@ function renderPage(parent:HTMLElement,domain:string,tab:string,detail:string,se
   }
   const lane=grid(parent),lang=group(lane,'language');
   languagePicker(lang);const modes=el('div','',lang);modes.className='sf-stacked-setting';copy(modes,'displayMode');
-  segmented(modes,'displayMode',[['original',ui('language.original')],['localized',activePack(config).manifest.name],['bilingual',ui('language.bilingual')]]);
+  segmented(modes,'displayMode',[['original',ui('language.original')],['localized',ui('language.localized')],['bilingual',ui('language.bilingual')]]);
   navRow(lang,'packManager','general/packs');
   const appearance=group(lane,'appearance');explain(appearance,description('theme'));
   segmented(appearance,'theme',[['auto',t('follow')],['light',t('light')],['dark',t('dark')]],undefined,true);

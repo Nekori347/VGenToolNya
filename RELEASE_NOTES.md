@@ -1,3 +1,21 @@
+# VGenToolNya 0.3.3
+
+- 顶栏按可用空间收起文字，注册、账户和原生导航在窄窗里仍能使用。预设编辑器会提前重排工具栏，空选择器能完整显示提示。
+- 新安装跟随浏览器选择可用语言包；没有匹配时使用英文。已有语言、显示模式和导入的语言包会保留。
+- 界面语言与网站的原文、本地化、双语模式独立选择；设置、聊天时间和作品统计跟随语言包的地区格式。也统一了英文界面里的 Review、Quick access 等术语。
+
+[更新说明](https://github.com/Nekori347/VGenToolNya#guide-upgrade)
+
+## English
+
+- The VGen toolbar adapts to available space so native controls remain accessible. Preset editors reflow at intermediate widths and keep empty picker labels readable.
+- New installs pick a matching language pack from the browser language, with English as the fallback. Updates keep existing choices, display mode, and custom packs.
+- Interface language and website display mode are separate. Chat times and portfolio counts follow the active language pack, and labels such as Review and Quick access are consistent across the extension.
+
+[Upgrade guide](https://github.com/Nekori347/VGenToolNya/blob/main/README.en.md#guide-upgrade)
+
+---
+
 # VGenToolNya 0.3.2
 
 在自己的作品集里，打开标题下方的「统计」，就能在已发布作品的缩略图上查看浏览量和点赞量。拖动作品调整顺序时，越靠近窗口上下边缘，滚动越快。这个版本也修复了关联已验证委托的作品无法正常使用预设的问题。

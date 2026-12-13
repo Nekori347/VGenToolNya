@@ -3,10 +3,10 @@ import {el,button,rpc} from '../../src/ui';
 import {setIcon} from '../../src/icons';
 import {anchoredPopover} from '../../src/popover';
 import {ui} from '../../src/locale/ui-language';
-import {activePack,builtinPacks,customChineseId,defaultPackId,englishPack,inspectPack,makeTemplate,packFileName,catalogRevision,type LocalePack} from '../../src/locale/packs';
+import {activePack,builtinPacks,installedLocalePacks,customChineseId,defaultPackId,englishPack,inspectPack,makeTemplate,packFileName,catalogRevision,type LocalePack} from '../../src/locale/packs';
 
 export function languagePackManager(parent:HTMLElement,config:Config,changes:EventTarget,download:(name:string,value:unknown)=>void,making:HTMLElement=parent){
- const all=()=>({...builtinPacks,...config.localePacks});
+ const all=()=>installedLocalePacks(config.localePacks);
  const current=el('div','',parent);current.className='sf-packs-tools';
  const items=el('div','',parent);items.className='sf-pack-list';
  const tools=el('div','',parent);tools.className='sf-packs-tools';

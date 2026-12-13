@@ -1,8 +1,9 @@
+import type {DisplayMode} from './contracts';
 import labels from './extension-labels.json';
-import {chinesePack,englishPack,defaultFormats,fontStack,type LocalePack,type FormatSet} from './packs';
+import {englishPack,defaultFormats,fontStack,sameWebsiteLanguage,type LocalePack,type FormatSet} from './packs';
 import {renderMessage,type MessageValues} from './resources';
 
-let pack=chinesePack;
+let pack=englishPack;
 export function setUIPack(next:LocalePack){pack=next}
 export function uiPackSignature(){const {id,version,locale}=pack.manifest;return [id,version,locale].join(':')}
 export function uiLanguageName(){
@@ -26,7 +27,10 @@ export function uiNumber(value:number,options:Intl.NumberFormatOptions={}){
  catch{return new Intl.NumberFormat(pack.manifest.locale,options).format(value)}
 }
 export function ui(id:string,values:MessageValues={}){
- return renderMessage(pack,'extension.'+id,values)??renderMessage(englishPack,'extension.'+id,values)??renderMessage(chinesePack,'extension.'+id,values)??id;
+ return renderMessage(pack,'extension.'+id,values)??renderMessage(englishPack,'extension.'+id,values)??id;
+}
+export function websiteModeLabel(mode:DisplayMode,shortcut=false){
+ return shortcut&&mode==='localized'&&!sameWebsiteLanguage(pack.manifest.locale)?pack.manifest.name:ui('language.'+mode);
 }
 export function nativeUI(id:string,values:MessageValues={}){
  return renderMessage(pack,id,values)??renderMessage(englishPack,id,values)??id;

@@ -22,7 +22,37 @@ export const defaultFormats:Required<FormatSet>={
 };
 export const displayModes=['original',...layoutModes] as const;
 export const localeDefaults:LocalePreferences={activeLocalePack:defaultPackId,displayMode:'localized',localePacks:{}};
-export function activePack(config:LocalePreferences){return (Object.hasOwn(builtinPacks,config.activeLocalePack)?builtinPacks[config.activeLocalePack]:null)??(Object.hasOwn(config.localePacks,config.activeLocalePack)?config.localePacks[config.activeLocalePack]:chinesePack)}
+export const nativeSiteLocale='en';
+function localeProfile(tag:unknown){
+ if(typeof tag!=='string')return null;
+ try{const locale=new Intl.Locale(tag);const max=locale.maximize();return {tag:locale.baseName,language:locale.language,script:max.script,region:max.region}}catch{return null}
+}
+export function sameWebsiteLanguage(tag:string){return localeProfile(tag)?.language===nativeSiteLocale}
+function structurallyUsablePack(candidate:LocalePack|undefined):candidate is LocalePack {
+ const m=candidate?.manifest;
+ return !!m&&typeof m.name==='string'&&!!m.name.trim()&&!!localeProfile(m.locale)&&
+   (m.direction==='ltr'||m.direction==='rtl')&&object(candidate.messages)&&object(candidate.formats)&&object(candidate.typography)&&object(candidate.layout);
+}
+export function initialLocalePackId(tag:unknown,packs:Readonly<Record<string,LocalePack>>=builtinPacks){
+ const from=localeProfile(tag);
+ if(!from)return englishPackId;
+ const matches=Object.entries(packs).filter(([,pack])=>structurallyUsablePack(pack)).map(([id,pack])=>[id,localeProfile(pack.manifest.locale)!] as const);
+ return matches.find(([,p])=>p.tag===from.tag)?.[0]??
+   matches.find(([,p])=>p.language===from.language&&p.script===from.script&&p.region===from.region)?.[0]??
+   matches.find(([,p])=>p.language===from.language&&p.script===from.script)?.[0]??englishPackId;
+}
+export function browserLocalePackId() {
+ return initialLocalePackId(globalThis.chrome?.i18n?.getUILanguage?.()??globalThis.navigator?.language);
+}
+export function installedLocalePacks(local:Record<string,LocalePack>|undefined) {
+ return {...builtinPacks,...Object.fromEntries(Object.entries(local??{}).filter(([id,pack])=>!Object.hasOwn(builtinPacks,id)&&id===pack?.manifest?.id&&structurallyUsablePack(pack)))};
+}
+export function activePack(config:LocalePreferences) {
+ const id=config.activeLocalePack;
+ if(Object.hasOwn(builtinPacks,id))return builtinPacks[id];
+ const candidate=Object.hasOwn(config.localePacks??{},id)?config.localePacks[id]:undefined;
+ return structurallyUsablePack(candidate)&&candidate.manifest.id===id?candidate:englishPack;
+}
 export const catalog=en.reference.messages as Record<string,{source:string;context:string[];parameters:Record<string,string>;liveOriginal?:boolean}>;
 export const messageIds=Object.keys(catalog);
 export const packFileName=(pack:LocalePack)=>'VGenToolNya.'+pack.manifest.locale+'.json';
@@ -33,7 +63,7 @@ export function migrateLocalePreferences(value:any,overrides:Record<string,strin
   localePacks[customChineseId]={...chinesePack,manifest:{...chinesePack.manifest,id:customChineseId,name:'简体中文（自定义）'},messages:{...chinesePack.messages,...overrides}};
   activeLocalePack=customChineseId;
  }
- if(!Object.hasOwn(builtinPacks,activeLocalePack)&&!Object.hasOwn(localePacks,activeLocalePack))activeLocalePack=defaultPackId;
+ if(!Object.hasOwn(installedLocalePacks(localePacks),activeLocalePack))activeLocalePack=englishPackId;
  return {localePacks,activeLocalePack,displayMode:displayModes.includes(value.displayMode)?value.displayMode:value.language==='en'?'original':value.language==='bilingual'?'bilingual':'localized'};
 }
 export function makeTemplate(pack:LocalePack=englishPack){

@@ -6,11 +6,11 @@ export function canonicalAiLocale(value:unknown):string {
 }
 
 export function activeUserLocale(config:LocalePreferences):string {
- return canonicalAiLocale(activePack(config).manifest.locale)||'zh-CN';
+ return canonicalAiLocale(activePack(config).manifest.locale)||'en-US';
 }
 
 export function languageName(locale:string):string {
- const tag=canonicalAiLocale(locale)||'zh-CN';
+ const tag=canonicalAiLocale(locale)||'en-US';
  if(/^zh(?:-|$)/i.test(tag))return /(?:^|-)Hant(?:-|$)|(?:^|-)TW(?:-|$)|(?:^|-)HK(?:-|$)|(?:^|-)MO(?:-|$)/i.test(tag)?'Traditional Chinese':'Simplified Chinese';
  try{return new Intl.DisplayNames(['en'],{type:'language'}).of(tag)||tag}catch{return tag}
 }

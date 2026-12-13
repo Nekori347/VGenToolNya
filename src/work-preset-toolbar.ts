@@ -154,7 +154,7 @@ export function mountWorkPresetField(element:HTMLElement,field:SiteField,deps:To
  view.host.style.containerType='normal';
  theme(view.host,deps.config());attachWorkStyle(view.root);
  const cleanup=mode==='heading'?headingLayout(anchor,view.host):()=>{};
- if(mode==='heading')Object.assign(view.host.style,{inlineSize:'45%',maxInlineSize:'50%',minInlineSize:'0'});
+ if(mode==='heading')Object.assign(view.host.style,{inlineSize:'clamp(min(100%,14rem),45%,100%)',maxInlineSize:'100%',minInlineSize:'0'});
  if(field.kind==='tags'||field.kind==='global')Object.assign(view.host.style,{display:'block',inlineSize:'100%'});
 
  const content=el('div','',view.root) as HTMLElement;content.className='wp';

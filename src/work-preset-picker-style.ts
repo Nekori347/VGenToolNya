@@ -6,6 +6,9 @@ export const workPickerCSS=`
 .work-picker[data-match-anchor] button.wpk-trigger{height:42px;font-size:14px}
 .work-picker .wpk-trigger:hover{background:var(--wp-picked,var(--theme-BLACK-LIGHTEST-1,#e1e0e4))}
 .work-picker .wpk-caption{display:block;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.work-picker button.wpk-trigger[data-empty]{height:auto;padding-block:5px;grid-template-columns:minmax(0,1fr)}
+.work-picker[data-match-anchor] button.wpk-trigger[data-empty]{min-height:42px}
+.work-picker .wpk-trigger[data-empty] .wpk-caption{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 .work-picker .wpk-chevron{position:absolute;inset-inline-end:9px;display:grid;place-items:center;pointer-events:none}
 .work-picker .wpk-chevron svg{width:14px;height:14px}
 .work-picker .wpk-trigger[aria-expanded=true] .wpk-chevron{rotate:180deg}

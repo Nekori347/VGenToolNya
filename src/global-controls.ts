@@ -1,7 +1,7 @@
 import {convertDisplayAmount,displayCurrencyCode,type DisplayExchangeRateTable} from './display-exchange-rates';
 import {activePack} from './locale/packs';
 import type {DisplayMode} from './locale/contracts';
-import {applyUITypography, ui, uiDate, uiNumber} from './locale/ui-language';
+import {applyUITypography, ui, uiDate, uiNumber, websiteModeLabel} from './locale/ui-language';
 import type {Config} from './core';
 import {setIcon} from './icons';
 import {anchoredPopover} from './popover';
@@ -64,7 +64,16 @@ const styles = `
  .nya-language-menu{background:var(--theme-WHITE,var(--bg));color:var(--theme-BLACK,var(--fg));border-color:var(--theme-BLACK-LIGHTEST-1,var(--line))}
  .nya-language-menu button{color:inherit}
  .nya-language-menu button:is(:hover,:focus-visible){background:var(--theme-BLACK-LIGHTEST-0,var(--soft))}
- @media(max-width:890px){.nya-global-controls .caption{display:none}}
+ :host(:not([data-density=full])) .caption,
+ :host(:not([data-density=full])) .language-trigger>span:last-child,
+ :host([data-density=merged]) :is(.separator,.settings-trigger),
+ :host([data-rate-menu]) button.nya-fx-rate{display:none}
+ :host(:not([data-density=full])) .language-trigger{inline-size:var(--nav-height,36px);padding-inline:0;position:relative}
+ :host([data-density=merged]) .language-trigger[data-available-update]::after{content:'';position:absolute;inset-block-start:5px;inset-inline-end:5px;inline-size:6px;block-size:6px;border-radius:50%;background:var(--theme-SUCCESS,#87a71d)}
+ :host([data-overflow-lane]){position:absolute;inset-inline-end:8px;top:calc(100% + 4px);padding:0}
+ :host([data-overflow-lane]) .nya-global-controls{background-color:var(--theme-WHITE,var(--bg));box-shadow:0 1px 5px #0002}
+ .nya-language-menu{max-inline-size:calc(100vw - 16px);overflow-wrap:anywhere}
+ .nya-language-menu button{white-space:normal}
 `;
 
 export function createGlobalControls(config:()=>Config, openSettings:(trigger:HTMLElement,route?:string)=>void) {
@@ -96,15 +105,16 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
  gear.className='settings-trigger';
  let hasReleaseUpdate=false;
  function paintUpdateBadge(){
+  language.toggleAttribute('data-available-update',hasReleaseUpdate);
   gear.toggleAttribute('data-available-update',hasReleaseUpdate);
   const label=ui('settings.title')+(hasReleaseUpdate?' · '+ui('releaseUpdate.notice'):'');gear.setAttribute('aria-label',label);gear.title=label;
  }
  setIcon(gear,'settings',ui('settings.title'));
  const receiveUpdate=(message:any,sender:chrome.runtime.MessageSender)=>{if(sender.id===chrome.runtime.id&&!sender.tab&&message?.type==='release-update-availability'){
-  hasReleaseUpdate=message.available===true;paintUpdateBadge();
+  hasReleaseUpdate=message.available===true;paintUpdateBadge();schedule();
  }};
  chrome.runtime.onMessage.addListener(receiveUpdate);
- void rpc('release-update-badge').then(value=>{hasReleaseUpdate=value?.available===true;paintUpdateBadge()}).catch(()=>{});
+ void rpc('release-update-badge').then(value=>{hasReleaseUpdate=value?.available===true;paintUpdateBadge();schedule()}).catch(()=>{});
  const menu=anchoredPopover(language,root,ui('language.menu'));
  menu.panel.classList.add('nya-language-menu');
  const closeMenu=()=>{if(menu.panel.matches(':popover-open'))menu.close()};
@@ -119,6 +129,53 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
   item.setAttribute('role','menuitemradio');
   return item;
  });
+
+ const menuRate=button(menu.panel,'',()=>{closeMenu();openSettings(language,currencySettingsRoute)});
+ const menuSettings=button(menu.panel,'',()=>{closeMenu();openSettings(language)});
+ for(const item of [menuRate,menuSettings]){item.remove();item.setAttribute('role','menuitem')}
+
+ // Probe the native row, not the viewport breakpoint. In particular, the
+ // discovery navbar can have less than one icon of spare space after login.
+ function fitControls(row:HTMLElement,header:HTMLElement|undefined|null){
+  const parent=row.parentElement;
+  const fits=()=>{
+   const bounds=(parent??header??row).getBoundingClientRect();
+   const box=row.getBoundingClientRect();
+   const left=Math.max(0,bounds.left),right=Math.min(document.documentElement.clientWidth,bounds.right);
+   if(box.left<left-1||box.right>right+1||row.scrollWidth>row.clientWidth+1)return false;
+   if(parent&&parent.scrollWidth>parent.clientWidth+1)return false;
+   // Flex siblings can shrink below their painted icon width while the
+   // header still reports no overflow (e.g. the profile back link and logo).
+   if(parent)for(const sibling of parent.children){
+    if(sibling===row||!(sibling instanceof HTMLElement)||!sibling.clientWidth)continue;
+    const rect=sibling.getBoundingClientRect();
+    if(rect.bottom<=box.top||rect.top>=box.bottom)continue;
+    if(rect.left<box.left&&rect.left+sibling.scrollWidth>box.left+1)return false;
+    if(rect.left>=box.left&&rect.right-sibling.scrollWidth<box.right-1)return false;
+   }
+   return true;
+  };
+  host.removeAttribute('data-overflow-lane');
+  host.removeAttribute('data-rate-menu');
+  host.dataset.density='full';
+  if(!fits())host.dataset.density='compact';
+  if(!rate.hidden&&!fits())host.setAttribute('data-rate-menu','');
+  if(!fits())host.dataset.density='merged';
+  // No inline space even for one control: leave all native commands in
+  // their original row and attach our single trigger just below its end.
+  if(!fits())host.setAttribute('data-overflow-lane','');
+  const merged=host.dataset.density==='merged';
+  // Only mounted commands participate in the shared popover's arrow-key order.
+  const showRate=!rate.hidden&&host.hasAttribute('data-rate-menu');
+  if(!showRate)menuRate.remove();
+  else if(!menuRate.parentNode)menu.panel.insertBefore(menuRate,menuSettings.parentNode?menuSettings:null);
+  if(!merged)menuSettings.remove();
+  else if(!menuSettings.parentNode)menu.panel.append(menuSettings);
+  menuSettings.textContent=gear.title;
+  menuRate.textContent=rate.getAttribute('aria-label')??'';
+  const name=[ui('language.menu'),...(showRate?[ui('currency.rateSettings')]:[]),...(merged?[gear.title]:[])].join(' / ');
+  language.title=name;language.setAttribute('aria-label',name);
+ }
 
  let rateTable:DisplayExchangeRateTable|null=null;
  let verifiedNativeCurrency:string|null=null;
@@ -138,17 +195,17 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
   rate.setAttribute('aria-label',base+' ≈ '+quote+' · '+hint);
   rate.title=hint+'\n'+ui('currency.rateUpdated',{date:uiDate(rateTable.quoteAt??rateTable.fetchedAt)});
  }
- function syncRate(next:DisplayExchangeRateTable|null){rateTable=next;renderRate()}
- function syncNativeCurrency(value:unknown){verifiedNativeCurrency=displayCurrencyCode(value);renderRate()}
+ function syncRate(next:DisplayExchangeRateTable|null){rateTable=next;renderRate();schedule()}
+ function syncNativeCurrency(value:unknown){verifiedNativeCurrency=displayCurrencyCode(value);renderRate();schedule()}
  function syncLanguage(){
   const cfg=config();
-  const label=(mode:DisplayMode)=>mode==='localized'?activePack(cfg).manifest.name:ui('language.'+mode);
+  const label=(mode:DisplayMode)=>mode==='localized'?websiteModeLabel(mode,true):ui('language.'+mode);
   caption.textContent=label(cfg.displayMode);
   language.setAttribute('aria-label',ui('language.menu'));
   language.title=ui('language.menu');
   paintUpdateBadge();
   menu.panel.setAttribute('aria-label',ui('language.menu'));
-  applyUITypography(host);renderRate();
+  applyUITypography(host);renderRate();schedule();
   items.forEach((item,i)=>{
    item.textContent=label(modes[i]);
    item.setAttribute('aria-checked',String(modes[i]===cfg.displayMode));
@@ -209,7 +266,7 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
      changes.observe(parent,{attributes:true,attributeFilter:nativeThemeAttrs});
     resize.observe(header);
    }
-   if(group){resize.observe(group);group.addEventListener('transitionend',surfaceTransition);group.addEventListener('change',schedule)}
+   if(group){resize.observe(group);if(group.parentElement)resize.observe(group.parentElement);group.addEventListener('transitionend',surfaceTransition);group.addEventListener('change',schedule)}
    else host.remove();
   }
   if(!group)return;
@@ -255,6 +312,7 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
   const dark=foreground&&foreground.length>=3?(foreground[0]*.299+foreground[1]*.587+foreground[2]*.114)>150:scheme.matches;
   host.toggleAttribute('data-dark',dark);
   tuneRateSurface(header,!!dark);
+  fitControls(group,header);
  }
  function surfaceTransition(event:TransitionEvent){
   if(event.target!==host&&['background-color','color','backdrop-filter'].includes(event.propertyName))schedule();

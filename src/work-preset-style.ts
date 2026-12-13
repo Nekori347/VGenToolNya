@@ -47,12 +47,7 @@ dialog.wp-dialog{inset:0;margin:auto;padding:0;width:min(1280px,calc(100vw - 64p
 dialog.wp-dialog::backdrop{background:#101017a6}
 .wp-dialog[open]{display:flex;flex-direction:column;min-height:0}
 .wp-dialog .wp-top{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:10px 20px;border-bottom:1px solid var(--wp-line);flex:none}
-.wp-dialog[data-work-preset-editor=global] .wp-top{grid-template-columns:auto minmax(152px,260px) minmax(0,1fr) auto}
-.wp-dialog[data-work-preset-editor=global] .wp-top>button{grid-column:1}
-.wp-dialog[data-work-preset-editor=global] .wp-top-resource{grid-column:2;min-width:0}
-.wp-dialog[data-work-preset-editor=global] .wp-top h2{grid-column:3}
-.wp-dialog[data-work-preset-editor=global] .wp-top-actions{grid-column:4}
-.wp-dialog .wp-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.wp-dialog .wp-top-actions{display:flex;flex-wrap:wrap;min-width:0;align-items:center;justify-content:flex-end;gap:8px}
 .wp-dialog .wp-top-actions button.wp-action{font-size:13px;white-space:nowrap;padding-inline:10px}
 .wp-dialog .wp-top-actions button.wp-action svg{flex:none;width:16px;height:16px}
 .wp-dialog .wp-top h2{font-size:16px;text-align:center;line-height:1.2;min-width:0;overflow-wrap:anywhere}
@@ -73,11 +68,12 @@ dialog.wp-dialog::backdrop{background:#101017a6}
 .wp-dialog .wp-grid[data-single=false] .wp-control-section+.wp-control-section{margin-top:22px;padding-top:22px;border-top:1px solid var(--wp-line)}
 .wp-dialog .wp-grid[data-single=true] .wp-content{gap:15px}
 .wp .wp-field-area{min-width:0;display:grid;gap:10px}
-.wp .wp-field-resource{width:45%;max-width:50%;justify-self:end;margin-top:2px;min-width:0}
+.wp .wp-field-resource{width:clamp(min(100%,17rem),45%,100%);max-width:100%;justify-self:end;margin-top:2px;min-width:0}
 .wp .wp-section-head,.wp .wp-prop-head{display:flex;align-items:center;justify-content:space-between;min-width:0;gap:10px;flex-wrap:wrap}
-.wp .wp-field-controls{flex-wrap:nowrap;min-width:0;width:45%;max-width:50%;justify-content:flex-end;margin-inline-start:auto}
+.wp .wp-field-controls{flex-wrap:nowrap;min-width:0;width:clamp(min(100%,17rem),45%,100%);max-width:100%;justify-content:flex-end;margin-inline-start:auto}
 .wp .wp-field-controls:not(:has(>.work-picker)){width:auto;max-width:none}
-.wp .wp-field-controls>.work-picker{flex:1;min-width:0}
+.wp .wp-field-controls>.work-picker{flex:1 1 10rem;min-width:min(100%,10rem)}
+.wp .wp-field-controls:has(>.work-picker){flex-wrap:wrap}
 
 .wp .wp-field-switch{font-size:12px;color:var(--wp-muted);display:flex;align-items:center;gap:8px;white-space:nowrap}
 .wp .wp-field-switch input[type=checkbox][role=switch]{--sw-w:36px;--sw-h:21px;--sw-inset:3px}
@@ -134,8 +130,6 @@ dialog.wp-dialog::backdrop{background:#101017a6}
 .wp .wp-rich-surface p,.wp .wp-rich-surface li,.wp .wp-rich-surface blockquote{margin:.25em 0}
 .wp .wp-rich-surface a{color:var(--nya-accent-text,#547a09);text-decoration:underline}
 .wp-inline-editor{background:var(--wp-main);border:1px solid var(--wp-line);border-radius:20px;overflow:hidden}
-.wp-inline-editor .wp-top{grid-template-columns:minmax(0,1fr) auto}
-.wp-inline-editor .wp-top:has(>button:not([hidden])){grid-template-columns:34px minmax(0,1fr) auto}
 .wp-inline-editor .wp-top h2{text-align:start}
 .wp-dialog:has(.wp-grid[data-single=true]){width:min(880px,calc(100vw - 48px))}
 .wp .wp-quick-heading{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 6px}
@@ -145,29 +139,41 @@ dialog.wp-dialog::backdrop{background:#101017a6}
  .wp-dialog .wp-grid{grid-template-columns:minmax(0,1fr);gap:18px;padding:12px 14px 22px}
  .wp-dialog .wp-content{border-radius:24px}
  .wp-dialog .wp-top{min-height:54px;padding:8px 10px;gap:5px;grid-template-columns:31px minmax(0,1fr) auto}
- .wp-dialog[data-work-preset-editor=global] .wp-top{grid-template-columns:31px minmax(0,1fr) auto;row-gap:7px}
- .wp-dialog[data-work-preset-editor=global] .wp-top>button{grid-column:1;grid-row:1}
- .wp-dialog[data-work-preset-editor=global] .wp-top h2{grid-column:2;grid-row:1;text-align:start}
- .wp-dialog[data-work-preset-editor=global] .wp-top-actions{grid-column:3;grid-row:1}
- .wp-dialog[data-work-preset-editor=global] .wp-top-resource{grid-column:2 / -1;grid-row:2;width:min(225px,100%)}
- .wp-dialog .wp-top h2{font-size:13px}.wp-dialog .wp-top-actions{gap:4px}.wp-dialog .wp-top-actions button.wp-action{font-size:12px;padding-inline:5px}.wp-dialog .wp-top-actions button.wp-primary{min-block-size:34px;padding-inline:8px}
- .wp .wp-field-controls:has(>.work-picker){flex:1}.wp .wp-field-resource{width:min(195px,60%);max-width:65%}
-    .wp .wp-workspace-padding{padding:12px}
+ .wp-dialog .wp-top-actions{gap:4px}.wp-dialog .wp-top-actions button.wp-action{padding-inline:5px}.wp-dialog .wp-top-actions button.wp-primary{min-block-size:34px;padding-inline:8px}
+
+ .wp .wp-workspace-padding{padding:12px}
 }
 .wp-settings-editor{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--wp-main);overflow:hidden}
 .wp-settings-editor .wp-scroll{flex:1}
 .wp-dialog.wp-settings-editor:has(.wp-grid[data-single=true]){width:auto}
-.wp-dialog.wp-settings-editor:not([data-work-preset-editor=global]) .wp-top{grid-template-columns:auto minmax(0,1fr) auto}
 .wp-dialog.wp-settings-editor button.wp-settings-back{justify-self:start;min-width:max-content;white-space:nowrap}
 @media(max-width:700px){
- .wp-dialog.wp-settings-editor .wp-top{grid-template-columns:auto minmax(0,1fr) auto}
- .wp-dialog.wp-settings-editor button.wp-settings-back{padding-inline:6px;font-size:12px}
+ .wp-dialog.wp-settings-editor button.wp-settings-back{padding-inline:6px}
  .wp-settings-editor .wp-settings-back svg{width:14px;height:14px;flex:none}
 }
-@media(max-width:500px){
- .wp-dialog.wp-settings-editor:not([data-work-preset-editor=global]) .wp-top,.wp-dialog.wp-settings-editor[data-work-preset-editor=global] .wp-top{grid-template-columns:auto minmax(0,1fr)}
- .wp-dialog.wp-settings-editor .wp-top h2{grid-column:2;grid-row:1}
- .wp-dialog.wp-settings-editor .wp-top-actions{grid-column:1/-1;grid-row:2}
- .wp-dialog.wp-settings-editor .wp-top-resource{grid-column:1/-1;grid-row:3}
+.wp-dialog[data-work-preset-editor]:not([data-work-preset-editor=global]) .wp-top:has(>button[hidden]){grid-template-columns:minmax(0,1fr) auto}
+/* Size against the editor, including when embedded in a narrow settings pane. */
+.wp-dialog[data-work-preset-editor]{container:work-editor / inline-size}
+.wp-dialog[data-work-preset-editor] .wp-top{grid-template-columns:auto minmax(11em,1fr) auto;max-block-size:42dvh;overflow:auto}
+.wp-dialog[data-work-preset-editor=global] .wp-top{grid-template-columns:auto minmax(12rem,16rem) minmax(11em,1fr) minmax(min-content,max-content)}
+.wp-dialog[data-work-preset-editor] .wp-top h2{text-wrap:balance}
+.wp-dialog[data-work-preset-editor] .wp-top-actions{max-inline-size:100%}
+.wp-dialog[data-work-preset-editor] .wp-top-actions button.wp-action{white-space:normal;overflow-wrap:anywhere;max-inline-size:100%}
+.wp-dialog[data-work-preset-editor] .wp-top-resource{min-width:0;width:100%}
+@container work-editor (max-width:62rem){
+ .wp-dialog[data-work-preset-editor=global] .wp-top{grid-template-columns:minmax(12rem,1fr) minmax(0,1.5fr);gap:8px}
+ .wp-dialog[data-work-preset-editor=global] .wp-top h2{grid-column:2;grid-row:1;text-align:start}
+ .wp-dialog[data-work-preset-editor=global] .wp-top-resource{grid-column:1;grid-row:2}
+ .wp-dialog[data-work-preset-editor=global] .wp-top-actions{grid-column:2;grid-row:2}
+ .wp-dialog[data-work-preset-editor] .wp-grid:not([data-single=true]){grid-template-columns:minmax(0,1fr);gap:18px}
+}
+@container work-editor (max-width:44rem){
+ .wp-dialog[data-work-preset-editor] .wp-top{grid-template-columns:auto minmax(0,1fr);padding:8px 10px;gap:6px}
+ .wp-dialog[data-work-preset-editor] .wp-top h2{grid-column:2;grid-row:1;text-align:start}
+ .wp-dialog[data-work-preset-editor] .wp-top-resource{grid-column:1/-1;grid-row:2}
+ .wp-dialog[data-work-preset-editor] .wp-top-actions{grid-column:1/-1;grid-row:auto;gap:4px}
+ .wp-dialog[data-work-preset-editor] .wp-top-actions button.wp-action{padding-inline:6px}
+ .wp-dialog[data-work-preset-editor] .wp-top:has(>button[hidden]) h2{grid-column:1/-1}
+ .wp-dialog[data-work-preset-editor] .wp-top button.wp-settings-back{min-width:0;max-width:43cqi;white-space:normal;overflow-wrap:anywhere}
 }
 `;

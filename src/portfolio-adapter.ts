@@ -317,7 +317,7 @@ export function installPortfolioAdapter(){
     };
     sync();const unsubscribe=store.subscribe?.(sync);
     return ()=>{unsubscribe?.();clear?.()};
-   },[id,item,accountStore,stats?.views,stats?.likes]);
+   },[id,item,accountStore,stats?.views,stats?.likes,stats?.locale,JSON.stringify(stats?.number)]);
    react.useLayoutEffect(()=>block?undefined:observePortfolioTitle(ref.current,n=>measure(id,n)),[id,block,measure]);
    return jsx('div',{ref,'data-nya-portfolio-tile':id,'data-nya-order-card':draggable?id:undefined,'data-nya-order-picked':picked?'':undefined,
     style:{width:'100%',height:'100%',position:'relative'},children});
@@ -473,7 +473,7 @@ export function installPortfolioAdapter(){
  }catch{}
  return (next:Options)=>{
   const changed=(config.blockTitleTranslation!==false)!==(next.blockTitleTranslation!==false);
-  const statsChanged=config.stats!==next.stats||config.labels?.views!==next.labels?.views||config.labels?.likes!==next.labels?.likes;
+  const statsChanged=config.stats!==next.stats||config.labels?.views!==next.labels?.views||config.labels?.likes!==next.labels?.likes||config.labels?.locale!==next.labels?.locale||JSON.stringify(config.labels?.number)!==JSON.stringify(next.labels?.number);
   config=next;if(changed||statsChanged)notifyConfig(changed);toolbar?.sync();
   if(!next.enabled&&selected)void selected.finish();
  };

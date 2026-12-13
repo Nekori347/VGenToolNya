@@ -50,7 +50,7 @@ export function orderPresetFields(doc:Document){
 }
 
 const anchorCSS=`
-[data-nya-order-text-anchor]:not([data-nya-order-text-anchor=orderReview]){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,46%);align-items:center;gap:6px 8px}
+[data-nya-order-text-anchor]:not([data-nya-order-text-anchor=orderReview]){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(14rem,50% - 4px)),1fr));align-items:center;gap:6px 8px}
 [data-nya-order-text-anchor]:not([data-nya-order-text-anchor=orderReview]) > :not(.inputGroupTitle,.groupSubHeader,.separateSectionHeading,[data-nya-order-text-preset]){grid-column:1/-1}
 [data-nya-order-text-anchor] > [data-nya-order-text-preset]{min-width:0;justify-self:stretch;align-self:center}
 [data-nya-order-text-anchor] > :is(.inputGroupTitle,.groupSubHeader,.separateSectionHeading){margin-block:0;align-self:center}
@@ -60,8 +60,6 @@ const anchorCSS=`
 [data-nya-order-text-anchor=orderReview] > .thumbsSelector{flex:0 0 auto;margin-block:0}
 [data-nya-order-text-anchor=orderReview] > [data-nya-order-text-preset]{flex:1 1 min(206px,100%);max-inline-size:min(284px,100%);margin-inline-start:auto}
 @media(min-width:768px){[data-nya-order-text-anchor=orderReview]{padding-block-end:1rem}}
-[data-nya-order-text-anchor=orderPrivateNote]{grid-template-columns:minmax(0,1fr) minmax(0,57%)}
-
 `;
 const toolbarCSS=`
 .wp .order-text-tools.gear-only{display:flex;justify-content:flex-end}

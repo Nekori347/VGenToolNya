@@ -3232,10 +3232,7 @@
     "extension.ui.a32b088cfd3a": "预设名称",
     "extension.ui.2c06d1791b15": "自定义标签（逗号分隔）",
     "extension.ui.b6430e26bc4a": "英文结果",
-    "extension.ui.625c6685c106": "独立中文直译",
     "extension.ui.621aefea166c": "完成；仅点击插入才会修改原生字段",
-    "extension.ui.e2bdefe8dbf5": "英文已修改，请更新独立直译后插入",
-    "extension.ui.a3603a746ab1": "更新中文直译",
     "extension.ui.c94532fa8c6c": "撤回 / 复原译文",
     "extension.ui.022bf3283dd6": "插入",
     "extension.ui.73aebe0b8f1d": "已插入；未发送或提交",
@@ -3871,7 +3868,10 @@
     "extension.options57.desc.portfolioStats": "在已发布的作品缩略图上显示浏览量和点赞量。",
     "extension.portfolio.stats": "统计",
     "extension.portfolio.views": "浏览量",
-    "extension.portfolio.likes": "点赞量"
+    "extension.portfolio.likes": "点赞量",
+    "extension.language.localized": "本地化",
+    "extension.language.selectedLabel": "{label}：{value}",
+    "extension.options58.preview.todayTime": "今天 {time}"
   },
   "formats": {
     "dateTime": {

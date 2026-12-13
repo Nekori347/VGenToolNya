@@ -3,7 +3,7 @@ import {el} from './ui';
 import {setIcon} from './icons';
 import {chatCSS} from './chat-style';
 import {decorateChatMessage} from './stream-chat-adapter';
-import {ui,uiLabel} from './locale/ui-language';
+import {ui,uiLabel,uiDate,uiDateSettings} from './locale/ui-language';
 
 const previewCSS=`
 [data-nya-dialogue-preview]{--theme-BLACK:var(--sf-text);--theme-BLACK-LIGHTER:var(--sf-muted);--theme-RED_DARK:#ec526b;min-inline-size:0;position:relative;border:1px solid var(--sf-rule);border-radius:16px;background:var(--sf-surface);color:var(--sf-text);overflow:hidden}
@@ -38,7 +38,7 @@ export function mountDialoguePreview(parent:HTMLElement,config:Config,changes:Ev
   messages.push({element,message:{id,created_at:created.toISOString()},direction,demoUnread});
  };
  add('previous',ui('options58.preview.previous'),'incoming',24);
- const separator=el('div',ui('options58.preview.today')+' 18:26',timeline);separator.className='str-chat__date-separator';
+ const separator=el('div','',timeline);separator.className='str-chat__date-separator';
  add('reply',ui('options58.preview.reply'),'outgoing',26);
  add('last',ui('options58.preview.last'),'incoming',27,true);
  const jump=el('button','',surface) as HTMLButtonElement;jump.type='button';jump.className='str-chat__jump-to-latest-message';
@@ -49,7 +49,8 @@ export function mountDialoguePreview(parent:HTMLElement,config:Config,changes:Ev
  let readSample=false,wasHolding=config.keepUnread,lastInit=config.modules.chatJump;
  function paint(){
   if(wasHolding!==config.keepUnread){readSample=false;wasHolding=config.keepUnread}
-  const settings={keepUnread:config.keepUnread,showReadBadge:config.modules.chatRead&&config.showReadBadge,
+  separator.textContent=ui('options58.preview.todayTime',{time:uiDate(new Date(messages[1].message.created_at),'time')});
+  const settings={dateFormats:uiDateSettings(),keepUnread:config.keepUnread,showReadBadge:config.modules.chatRead&&config.showReadBadge,
    showSeen:config.modules.chatRead&&config.showSeen,showTimestamps:config.showTimestamps,
    labels:{seen:config.displayMode==='original'?'[seen]':ui('chat.seen'),'readByMe':uiLabel('我已读'),readByOther:uiLabel('对方已读'),unread:uiLabel('未读 · 点击标记为已读')}};
   for(const row of messages)decorateChatMessage(row.element,row.message,settings,{direction:row.direction,

@@ -401,6 +401,7 @@ export function createWorkPicker(options:WorkPickerOptions){
  function refresh(){
   const selected=options.selected(),items=options.list();
   value.textContent=selected?fieldValue(selected,options):options.placeholder?.()??t('choosePreset');
+  button.toggleAttribute('data-empty',!selected);
   value.title=value.textContent;
   if(!opened())return;
   const key=JSON.stringify([selected?.id,items,options.schema?.(),options.context?.(),items.map(item=>options.note?.(item)??'')]);
