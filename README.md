@@ -248,6 +248,10 @@ VGenToolNya 为 VGen 大部分页面提供了以简体中文汉化为基础的�
 
 ![最终交付中的说明预设与撰写辅助](docs/screenshots/vgen-delivery-live.webp)
 
+还可以把文件直接拖进最终交付区，添加前先核对附件名称。
+
+![从文件管理器拖动附件到最终交付区，打开添加文件弹窗](docs/screenshots/delivery-drag-upload.gif)
+
 <a name="feature-review"></a>
 
 **合作评价**可以把推荐选择、评价标签、匿名选项和正文存为一组，套用后逐项核对。

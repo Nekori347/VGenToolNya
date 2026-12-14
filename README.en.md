@@ -248,6 +248,10 @@ Choose a preset beside VGen’s existing editor, then adapt it to the current co
 
 ![Delivery presets and drafting controls in the final handoff](docs/screenshots/vgen-delivery-live.webp)
 
+Drag a file directly into the final delivery area and check its name before adding it.
+
+![Dragging an attachment from the file manager into final delivery opens the Add file dialog](docs/screenshots/delivery-drag-upload.gif)
+
 <a name="feature-review"></a>
 
 **Reviews** can save your recommendation, tags, anonymity choice and review text together. Check each selection before posting.
