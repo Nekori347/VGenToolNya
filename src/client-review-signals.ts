@@ -148,44 +148,61 @@ export function installClientReviewSignals(doc:Document,reader=nativeClientRevie
   popup.style.left=Math.max(8,Math.min(innerWidth-w-8,b.left))+'px';popup.style.top=Math.max(8,Math.min(innerHeight-h-8,b.bottom+h+6<innerHeight?b.bottom+4:b.top-h-4))+'px';
  }
  async function show(anchor:HTMLElement){
-  if(!marks.has(anchor)||!config?.enabled)return;cancelHide();if(active===anchor)return;
+  if(!config?.enabled||marks.get(anchor)?.kind!=='rate')return;
+  cancelHide();if(active===anchor)return;
   close();const seq=openSeq,epoch=accountEpoch,who=account,r=marks.get(anchor).rating;active=anchor;
-  popup=doc.createElement('aside');popup.dataset.nyaClientReviewPopup='';popup.setAttribute('role','region');const summary=(config.labels.summary||'{percent}% · {count}').replace('{percent}',String(r.percent)).replace('{count}',String(r.count));popup.setAttribute('aria-label',summary);popup.tabIndex=-1;
-  let bg=anchor;while(bg.parentElement&&/^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(bg).backgroundColor))bg=bg.parentElement;
-  const rgb=getComputedStyle(bg).backgroundColor.match(/\d+/g),dark=rgb&&(+rgb[0]*.299 + +rgb[1]*.587 + +rgb[2]*.114)<130;
-  popup.style.background=dark?'#292936':'#fff';popup.style.color=dark?'#f5f4f7':'#26232a';doc.body.append(popup);
-  const paint=(items?:NegativeReview[],msg='')=>{if(seq!==openSeq||!popup)return;popup.replaceChildren();asText(doc,popup,'h4',summary);if(r.percent<100)asText(doc,popup,'strong',config.labels.heading);if(msg)asText(doc,popup,'p',msg);
-   for(const v of items??[]){const row=doc.createElement('article');popup.append(row);const bits=[v.date?.slice(0,10),v.service].filter(Boolean);if(bits.length)asText(doc,row,'small',bits.join(' · '));if(v.text){asText(doc,row,'p',v.text);row.lastElementChild?.setAttribute('data-nya-ai-review-text','')}if(v.reasons.length)asText(doc,row,'p',v.reasons.join(' · '));if(!v.text&&!v.reasons.length)asText(doc,row,'p',config.labels.noText)}position()};
-  if(r.percent===100){paint([]);return}
-  paint(undefined,config.labels.loading);
   const key=[who,r.id,r.count,r.percent].join('/'),valid=()=>config?.enabled&&epoch===accountEpoch&&account===who&&store?.getState()?.session?.userID===who&&[...marks.values()].some(x=>x.rating.id===r.id);
-  const native=reader();if(!native){paint(undefined,config.labels.error);return}
+  const native=reader();if(!native)return;
   let rec=cache.get(key);
   if(!rec||Date.now()-rec.at>5*60e3){
    const task=readNegativeReviews(r,native,valid);rec={at:Date.now(),task};cache.set(key,rec);
    if(cache.size>32)cache.delete(cache.keys().next().value);
    task.catch(()=>{if(cache.get(key)?.task===task)cache.delete(key)});
   }
-  try{const result=await rec.task;if(valid())paint(result,result.length?'':config.labels.empty)}catch{if(seq===openSeq)paint(undefined,config.labels.error)}
+  let items:NegativeReview[];
+  try{items=await rec.task}catch{return}
+  if(!items.length||seq!==openSeq||active!==anchor||!anchor.isConnected||!valid())return;
+  // Native order/chat may reuse the same button for a new customer before the scheduled scan.
+  if(frame)cancelAnimationFrame(frame);
+  scan();
+  const mark=marks.get(anchor);
+  if(seq!==openSeq||active!==anchor||!valid()||mark?.kind!=='rate'||mark.rating.id!==r.id||mark.rating.count!==r.count||mark.rating.percent!==r.percent)return;
+
+  const panel=doc.createElement('aside');panel.dataset.nyaClientReviewPopup='';panel.setAttribute('role','region');
+  const summary=(config.labels.summary||'{percent}% · {count}').replace('{percent}',String(r.percent)).replace('{count}',String(r.count));
+  panel.setAttribute('aria-label',summary);panel.tabIndex=-1;
+  let bg=anchor;while(bg.parentElement&&/^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(bg).backgroundColor))bg=bg.parentElement;
+  const rgb=getComputedStyle(bg).backgroundColor.match(/\d+/g),dark=rgb&&(+rgb[0]*.299 + +rgb[1]*.587 + +rgb[2]*.114)<130;
+  panel.style.background=dark?'#292936':'#fff';panel.style.color=dark?'#f5f4f7':'#26232a';
+  asText(doc,panel,'h4',summary);asText(doc,panel,'strong',config.labels.heading);
+  for(const v of items){
+   const row=doc.createElement('article');panel.append(row);const bits=[v.date?.slice(0,10),v.service].filter(Boolean);
+   if(bits.length)asText(doc,row,'small',bits.join(' · '));
+   if(v.text){asText(doc,row,'p',v.text);row.lastElementChild?.setAttribute('data-nya-ai-review-text','')}
+   if(v.reasons.length)asText(doc,row,'p',v.reasons.join(' · '));
+   if(!v.text&&!v.reasons.length)asText(doc,row,'p',config.labels.noText);
+  }
+  popup=panel;doc.body.append(panel);position();
  }
- function delay(){if(!hide)hide=window.setTimeout(close,230)}
+ function delay(){if(!active)return;if(!popup){close();return}if(!hide)hide=window.setTimeout(close,230)}
  function locate(e:Event){
   const n=e.target;if(!(n instanceof Element))return;
   if(popup?.contains(n)){cancelHide();return}
   const el=n.closest<HTMLElement>('[data-nya-client-rating="rate"]');if(!el||!marks.has(el)){if(active)delay();return}
   void show(el)
  }
- function scroll(e:Event){if(popup&&!popup.contains(e.target as Node)){if(!active?.isConnected){close();return}const r=active.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)close();else position()}}
- const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&popup)close()};
+ const pointerExit=(e:PointerEvent)=>{if(active&&(!active.contains(e.relatedTarget as Node)&&!popup?.contains(e.relatedTarget as Node)))delay()};
+ function scroll(e:Event){if(active&&!popup?.contains(e.target as Node)){if(!active.isConnected){close();return}const r=active.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)close();else position()}}
+ const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&active)close()};
  const focusOut=(e:FocusEvent)=>{if(!popup?.contains(e.relatedTarget as Node)&&!(e.relatedTarget instanceof Element&&e.relatedTarget.closest('[data-nya-client-rating="rate"]')))delay()};
  function stop(){metrics?.disconnect();measured.clear();observer?.disconnect();watchEarly?.();watchEarly=undefined;unsub?.();unsub=null;store=null;cancelAnimationFrame(frame);frame=0;close();resetCache();
   for(const el of marks.keys())clear(el);marks.clear();style?.remove();
-  doc.removeEventListener('scroll',scroll,true);doc.removeEventListener('pointermove',locate,true);doc.removeEventListener('focusin',locate,true);doc.removeEventListener('focusout',focusOut,true);doc.removeEventListener('keydown',key,true);window.removeEventListener('resize',position)}
+  doc.removeEventListener('scroll',scroll,true);doc.removeEventListener('pointerout',pointerExit,true);doc.removeEventListener('pointermove',locate,true);doc.removeEventListener('focusin',locate,true);doc.removeEventListener('focusout',focusOut,true);doc.removeEventListener('keydown',key,true);window.removeEventListener('resize',position)}
  function configure(value:Config){
   const was=config?.enabled;config=value;if(!value.enabled){if(was)stop();return}
   if(!was){watchEarly=observeEarlyChatReview(schedule);style=doc.createElement('style');style.textContent=clientRatingCSS;(doc.head??doc.documentElement).append(style);
    metrics=new ResizeObserver(schedule);observer=new MutationObserver(list=>{if(list.some(m=>m.type==='attributes'&&m.target instanceof Element&&m.target.closest(modal)&&m.target.querySelector(side))||list.some(m=>!popup?.contains(m.target)&&[...m.addedNodes,...m.removedNodes].some(n=>n instanceof Element&&!n.matches('[data-nya-client-review-popup]')&&(n.matches(rootsSelector+',.reviewStatsContainer,[data-nya-user-copy]')||n.querySelector(rootsSelector+',.reviewStatsContainer,[data-nya-user-copy]')))))schedule()});
-   observer.observe(doc,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-hidden']});doc.addEventListener('scroll',scroll,true);doc.addEventListener('pointermove',locate,true);doc.addEventListener('focusin',locate,true);doc.addEventListener('focusout',focusOut,true);doc.addEventListener('keydown',key,true);window.addEventListener('resize',position);
+   observer.observe(doc,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-hidden']});doc.addEventListener('scroll',scroll,true);doc.addEventListener('pointerout',pointerExit,true);doc.addEventListener('pointermove',locate,true);doc.addEventListener('focusin',locate,true);doc.addEventListener('focusout',focusOut,true);doc.addEventListener('keydown',key,true);window.addEventListener('resize',position);
   }schedule()
  }
  return {configure,schedule};

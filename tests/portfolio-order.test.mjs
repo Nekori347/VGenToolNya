@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createPortfolioSession,moveByTarget,moveBySlot,insertionIndex} from '../src/portfolio-order.ts';
+import {createPortfolioSession,moveByTarget,insertionIndex} from '../src/portfolio-order.ts';
 import {insertionSlot} from '../src/portfolio-geometry.ts';
-import {findMasonryFactory} from '../src/portfolio-module.ts';
+import {chunkModuleGroups,findMasonryFactory,replaceMasonryFactory} from '../src/portfolio-module.ts';
 
 const renamedMasonry=ctx=>{
  const virtualizer=ctx.i(463044),react=ctx.i(191788);
@@ -47,7 +47,7 @@ const setup=()=>{
 test('preview is temporary; canonical IDs and single native persistence precede finish',async()=>{
  const {session,control,actions,calls,count}=setup();let unblock;
  control.wait=new Promise(resolve=>unblock=resolve);
- assert.equal(session.open(),true);assert.equal(session.start('tall'),true);session.over({target:'small',side:'after'});
+ assert.equal(session.open(),true);assert.equal(session.start('tall'),true);session.over(2);
  assert.deepEqual(session.get().preview,['short','small','tall','last']);assert.equal(count(),0);assert.deepEqual(actions,[]);
  const op=session.release();const duplicate=session.release();const finish=session.finish();
  assert.strictEqual(op,duplicate);assert.deepEqual(calls,[['tall',3]]);assert.deepEqual(actions,[]);
@@ -56,13 +56,13 @@ test('preview is temporary; canonical IDs and single native persistence precede 
 });
 test('failed drop uses authoritative sequence; cancelling or changing authority never writes',async()=>{
  const {session,control,count,swapLocal}=setup();
- session.open();session.start('last');session.over({target:'tall',side:'before'});session.cancel();assert.equal(count(),0);
- session.start('last');session.over({target:'tall',side:'before'});control.reject=true;await session.release();assert.equal(session.get().status,'failed');assert.deepEqual(session.authority(),initial);
- session.start('last');session.over({target:'tall',side:'before'});swapLocal();await session.release();assert.equal(session.get().status,'failed');assert.equal(count(),1);
+ session.open();session.start('last');session.over(0);session.cancel();assert.equal(count(),0);
+ session.start('last');session.over(0);control.reject=true;await session.release();assert.equal(session.get().status,'failed');assert.deepEqual(session.authority(),initial);
+ session.start('last');session.over(0);swapLocal();await session.release();assert.equal(session.get().status,'failed');assert.equal(count(),1);
 });
 test('ambiguous outcome disables enhanced sorting until fresh page, retaining no preview',async()=>{
  const {session,control,actions,count}=setup();control.unreachable=true;
- session.open();session.start('last');session.over({target:'tall',side:'before'});await session.release();
+ session.open();session.start('last');session.over(0);await session.release();
  assert.equal(session.get().status,'outdated');assert.equal(session.get().preview,undefined);assert.equal(session.open(),false);assert.equal(await session.finish(),false);
  assert.equal(count(),1);assert.deepEqual(actions,[]);
 });
@@ -76,10 +76,10 @@ test('move index matches native ascending and descending drop, never swaps coord
 test('consecutive drags are projected immediately, native saves are strictly serialized, and Done waits',async()=>{
  const {session,control,actions,calls,count}=setup();let unblock;
  control.wait=new Promise(resolve=>unblock=resolve);
- session.open();session.start('tall');session.over({target:'small',side:'after'});const first=session.release();
+ session.open();session.start('tall');session.over(2);const first=session.release();
  assert.equal(session.get().saving,true);
  assert.equal(session.start('last'),true);assert.equal(session.get().saving,true);
- session.over({target:'short',side:'before'});assert.deepEqual(session.get().preview,['last','short','small','tall']);
+ session.over(0);assert.deepEqual(session.get().preview,['last','short','small','tall']);
  assert.strictEqual(session.release(),first);assert.deepEqual(calls,[['tall',3]]);assert.deepEqual(actions,[]);
  const done=session.finish();assert.equal(session.start('short'),false);
  unblock();assert.equal(await done,true);
@@ -90,8 +90,8 @@ test('consecutive drags are projected immediately, native saves are strictly ser
 test('a failed predecessor discards pending drops and restores the server order',async()=>{
  const {session,control,actions,calls}=setup();let unblock;
  control.wait=new Promise(resolve=>unblock=resolve);control.reject=true;
- session.open();session.start('tall');session.over({target:'small',side:'after'});const first=session.release();
- session.start('last');session.over({target:'short',side:'before'});session.release();
+ session.open();session.start('tall');session.over(2);const first=session.release();
+ session.start('last');session.over(0);session.release();
  unblock();await first;
  assert.equal(session.get().status,'failed');assert.equal(session.get().preview,undefined);
  assert.deepEqual(session.authority(),initial);assert.deepEqual(calls,[['tall',3]]);assert.deepEqual(actions,[]);
@@ -99,8 +99,8 @@ test('a failed predecessor discards pending drops and restores the server order'
 test('pointer cancel drops only the unreleased gesture, not already accepted operations',async()=>{
  const {session,control,calls}=setup();let unblock;
  control.wait=new Promise(resolve=>unblock=resolve);
- session.open();session.start('last');session.over({target:'tall',side:'before'});const op=session.release();
- session.start('short');session.over({target:'last',side:'before'});session.cancel();
+ session.open();session.start('last');session.over(0);const op=session.release();
+ session.start('short');session.over(0);session.cancel();
  assert.equal(session.get().status,'saving');assert.deepEqual(session.get().preview,['last','tall','short','small']);
  unblock();await op;
  assert.equal(session.get().status,'active');assert.deepEqual(session.authority(),['last','tall','short','small']);assert.deepEqual(calls,[['last',0]]);
@@ -109,31 +109,37 @@ test('pointer cancel drops only the unreleased gesture, not already accepted ope
 test('one stable target supports both sides and reversing before release causes zero native calls',async()=>{
  const {session,calls}=setup();
  session.open();session.start('tall');
- assert.equal(session.over({target:'short',side:'after'}),true);
+ assert.equal(session.over(1),true);
  assert.deepEqual(session.get().preview,['short','tall','small','last']);
- assert.equal(session.over({target:'short',side:'before'}),true);
+ assert.equal(session.over(0),true);
  assert.deepEqual(session.get().preview,initial);
  await session.release();assert.deepEqual(calls,[]);
 });
-test('native changing lanes: a small reverse via the hidden source resolves to the real prior anchor',()=>{
- const card=(id,left,top,height)=>({id,left,right:left+320,top,bottom:top+height});
- const cards=[card('short',0,120,180),card('tall',330,120,450),card('small',660,120,200),card('last',0,312,450)];
- const ids=['short','tall','small','last'];
- const previous={target:'short',side:'after'};
- const input={cards,ids,source:'tall',previous,sinceChange:{x:490,y:220},scrolling:false};
- assert.equal(insertionSlot({...input,point:{x:489,y:219}}),undefined);
- assert.equal(insertionSlot({...input,point:{x:478,y:211},scrolling:true}),undefined);
- const reverse=insertionSlot({...input,point:{x:476,y:210}});
- assert.deepEqual(reverse,{target:'short',side:'before'});
- assert.deepEqual(moveBySlot(ids,'tall',reverse),initial);
- const next=insertionSlot({...input,point:{x:818,y:280}});
- assert.deepEqual(next,{target:'small',side:'after'});
+test('the same slot always has one anchor across two neighbouring edges and lanes',()=>{
+ const cards=[{id:'a',left:5,right:205,top:12,bottom:400},{id:'b',left:217,right:417,top:120,bottom:301},{id:'c',left:5,right:205,top:412,bottom:522}];
+ const positions=new Map(['a','b','c'].map((id,i)=>[id,i]));
+ const at=(x,y,previous)=>insertionSlot({positions,cards,point:{x,y},previous});
+ assert.deepEqual(at(204,138),at(219,270));assert.equal(at(204,138).gap,1);
+ assert.deepEqual(at(414,210),at(8,430));assert.equal(at(414,210).gap,2);
+ assert.equal(at(5,15).gap,0);assert.equal(at(205,520).gap,3);assert.equal(at(400,500),undefined);
+ assert.equal(at(317,211,1).gap,1);assert.equal(at(317,209,2).gap,2);
+ assert.equal(insertionSlot({positions,cards:[...cards,{...cards[0],id:'old'}],point:{x:5,y:15}}),undefined);
 });
-test('tall adjacent cards use the same front/back slots and hysteresis as short cards',()=>{
- const cards=[{id:'tall',left:0,right:300,top:20,bottom:600},{id:'short',left:312,right:612,top:20,bottom:550}];
- const prev={target:'short',side:'after'};
- const base={cards,ids:['tall','short'],source:'tall',sinceChange:{x:460,y:350},previous:prev,scrolling:false};
- assert.deepEqual(insertionSlot({...base,point:{x:460,y:283}}),prev);
- assert.deepEqual(insertionSlot({...base,point:{x:445,y:209}}),{target:'short',side:'before'});
- assert.deepEqual(insertionSlot({...base,point:{x:470,y:400}}),{target:'short',side:'after'});
+test('single drag replaces previous native choice only for the transaction, cancel restores it',async()=>{
+ const {session:s,count}=setup();s.open();s.syncSelection(['last','short']);s.start('tall');
+ assert.deepEqual([...s.get().selected],['tall']);s.cancel();assert.deepEqual([...s.get().selected],['last','short']);
+ s.start('tall');s.over(0);await s.release();assert.equal(count(),0);
+ s.start('tall');s.over(2);await s.release();assert.deepEqual([...s.get().selected],['tall']);assert.equal(count(),1);
+});
+test('packed Turbopack groups preserve shape and wrap only the exact Masonry export',()=>{
+ const unchanged=()=>42, packed=[800927,unchanged,681024,renamedMasonry], meta={separate:true};
+ const record=['asset',packed,98908,unchanged,meta];
+ const found=findMasonryFactory(record);assert.deepEqual(found,{id:681024,index:3,factory:renamedMasonry,groupIndex:1});
+ const replaced=replaceMasonryFactory(record,found,unchanged);
+ assert.notEqual(replaced,record);assert.notEqual(replaced[1],packed);
+ assert.deepEqual(replaced,['asset',[800927,unchanged,681024,unchanged],98908,unchanged,meta]);
+ assert.strictEqual(packed[3],renamedMasonry);
+ assert.equal(chunkModuleGroups(record).length,2);
+ assert.equal(findMasonryFactory(['asset',packed,[681031,identicalExportUnderAnotherId]]),undefined);
+ assert.equal(findMasonryFactory(['asset',{record:packed}]),undefined);
 });

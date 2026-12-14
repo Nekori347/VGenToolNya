@@ -9,6 +9,11 @@
     "direction": "ltr"
   },
   "messages": {
+    "commission.restricted.banner": "你的账号目前受到限制",
+    "commission.restricted.title": "你的账号已被限制",
+    "commission.restricted.description": "你的所有委托服务已被强制关闭，也已从「发现」页面移除。完成所有逾期委托后，限制才会解除。",
+    "commission.restricted.go": "前往委托",
+    "commission.restricted.close": "关闭",
     "extension.orderPreset.privateWritingPoint": "撰写要点",
     "extension.orderPreset.deliveryWritingPoint": "撰写要点",
     "extension.orderPreset.scopeWritingPoint": "撰写要点",
@@ -3875,7 +3880,11 @@
     "extension.releaseInstall.retryDownload": "重试下载",
     "extension.releaseInstall.autoDownloadFailed": "自动下载失败。可以重试，或通过上方链接手动下载 ZIP。",
     "extension.releaseUpdate.view": "查看更新",
-    "extension.releaseUpdate.dismiss": "关闭更新提醒"
+    "extension.releaseUpdate.dismiss": "关闭更新提醒",
+    "commission.restricted.serviceStatus": "账号受限期间，无法开放接单或开启候补。",
+    "extension.portfolio.partial": "部分已保存",
+    "showcase.publication.published": "已发布",
+    "showcase.publication.saved": "保存于 {year}年{month}月{day}日 {hour}:{minute}"
   },
   "formats": {
     "dateTime": {

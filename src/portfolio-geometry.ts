@@ -9,35 +9,38 @@ const phase=(card:CardBox,p:Cursor)=>{
  return (u-.5)*.46+(v-.5)*.54;
 };
 const slack=(card:CardBox,x:number,y:number)=>Math.hypot(Math.max(card.left-x,0,x-card.right),Math.max(card.top-y,0,y-card.bottom));
-type Hit={cards:CardBox[];ids:readonly string[];source:string;point:Cursor;sinceChange:Cursor;previous?:PortfolioSlot;scrolling:boolean};
-export function insertionSlot({cards,ids,source,point,sinceChange,previous,scrolling}:Hit):PortfolioSlot|undefined{
- let hit:CardBox,dist=9;
- const hole=cards.find(card=>card.id===source);
- const pen=hole&&slack(hole,point.x,point.y)===0;
+
+type Hit={cards:CardBox[];positions:ReadonlyMap<string,number>;point:Cursor;previous?:PortfolioSlot};
+// Only the gap number in the remaining authoritative order identifies a drop.
+// Two adjacent edges share a marker even when their native lanes differ.
+export function insertionSlot({cards,positions,point,previous}:Hit){
+ let hit:CardBox,dist=Infinity;
+ const visible=new Map<number,CardBox>();
  for(const card of cards){
-  if(card.id===source)continue;
+  const rank=positions.get(card.id);
+  if(rank===undefined||visible.has(rank))return; // old projection / recycled cell
+  if(card.right<=card.left||card.bottom<=card.top)continue;
+  visible.set(rank,card);
   const d=slack(card,point.x,point.y);
-  if(d<dist&&(!pen||d===0)){hit=card;dist=d}
+  if(d<dist){hit=card;dist=d}
  }
- if(hit){
-  const half=phase(hit,point);
-  if(previous?.target===hit.id&&Math.abs(half)<.026)return previous;
-  return {target:hit.id,side:half>=-1e-8?'after':'before'};
+ if(!hit||dist>Math.min(36,Math.max(14,(hit.right-hit.left)*.13)))return;
+ const index=positions.get(hit.id),half=phase(hit,point);
+ // A narrow seam resolves horizontally even if its neighbours have different heights.
+ let gap=point.x<=hit.left+10?index:point.x>=hit.right-10?index+1:
+  Math.abs(half)<.045&&(previous===index||previous===index+1)?previous:index+Number(half>=0);
+ if(dist>0&&previous!==undefined&&gap!==previous){
+  const prior=[visible.get(previous),visible.get(previous-1)].filter(Boolean);
+  if(prior.some(c=>slack(c,point.x,point.y)<=dist+4&&
+    (c===visible.get(previous)?point.x<=c.left+10:point.x>=c.right-10)))gap=previous;
  }
- // The pointer can be over the vacated (hidden) source after native reflow.
- // Its current slot supplies an edge direction, never a target ID. Resolve
- // that edge to the closest visible native predecessor/successor instead.
- if(!pen||scrolling||!previous)return;
- const index=ids.indexOf(source);if(index<0)return;
- const movement=point.x-sinceChange.x+point.y-sinceChange.y;
- const half=phase(hole,point);
- const available=new Set(cards.map(card=>card.id));
- if(half<-.075&&movement<-7){
-  const target=ids.slice(0,index).reverse().find(id=>available.has(id));
-  if(target)return {target,side:'before'};
+ const right=visible.get(gap),left=visible.get(gap-1);
+ if(!right&&!left)return;
+ // Prefer the successor's leading edge; share the midpoint for aligned neighbours.
+ const box=right??left;
+ let x=right?right.left-4:left.right+1;
+ if(left&&right&&right.left>=left.right&&right.left-left.right<=40&&Math.min(left.bottom,right.bottom)>Math.max(left.top,right.top)){
+  x=(left.right+right.left)/2-2;
  }
- if(half>.075&&movement>7){
-  const target=ids.slice(index+1).find(id=>available.has(id));
-  if(target)return {target,side:'after'};
- }
+ return {gap,x,top:box.top+3,height:Math.max(12,box.bottom-box.top-6)};
 }

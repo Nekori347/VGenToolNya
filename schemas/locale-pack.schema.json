@@ -979,6 +979,26 @@
     "layout": {
       "type": "object",
       "properties": {
+        "native-error-snackbar.action": {
+          "description": "native-error-snackbar · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "commission-account-restriction-banner.status": {
+          "description": "commission-account-restriction-banner · status",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "account-restriction-dialog.modal-title": {
+          "description": "account-restriction-dialog · modal-title",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "account-restriction-dialog.description": {
+          "description": "account-restriction-dialog · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "account-restriction-dialog.action": {
+          "description": "account-restriction-dialog · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
         "commission-new-order-head.action": {
           "description": "commission-new-order-head · action",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"

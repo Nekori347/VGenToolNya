@@ -9,6 +9,11 @@
     "direction": "ltr"
   },
   "messages": {
+    "commission.restricted.banner": "Your account is currently restricted",
+    "commission.restricted.title": "Your account has been restricted",
+    "commission.restricted.description": "All your services have been forced closed and you have been removed from Discovery until all your overdue commissions have been completed.",
+    "commission.restricted.go": "Go to Commissions",
+    "commission.restricted.close": "Close",
     "extension.orderPreset.privateWritingPoint": "Writing points",
     "extension.orderPreset.deliveryWritingPoint": "Writing points",
     "extension.orderPreset.scopeWritingPoint": "Writing points",
@@ -3875,7 +3880,11 @@
     "extension.releaseInstall.retryDownload": "Retry download",
     "extension.releaseInstall.autoDownloadFailed": "Automatic download failed. Retry, or use the manual ZIP link.",
     "extension.releaseUpdate.view": "View update",
-    "extension.releaseUpdate.dismiss": "Dismiss update notice"
+    "extension.releaseUpdate.dismiss": "Dismiss update notice",
+    "commission.restricted.serviceStatus": "Cannot open/waitlist services when restricted.",
+    "extension.portfolio.partial": "Partially saved",
+    "showcase.publication.published": "Published",
+    "showcase.publication.saved": null
   },
   "formats": {},
   "typography": {
@@ -3887,6 +3896,11 @@
     }
   },
   "layout": {
+    "native-error-snackbar.action": {},
+    "commission-account-restriction-banner.status": {},
+    "account-restriction-dialog.modal-title": {},
+    "account-restriction-dialog.description": {},
+    "account-restriction-dialog.action": {},
     "commission-new-order-head.action": {},
     "commission-new-order-side.action": {},
     "commission-new-order-quick.field": {},
@@ -4709,6 +4723,51 @@
   },
   "reference": {
     "messages": {
+      "commission.restricted.banner": {
+        "source": "Your account is currently restricted",
+        "context": [
+          "commission-account-restriction-banner"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "你的账号目前受到限制"
+      },
+      "commission.restricted.title": {
+        "source": "Your account has been restricted",
+        "context": [
+          "account-restriction-dialog"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "你的账号已被限制"
+      },
+      "commission.restricted.description": {
+        "source": "All your services have been forced closed and you have been removed from Discovery until all your overdue commissions have been completed.",
+        "context": [
+          "account-restriction-dialog"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "你的所有委托服务已被强制关闭，也已从「发现」页面移除。完成所有逾期委托后，限制才会解除。"
+      },
+      "commission.restricted.go": {
+        "source": "Go to Commissions",
+        "context": [
+          "account-restriction-dialog"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "前往委托"
+      },
+      "commission.restricted.close": {
+        "source": "Close",
+        "context": [
+          "account-restriction-dialog"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "关闭"
+      },
       "extension.orderPreset.privateWritingPoint": {
         "source": "Writing points",
         "context": [
@@ -34145,9 +34204,195 @@
           "src/release-update-notice"
         ],
         "parameters": {}
+      },
+      "commission.restricted.serviceStatus": {
+        "source": "Cannot open/waitlist services when restricted.",
+        "context": [
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "账号受限期间，无法开放接单或开启候补。"
+      },
+      "extension.portfolio.partial": {
+        "source": "Partially saved",
+        "context": [
+          "src/content-runtime"
+        ],
+        "parameters": {}
+      },
+      "showcase.publication.published": {
+        "source": "Published",
+        "context": [
+          "showcase-editor"
+        ],
+        "parameters": {}
+      },
+      "showcase.publication.saved": {
+        "source": "",
+        "context": [
+          "showcase-editor"
+        ],
+        "parameters": {
+          "year": "number",
+          "month": "number",
+          "day": "number",
+          "hour": "number",
+          "minute": "number",
+          "date": "string",
+          "time": "string",
+          "dateTime": "string"
+        },
+        "liveOriginal": true,
+        "zhReference": "保存于 {year}年{month}月{day}日 {hour}:{minute}"
       }
     },
     "components": {
+      "native-error-snackbar.action": {
+        "target": "native-error-snackbar · action",
+        "properties": [
+          "inlineSize",
+          "minInlineSize",
+          "maxInlineSize",
+          "blockSize",
+          "minBlockSize",
+          "maxBlockSize",
+          "paddingInline",
+          "paddingBlock",
+          "gap",
+          "fontScale",
+          "secondaryFontScale",
+          "lineHeight",
+          "whiteSpace",
+          "overflowWrap",
+          "textAlign",
+          "displayMode"
+        ],
+        "defaults": {
+          "localized": {},
+          "bilingual": {
+            "displayMode": "auto",
+            "secondaryFontScale": 0.76,
+            "lineHeight": 1.3
+          }
+        }
+      },
+      "commission-account-restriction-banner.status": {
+        "target": "commission-account-restriction-banner · status",
+        "properties": [
+          "inlineSize",
+          "minInlineSize",
+          "maxInlineSize",
+          "blockSize",
+          "minBlockSize",
+          "maxBlockSize",
+          "paddingInline",
+          "paddingBlock",
+          "gap",
+          "fontScale",
+          "secondaryFontScale",
+          "lineHeight",
+          "whiteSpace",
+          "overflowWrap",
+          "textAlign",
+          "displayMode"
+        ],
+        "defaults": {
+          "localized": {},
+          "bilingual": {
+            "displayMode": "auto",
+            "secondaryFontScale": 0.76,
+            "lineHeight": 1.3
+          }
+        }
+      },
+      "account-restriction-dialog.modal-title": {
+        "target": "account-restriction-dialog · modal-title",
+        "properties": [
+          "inlineSize",
+          "minInlineSize",
+          "maxInlineSize",
+          "blockSize",
+          "minBlockSize",
+          "maxBlockSize",
+          "paddingInline",
+          "paddingBlock",
+          "gap",
+          "fontScale",
+          "secondaryFontScale",
+          "lineHeight",
+          "whiteSpace",
+          "overflowWrap",
+          "textAlign",
+          "displayMode"
+        ],
+        "defaults": {
+          "localized": {},
+          "bilingual": {
+            "displayMode": "auto",
+            "secondaryFontScale": 0.76,
+            "lineHeight": 1.3
+          }
+        }
+      },
+      "account-restriction-dialog.description": {
+        "target": "account-restriction-dialog · description",
+        "properties": [
+          "inlineSize",
+          "minInlineSize",
+          "maxInlineSize",
+          "blockSize",
+          "minBlockSize",
+          "maxBlockSize",
+          "paddingInline",
+          "paddingBlock",
+          "gap",
+          "fontScale",
+          "secondaryFontScale",
+          "lineHeight",
+          "whiteSpace",
+          "overflowWrap",
+          "textAlign",
+          "displayMode"
+        ],
+        "defaults": {
+          "localized": {},
+          "bilingual": {
+            "displayMode": "auto",
+            "secondaryFontScale": 0.76,
+            "lineHeight": 1.3
+          }
+        }
+      },
+      "account-restriction-dialog.action": {
+        "target": "account-restriction-dialog · action",
+        "properties": [
+          "inlineSize",
+          "minInlineSize",
+          "maxInlineSize",
+          "blockSize",
+          "minBlockSize",
+          "maxBlockSize",
+          "paddingInline",
+          "paddingBlock",
+          "gap",
+          "fontScale",
+          "secondaryFontScale",
+          "lineHeight",
+          "whiteSpace",
+          "overflowWrap",
+          "textAlign",
+          "displayMode"
+        ],
+        "defaults": {
+          "localized": {},
+          "bilingual": {
+            "displayMode": "auto",
+            "secondaryFontScale": 0.76,
+            "lineHeight": 1.3
+          }
+        }
+      },
       "commission-new-order-head.action": {
         "target": "commission-new-order-head · action",
         "properties": [

@@ -1004,7 +1004,17 @@ export function semanticState(e:Element,role:string,source:string,index?:number)
   if(e.closest('.topRightDiscountBadge,.inlineDiscountBadge')){const value=prop(e,'discount')?.percentage??prop(e,'percentage'),m=source.match(/^(\d+(?:\.\d+)?)% off$/);const percent=typeof value==='number'?value:m?.[1];return percent!==undefined?bind('shop.bundle.discount',undefined,{percent}):null}
   const raw=hostProps(e)?.children;if(Array.isArray(raw)&&typeof raw[0]==='number'&&raw[1]===' items'&&[...e.childNodes].filter(n=>n.nodeType!==Node.COMMENT_NODE&&!(n instanceof Element&&n.hasAttribute('data-nya-i18n'))).indexOf(e.childNodes[index])===1)return {...bind('shop.bundle.itemUnit',' items',{count:raw[0]}),bilingualId:'shop.bundle.count'};return null;
  }
- if(role==='showcase-publication'&&e instanceof HTMLOptionElement)return e.value==='true'?bind('showcase.publication.draft','Draft'):e.value==='false'?bind('showcase.publication.publish','Publish'):null;
+ if(role==='showcase-publication'&&e instanceof HTMLOptionElement){
+  if(e.value==='true')return bind('showcase.publication.draft','Draft');
+  if(e.value!=='false')return null;
+  // VGen uses the same value for a new action and an existing record's status.
+  return source.trim()==='Published'?bind('showcase.publication.published','Published'):bind('showcase.publication.publish','Publish');
+ }
+ if(role==='showcase-saved'){
+  const parts=/^Saved (.+) at (.+)$/.exec(source.trim());if(!parts)return null;
+  const date=commissionCardDateMessage(parts[1]),clock=nativeClockMessage(parts[2]);
+  return date?.messageId==='date.calendarYear'&&clock?bind('showcase.publication.saved',source,{...date.values,...clock.values}):null;
+ }
  if(role==='modal-heading'||role==='modal-primary'){
   const dialog=e.closest('.ReactModal__Content,[role=dialog]');if(!dialog)return null;
   for(const [family,root]of [['profile','EditProfileModal'],['showcase','ShowcaseModal'],['service','ServiceModal'],['workflow','WorkflowModal'],['form','FormModal'],['policy','PolicyModal'],['product','ProductModal']])if(dialog.querySelector('[class*="'+root+'__Container"]'))return role==='modal-heading'?bind(family+'.editor.heading',({profile:['Edit profile','Edit Profile'],showcase:['New Showcase','Edit Showcase','Showcase details'],service:['New Service','Edit Service','Service settings'],workflow:['New workflow','Edit workflow'],form:['New Form','Edit Form'],policy:['New Policy','Edit Policy'],product:['New Product','Edit Product']}as Record<string,string[]>)[family]):bind(family==='profile'?'actions.done':'actions.publish',family==='profile'?['Done','Save']:['Publish','Save and publish']);return null;

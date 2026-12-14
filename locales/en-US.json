@@ -9,6 +9,11 @@
     "direction": "ltr"
   },
   "messages": {
+    "commission.restricted.banner": "Your account is currently restricted",
+    "commission.restricted.title": "Your account has been restricted",
+    "commission.restricted.description": "All your services have been forced closed and you have been removed from Discovery until all your overdue commissions have been completed.",
+    "commission.restricted.go": "Go to Commissions",
+    "commission.restricted.close": "Close",
     "extension.orderPreset.privateWritingPoint": "Writing points",
     "extension.orderPreset.deliveryWritingPoint": "Writing points",
     "extension.orderPreset.scopeWritingPoint": "Writing points",
@@ -3875,7 +3880,11 @@
     "extension.releaseInstall.retryDownload": "Retry download",
     "extension.releaseInstall.autoDownloadFailed": "Automatic download failed. Retry, or use the manual ZIP link.",
     "extension.releaseUpdate.view": "View update",
-    "extension.releaseUpdate.dismiss": "Dismiss update notice"
+    "extension.releaseUpdate.dismiss": "Dismiss update notice",
+    "commission.restricted.serviceStatus": "Cannot open/waitlist services when restricted.",
+    "extension.portfolio.partial": "Partially saved",
+    "showcase.publication.published": "Published",
+    "showcase.publication.saved": null
   },
   "formats": {},
   "typography": {
@@ -3889,6 +3898,46 @@
   "layout": {},
   "reference": {
     "messages": {
+      "commission.restricted.banner": {
+        "source": "Your account is currently restricted",
+        "context": [
+          "commission-account-restriction-banner"
+        ],
+        "parameters": {},
+        "liveOriginal": true
+      },
+      "commission.restricted.title": {
+        "source": "Your account has been restricted",
+        "context": [
+          "account-restriction-dialog"
+        ],
+        "parameters": {},
+        "liveOriginal": true
+      },
+      "commission.restricted.description": {
+        "source": "All your services have been forced closed and you have been removed from Discovery until all your overdue commissions have been completed.",
+        "context": [
+          "account-restriction-dialog"
+        ],
+        "parameters": {},
+        "liveOriginal": true
+      },
+      "commission.restricted.go": {
+        "source": "Go to Commissions",
+        "context": [
+          "account-restriction-dialog"
+        ],
+        "parameters": {},
+        "liveOriginal": true
+      },
+      "commission.restricted.close": {
+        "source": "Close",
+        "context": [
+          "account-restriction-dialog"
+        ],
+        "parameters": {},
+        "liveOriginal": true
+      },
       "extension.orderPreset.privateWritingPoint": {
         "source": "Writing points",
         "context": [
@@ -32693,6 +32742,45 @@
           "src/release-update-notice"
         ],
         "parameters": {}
+      },
+      "commission.restricted.serviceStatus": {
+        "source": "Cannot open/waitlist services when restricted.",
+        "context": [
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true
+      },
+      "extension.portfolio.partial": {
+        "source": "Partially saved",
+        "context": [
+          "src/content-runtime"
+        ],
+        "parameters": {}
+      },
+      "showcase.publication.published": {
+        "source": "Published",
+        "context": [
+          "showcase-editor"
+        ],
+        "parameters": {}
+      },
+      "showcase.publication.saved": {
+        "source": "",
+        "context": [
+          "showcase-editor"
+        ],
+        "parameters": {
+          "year": "number",
+          "month": "number",
+          "day": "number",
+          "hour": "number",
+          "minute": "number",
+          "date": "string",
+          "time": "string",
+          "dateTime": "string"
+        },
+        "liveOriginal": true
       }
     }
   }

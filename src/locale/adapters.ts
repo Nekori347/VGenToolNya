@@ -1,12 +1,14 @@
 import type {LayoutPolicy} from './layout';
+import {accountRestrictionAdapters} from './account-restriction-adapters';
 import {commissionEditorAdapters} from './commission-editor-adapters';
 import {vsonaAdapters} from './vsona-adapters';
 import {creatorServiceAdapters} from './creator-service-adapters';
 export type Slot={selector:string;componentId?:string;messageId?:string;state?:string;expected?:string;layout:LayoutPolicy;attributes?:string[];bilingualAttribute?:'append';ordinal?:number;select?:boolean;nativePlaceholder?:boolean};
-export type Adapter={id:string;roots:string;source:string;slots:Slot[];exclude?:string;editor?:boolean};
+export type Adapter={id:string;roots:string;source:string;slots:Slot[];exclude?:string;editor?:boolean;signature?:{selector:string;expected:string}};
 /** Semantic identity comes from the component and declared slot. English is an optional drift assertion. */
 export const emojiPickerAdapter:Adapter={"id":"emoji-picker","roots":"#root[data-emoji-set]","source":"Emoji Mart native picker shadow shell.","slots":[{"selector":".search input","messageId":"emoji.search","expected":"Search","layout":"plain","attributes":["placeholder"]},{"selector":".preview-placeholder","messageId":"emoji.pick","expected":"Pick an emoji…","layout":"plain"},{"selector":".preview-title","messageId":"emoji.noResultsTitle","expected":"Oh no!","layout":"plain"},{"selector":".preview-subtitle","messageId":"emoji.noResults","expected":"That emoji couldn’t be found","layout":"plain"},{"selector":".category > .sticky","messageId":"emoji.frequent","expected":"Frequently used","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.frequent","expected":"Frequently used","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.people","expected":"Smileys & People","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.people","expected":"Smileys & People","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.nature","expected":"Animals & Nature","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.nature","expected":"Animals & Nature","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.foods","expected":"Food & Drink","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.foods","expected":"Food & Drink","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.activity","expected":"Activity","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.activity","expected":"Activity","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.places","expected":"Travel & Places","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.places","expected":"Travel & Places","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.objects","expected":"Objects","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.objects","expected":"Objects","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.symbols","expected":"Symbols","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.symbols","expected":"Symbols","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.flags","expected":"Flags","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.flags","expected":"Flags","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.results","expected":"Search Results","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.results","expected":"Search Results","layout":"plain","attributes":["aria-label"]}]};
 export const adapters:Adapter[]=[
+  ...accountRestrictionAdapters,
   ...commissionEditorAdapters,
   ...vsonaAdapters,
   ...creatorServiceAdapters,
@@ -1107,7 +1109,7 @@ export const adapters:Adapter[]=[
   {
     "id": "showcase-editor",
     "editor": true,
-    "roots": "[class*=\"ShowcaseModal__Container\"]",
+    "roots": "[class*=\"ShowcaseModal__Container\"],.vg__sc-ab8eb32f-0",
     "source": "1uitfax367x64.js ShowcaseModal / ShowcaseOptionsForm static field slots",
     "slots": [
       {
@@ -1210,6 +1212,7 @@ export const adapters:Adapter[]=[
         "layout": "action",
         "expected": "Publish"
       },
+      {selector:".serviceSideColumn .alertInfoHeading > p.publishedDate",state:"showcase-saved",layout:"status"},
       {
         "selector": ".serviceSideColumn .publishedDate",
         "messageId": "showcase.publication.unpublished",

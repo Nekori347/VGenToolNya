@@ -148,6 +148,18 @@ function sparkle(fn:(e:MouseEvent)=>void){
  button.replaceChildren(svg);button.title=tr('quote');button.setAttribute('aria-label',tr('quote'));
  return button;
 }
+// Stream reverses its action row for some messages. Follow the visual
+// right edge of the reaction, without reordering any native children.
+function placeQuote(button:HTMLButtonElement,anchor:HTMLElement){
+ const group=anchor.parentElement;
+ if(!group)return;
+ const style=getComputedStyle(group);
+ const before=(style.flexDirection==='row-reverse')!==(style.direction==='rtl');
+ const order=getComputedStyle(anchor).order;
+ if(button.style.order!==order)button.style.order=order;
+ if(before){if(anchor.previousElementSibling!==button)anchor.before(button)}
+ else if(anchor.nextElementSibling!==button)anchor.after(button);
+}
 function measureQuote(button:HTMLButtonElement,reaction:HTMLButtonElement){
  const mouse=reaction.getBoundingClientRect(),style=getComputedStyle(reaction),icon=reaction.querySelector('svg');
  const dimension=(axis:'width'|'height')=>{
@@ -272,10 +284,10 @@ export function createChatAiDock(deps:ChatAiDockDeps){
    measureQuote(button,reaction);
    button.addEventListener('pointerenter',()=>measureQuote(button,reaction));
    button.addEventListener('focus',()=>measureQuote(button,reaction));
-   anchor.after(button);quoteButtons.set(row,{button,anchor,reaction});
+   quoteButtons.set(row,{button,anchor,reaction});
   }
   for(const [row,{button,anchor}] of quoteButtons){
-   if(anchor.nextElementSibling!==button)anchor.after(button);
+   placeQuote(button,anchor);
    const id=originalId(row),selected=!!id&&state.quotes.some(q=>q.id===id);
    const value=String(selected);if(button.getAttribute('aria-pressed')!==value)button.setAttribute('aria-pressed',value);
   }

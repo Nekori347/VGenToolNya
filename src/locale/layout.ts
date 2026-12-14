@@ -25,6 +25,7 @@ function arrange(pair:Pair){const {parent:p,node,hint,component}=pair;if(!p.isCo
  const primaryWidth=measure(node.data,`${native.fontStyle} ${native.fontWeight} ${font}px ${native.fontFamily}`),gap=font*.35,required=primaryWidth+measure(hint.textContent,`${secondary}px ${secondaryFamily}`)+gap;
  // Workflow's native pill has a content-sized green surface. Grow that pill for
  // two inline labels instead of stacking a second row inside its 28px height.
+ const snackbar=component==='native-snackbar'||component==='native-error-snackbar';
  const workflowBadge=component==='workflow-publication'&&compact;
  if(workflowBadge){available=control.parentElement?.clientWidth||available;write(pair,control,'width','max-content');write(pair,control,'max-inline-size','100%')}
  const stackOnly=['heading','description','field','modal-title','notification','informationCard'].includes(kind);let inline=!stackOnly&&required<=available;
@@ -44,9 +45,9 @@ function arrange(pair:Pair){const {parent:p,node,hint,component}=pair;if(!p.isCo
  const privacy=p.closest<HTMLElement>('[class*="FollowListModal__Container"] .privateText');if(privacy){inline=false;write(pair,privacy,'display','flex');write(pair,privacy,'align-items','flex-start');write(pair,privacy,'gap',font*.25+'px');write(pair,p,'display','inline-flex');write(pair,p,'flex-direction','column');write(pair,p,'align-items','flex-start');write(pair,p,'inline-size','max-content');write(pair,p,'white-space','nowrap');hint.style.gridColumn='';hint.style.gridRow='';hint.style.flexBasis='auto';hint.style.whiteSpace='nowrap'}
  // Native InfoNote is a paragraph with a direct SVG and text, rather than a label
  // span. Keep its icon beside both language rows instead of wrapping it onto a line.
- if((p.matches('[class*="InfoNote__Text"]')||component==='native-snackbar')&&p.querySelector(':scope > svg')){
+ if((p.matches('[class*="InfoNote__Text"]')||snackbar)&&p.querySelector(':scope > svg')){
   inline=false;write(pair,p,'display','grid');write(pair,p,'grid-template-columns',`${font*1.1}px minmax(0,1fr)`);write(pair,p,'column-gap',font*.4+'px');write(pair,p,'row-gap',font*.15+'px');write(pair,p,'align-items','start');write(pair,p,'white-space','normal');
-  const icon=p.querySelector<HTMLElement>(':scope > svg');write(pair,icon,'grid-column','1');write(pair,icon,'grid-row',component==='native-snackbar'?'1':'1 / span 2');if(component==='native-snackbar')write(pair,icon,'align-self','center');hint.style.gridColumn='2';hint.style.gridRow='2';hint.style.flexBasis='auto';
+  const icon=p.querySelector<HTMLElement>(':scope > svg');write(pair,icon,'grid-column','1');write(pair,icon,'grid-row',snackbar?'1':'1 / span 2');if(snackbar)write(pair,icon,'align-self','center');hint.style.gridColumn='2';hint.style.gridRow='2';hint.style.flexBasis='auto';
  }
  if(workflowBadge){hint.style.color='rgb(45, 50, 55)';hint.style.webkitTextFillColor=hint.style.color;write(pair,p,'padding-block','2px')}
  if(pair.options?.displayMode==='inline'){hint.style.whiteSpace='normal';hint.style.flexShrink='1';hint.style.minInlineSize='0'}

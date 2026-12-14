@@ -174,7 +174,14 @@ function nativeOptions(select:HTMLSelectElement,i:Instance,slot:Slot){
 }
 function apply(i:Instance){
  if(!i.root.isConnected)return;if(i.adapter.id.endsWith('-rich-label'))adoptEditorPlaceholder(i.root,i.adapter);const previous=new Set(i.nodes),attrs=new Set(i.attributes);i.nodes.clear();i.attributes.clear();
- for(const slot of i.adapter.slots){let elements:Element[]=[];if(slot.selector.split(',').some(s=>s.trim()===':scope'))elements.push(i.root);elements.push(...i.root.querySelectorAll(slot.selector));elements=[...new Set(elements)];if(slot.ordinal!==undefined)elements=elements[slot.ordinal]?[elements[slot.ordinal]]:[];
+ const signature=i.adapter.signature;
+ const matchesSignature=!signature||[...i.root.querySelectorAll(signature.selector)].some(e=>!excluded(e,i)&&
+   [...e.childNodes].some(n=>{
+     if(!(n instanceof Text))return false;
+     const state=texts.get(n);
+     return matchesExpected(state&&n.data===state.rendered?state.original:n.data,signature.expected);
+   }));
+ for(const slot of matchesSignature?i.adapter.slots:[]){let elements:Element[]=[];if(slot.selector.split(',').some(s=>s.trim()===':scope'))elements.push(i.root);elements.push(...i.root.querySelectorAll(slot.selector));elements=[...new Set(elements)];if(slot.ordinal!==undefined)elements=elements[slot.ordinal]?[elements[slot.ordinal]]:[];
   for(const e of elements){if(excluded(e,i,!!slot.attributes||!!slot.nativePlaceholder))continue;if(slot.select&&e instanceof HTMLSelectElement){nativeOptions(e,i,slot);continue}if(slot.attributes){attributeSlot(e,i,slot);continue}for(const n of [...e.childNodes])if(n instanceof Text)textSlot(n,i,slot)}
  }
  for(const n of previous)if(!i.nodes.has(n)&&texts.get(n)?.instance===i)releaseText(n);

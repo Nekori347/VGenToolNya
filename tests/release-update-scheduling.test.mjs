@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {registerReleaseUpdateWorker,nextAutomaticCheck,releaseAlarm,releaseRetryAlarm,releaseAutoKey,releaseNoticeKey,releaseResultKey} from '../src/release-update-worker';
+import {buildInfo} from '../src/build-info';
+// This scenario models a 0.3.3 install, independently of the checkout version.
+const beforeBuild={...buildInfo};
+test.before(()=>{Object.assign(buildInfo,{channel:'stable',version:'0.3.3'})});
+test.after(()=>{Object.assign(buildInfo,beforeBuild)});
 const tag='v0.3.4';
 const release={tag,manifestVersion:'0.3.4.1',sha256:'a'.repeat(64)};
 const options={id:'extension',url:'chrome-extension://extension/options.html'};
@@ -15,7 +20,7 @@ function fixture(values={}){
    set:async o=>{for(const [k,v] of Object.entries(o))memory.set(k,structuredClone(v));},
   }},
   tabs:{query:async()=>[{id:1},{id:2}],get:async id=>({id,active:id===1,url:'https://vgen.co/'}),sendMessage:async(id,m)=>{tabMsgs.push([id,m]);}},
-  runtime:{id:'extension',getURL:p=>'chrome-extension://extension/'+p,getManifest:()=>({version:'0.3.3.91'}),onStartup:event('start'),onInstalled:event('installed'),onMessage:event('message'),sendMessage:async()=>{}},
+  runtime:{id:'extension',getURL:p=>'chrome-extension://extension/'+p,getManifest:()=>({version:'0.3.3.92'}),onStartup:event('start'),onInstalled:event('installed'),onMessage:event('message'),sendMessage:async()=>{}},
   alarms:{get:async key=>alarms.get(key),clear:async key=>alarms.delete(key),create:async(key,data)=>{alarms.set(key,data)},onAlarm:event('alarm')},
  };
  registerReleaseUpdateWorker();
