@@ -4,6 +4,7 @@ import {componentCatalog,componentId,type DisplayMode} from './locale/contracts'
 import {packStyles,packLayoutTarget,structureAt} from './locale/pack-layout';
 import {adapters,emojiPickerAdapter,type Adapter,type Slot} from './locale/adapters';
 import {resolveVsonaMessage,vsonaAdapters} from './locale/vsona-adapters';
+import {serviceAlert} from './locale/account-restriction-adapters';
 import {resolveCreatorServiceMessage} from './locale/creator-service-adapters';
 import {vsonaGalleryCSS} from './locale/vsona-gallery-adapters';
 import {renderMessage,matchesExpected,type MessageDescriptor} from './locale/resources';
@@ -124,6 +125,7 @@ function bilingual(n:Text,s:TextState,translation:string,slot:Slot,component:str
 }
 function descriptor(e:Element,slot:Slot,original:string,index?:number):MessageDescriptor|null{
  if(slot.state?.startsWith('commission-new-order-'))return commissionCaption(slot.state,original);
+ if(slot.state==='native-service-error')return serviceAlert(original);
  if(slot.state?.startsWith('creator-service-folder-'))return resolveCreatorServiceMessage(slot.state,e,original);
  if(slot.state?.startsWith('vsona-'))return resolveVsonaMessage(slot.state,e,original,translated,pack.manifest.locale);
  if(slot.state)return readUI<MessageDescriptor>(e,'semantic',{role:slot.state,index,original})||null;

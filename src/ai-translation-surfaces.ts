@@ -12,7 +12,7 @@ type Mount=Candidate&{source:string;key:string;autoKey:string;language:string;ac
 type Job={controller:AbortController;automatic:boolean;waiters:Set<Mount>};
 
 const modal=':is([class*="CommissionModal__Container"],.vg__sc-4c2cde4-1)';
-const review=':is([class*="ReviewScreen__Container"],[class*="ReviewScreen__BoundingContainer"],.vg__sc-95584d9d-0,.vg__sc-95584d9d-1)';
+import {review,receivedNote} from './received-review';
 const chatRoot='.str-chat__channel[data-nya-chat-cid]';
 const rowSelector='.str-chat__message,.str-chat__message-simple,[data-nya-chat-own]';
 const chatText=chatRoot+' .str-chat__message-text';
@@ -33,7 +33,7 @@ const selector=
   savedScope+' > pre',savedScope+' > .inputGroup > pre',
   modal+' .commissionSideColumn .notes > pre',
   review+' .finishedReviewBlock .reviewBlock > pre.reviewText',
-  review+' .finishedReviewBlock.privateNote .reviewBlock > pre.privateNoteText',
+  receivedNote,
   '[data-nya-client-review-popup] article > p[data-nya-ai-review-text]',
   profileBio,serviceDescription,finalDelivery,
  ].join(',');
@@ -49,7 +49,7 @@ const uiCss=
  '.result{border-inline-start:1px solid color-mix(in srgb,currentColor 24%,transparent);padding:.18rem 0 .18rem .48rem;margin-block-start:.12rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92em;opacity:.9}'+
  '.status{font:inherit;font-size:.72em;opacity:.68;overflow-wrap:anywhere}:host([hidden]),[hidden]{display:none!important}';
 
-function ownMarker(row:Element|null):boolean|null{
+export function ownMarker(row:Element|null):boolean|null{
  if(!row)return null;
  const value=row.getAttribute('data-nya-chat-own')??row.getAttribute('data-nya-comm-own');
  if(value==='true'||value==='false')return value==='true';
@@ -68,7 +68,7 @@ function candidate(body:HTMLElement):Candidate|null{
   return {body,surface:'chat',region:'chat-message',conversation:c.getAttribute('data-nya-chat-cid')||'',own};
  }
  const base={body,conversation:'',own:false};
- if(body.matches('pre.privateNoteText'))return {...base,surface:'private',region:'private-note'};
+ if(body.matches('pre.privateNoteText'))return body.matches(receivedNote)?{...base,surface:'private',region:'private-note'}:null;
  if(body.matches('[data-nya-ai-review-text]'))return {...base,surface:'background',region:'review-backstory'};
  if(body.matches('pre.reviewText'))return {...base,surface:'review',region:'review-submitted'};
  if(body.matches(profileBio))return {...base,surface:'profile',region:'profile-bio'};
@@ -247,7 +247,7 @@ export function createAiTranslationSurfaces(deps:AiTranslationDeps,doc:Document=
   for(const body of only??doc.querySelectorAll<HTMLElement>(selector)){
    if(!isMounted(body))continue;
    const c=candidate(body);
-   if(!c||cfg.translate[c.surface]!=='ai'||c.surface==='chat'&&(!account||!c.conversation||c.own&&!cfg.translateOwnChat))continue;
+   if(!c||c.surface==='private'&&!account||cfg.translate[c.surface]!=='ai'||c.surface==='chat'&&(!account||!c.conversation||c.own&&!cfg.translateOwnChat))continue;
    const source=readAiTranslationText(body);if(!shouldTranslateText(source,lang,body.getAttribute('lang')||undefined))continue;
    const autoKey=JSON.stringify([account,c.surface,c.region,c.conversation,source]),key=JSON.stringify([autoKey,lang]);
    wanted.set(body,{c,source,key,autoKey});

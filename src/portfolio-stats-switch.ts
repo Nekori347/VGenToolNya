@@ -1,3 +1,4 @@
+import {publicSurface,publicPortfolioRoute} from './public-portfolio-stats';
 import type {Config} from './core';
 import {ui} from './locale/ui-language';
 import {el,mount,rpc,theme} from './ui';
@@ -17,11 +18,51 @@ export function portfolioStatsSwitch(config:()=>Config){
   label.textContent=ui('portfolio.stats');
  }
  function sync(root:HTMLElement){
+  if(publicPortfolioRoute(location.pathname)){schedule();return}
+  if(activeTab||frame)detach();
   if(host?.isConnected&&root?.contains(host))return;
   const area=root?.querySelector<HTMLElement>(heading);
   const row=area?.querySelector<HTMLElement>(':scope > :is(h1,h2,h3,[role="heading"],[class*="__Title"])')??
    area?.querySelector<HTMLElement>(':scope > :first-child:not([class*="__Actions"]):not(button)');
-  if(!row){host?.remove();host=undefined;return}
+  attach(row);
+ }
+ let activeTab:HTMLElement|undefined,scroller:HTMLElement|undefined,frame=0;
+ function detach(){
+  cancelAnimationFrame(frame);frame=0;
+  resize.disconnect();scroller?.removeEventListener('scroll',align);
+  host?.remove();host=activeTab=scroller=undefined;
+ }
+ function align(){
+  if(!activeTab||!host?.isConnected)return;
+  const parent=host.offsetParent as HTMLElement;
+  if(!parent)return;
+  // Follow horizontal tab scrolling, but keep the control in the original
+  // header gap when the native sticky tab bar detaches from that gap.
+  const tab=activeTab.getBoundingClientRect(),bounds=parent.getBoundingClientRect();
+  const tabs=host.parentElement.getBoundingClientRect(),pad=parseFloat(getComputedStyle(activeTab).paddingTop)||0;
+  const x=tab.left+tab.width/2-host.offsetWidth/2;
+  const left=Math.round(Math.max(tabs.left,Math.min(tabs.right-host.offsetWidth,x))-bounds.left-parent.clientLeft)+'px';
+  const top=Math.round(tabs.top-bounds.top-parent.clientTop+pad-3-host.offsetHeight)+'px';
+  if(host.style.left!==left)host.style.left=left;
+  if(host.style.top!==top)host.style.top=top;
+ }
+ const resize=new ResizeObserver(align);
+ function schedule(){
+  if(!publicPortfolioRoute(location.pathname)){if(activeTab||frame)detach();return}
+  if(!frame)frame=requestAnimationFrame(()=>{
+   frame=0;const surface=publicSurface();
+   if(!surface){detach();return}
+   const tabs=surface.row.parentElement;
+   if(activeTab===surface.tab&&host?.parentElement===tabs){align();return}
+   detach();activeTab=surface.tab;attach(tabs);
+   host.dataset.nyaPublicStatsSwitch='';
+   scroller=activeTab.parentElement.parentElement;
+   for(const node of [activeTab,host,tabs,activeTab.parentElement,scroller])resize.observe(node);
+   scroller.addEventListener('scroll',align,{passive:true});align();
+  });
+ }
+ function attach(row:HTMLElement){
+  if(!row){detach();return}
   if(host?.parentElement===row)return;
   host?.remove();
   const widget=mount(row,'private');host=widget.host;host.dataset.nyaStatsSwitch='';
@@ -31,17 +72,20 @@ export function portfolioStatsSwitch(config:()=>Config){
      background:transparent;color:inherit;border:none;border-radius:18px}
    button:hover{background:var(--soft)}
    button svg{width:26px;height:23px;flex:none}
+   :host([data-nya-public-stats-switch]){position:absolute;z-index:3;margin:0}
+   :host([data-nya-public-stats-switch]) button{gap:5px;padding:0 2px;font-size:13px;height:20px;min-height:20px}
+   :host([data-nya-public-stats-switch]) button svg{width:22px;height:19px}
    @media(max-width:800px){button span{display:none}button{padding-inline:2px}}
   `,widget.root);
   control=el('button','',widget.root);control.type='button';control.setAttribute('role','switch');
   control.innerHTML=mark;label=el('span','',control);el('i','',control).setAttribute('aria-hidden','true');
   control.onclick=async e=>{
-   if(!e.isTrusted||control.disabled||!host.isConnected||!/^\/creator\/portfolio\/?$/.test(location.pathname))return;
+   if(!e.isTrusted||control.disabled||!host.isConnected||!(activeTab?publicSurface()?.tab===activeTab:/^\/creator\/portfolio\/?$/.test(location.pathname)))return;
    const clicked=control;clicked.disabled=true;
    try{await rpc('save-patch',{config:{portfolioStats:!config().portfolioStats},featureChoice:'portfolioStats'})}
    finally{clicked.disabled=false}
   };
   refresh();
  }
- return {sync,refresh,dispose:()=>host?.remove()};
+ return {sync,refresh,schedule,dispose:detach};
 }

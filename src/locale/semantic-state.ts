@@ -60,12 +60,13 @@ function modalPayment(e:Element){const modal=e.closest('[class*="CommissionModal
 /** Roles are selected by registered component slots. Native enum values/flags select states, never translated captions. */
 export function semanticState(e:Element,role:string,source:string,index?:number):MessageDescriptor|null{
  if(role==='commission-editor-phase'){
-  // Workflow phase names are editable. Recognize only the original paired NEW
-  // template choices at their native commission dropdown, including its portal.
-  const p=propsUp(e).find(p=>p.variant==='accent-4-lightest-2'&&p.disableMobileOverlay===true&&Array.isArray(p.choices));
-  const labels=['To-decide','Shortlist'];const messages:Record<string,string>={"To-decide":"commission.editor.phaseTodecide","Shortlist":"commission.editor.phaseShortlist"};
-  if(!p||p.choices.length!==2||!p.choices.every((x:any,i:number)=>x.label===labels[i]&&x.mobileLabel==='Move to '+labels[i]))return null;
-  return Object.hasOwn(messages,source)?bind(messages[source],source):null;
+  // Workflow phases are editable. Match complete stock choice sets in the
+  // native phase picker, including its portal, and leave custom sets alone.
+  const p=propsUp(e).find(p=>p.variant==='accent-4-lightest-2'&&p.disableMobileOverlay===true&&p.dropdownPlacement==='bottom-start'&&p.dropdownOffsetRem===.75&&Array.isArray(p.choices));
+  const stock=[['To-decide','Shortlist'],['Waiting','Reminded'],['To-do'],['Working']];
+  const ids:Record<string,string>={'To-decide':'phaseTodecide',Shortlist:'phaseShortlist',Waiting:'phaseWaiting',Reminded:'phaseReminded','To-do':'phaseTodo',Working:'phaseWorking'};
+  const set=p&&stock.find(labels=>labels.length===p.choices.length&&labels.every((name,i)=>p.choices[i]?.label===name&&p.choices[i]?.mobileLabel==='Move to '+name));
+  return set?.includes(source)?bind('commission.editor.'+ids[source],source):null;
  }
  if(role==='commission-editor-start-month'&&e instanceof HTMLOptionElement){
   const select=e.closest('select'),p=select&&propsUp(select).find(p=>Array.isArray(p.choices));

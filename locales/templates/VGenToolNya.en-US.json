@@ -2951,7 +2951,7 @@
     "extension.userData.resetConfirm": "Restore general and AI behavior preferences to defaults? Models, API keys, prompts, resources, and cached records will be kept. This does not turn on new AI automation.",
     "extension.userCopy.shortcuts": "Quick tools",
     "extension.userCopy.setting": "Quick copy user information",
-    "extension.userCopy.hint": "Show profile link and user ID copy buttons on order customer cards and chat headers.",
+    "extension.userCopy.hint": "Copy the public portfolio link from the creator sidebar, and profile links and user IDs from order cards and chat headers.",
     "extension.userCopy.url": "Copy profile link",
     "extension.userCopy.id": "Copy user ID",
     "extension.userCopy.copied": "Copied",
@@ -3029,9 +3029,9 @@
     "extension.order.translationSection": "Order answer translation",
     "extension.order.autoTranslation": "Translate customer answers automatically",
     "extension.order.translationHint": "Uses Immersive Translate when page translation is on. With this setting off, click the icon beside an answer.",
-    "extension.order.translateAnswer": "Translate this answer",
+    "extension.order.translateAnswer": "Translate this text",
     "extension.order.translationEmpty": "No customer answer to translate",
-    "extension.order.translationPresent": "This answer is already translated",
+    "extension.order.translationPresent": "This text is already translated",
     "extension.order.translationInactive": "Turn on Immersive Translate for this page first.",
     "extension.order.copyOriginal": "Copy original",
     "extension.order.copyTranslation": "Copy translation",
@@ -3422,6 +3422,10 @@
     "commission.editor.numberedMilestone": "Milestone {n}",
     "commission.editor.phaseTodecide": "To-decide",
     "commission.editor.phaseShortlist": "Shortlist",
+    "commission.editor.phaseWaiting": "Waiting",
+    "commission.editor.phaseReminded": "Reminded",
+    "commission.editor.phaseTodo": "To-do",
+    "commission.editor.phaseWorking": "Working",
     "commission.editor.kindMILESTONE": "Milestone",
     "commission.editor.kindEXTRA": "Extra",
     "commission.editor.kindADD_ON": "Add-on",
@@ -3884,7 +3888,33 @@
     "commission.restricted.serviceStatus": "Cannot open/waitlist services when restricted.",
     "extension.portfolio.partial": "Partially saved",
     "showcase.publication.published": "Published",
-    "showcase.publication.saved": null
+    "showcase.publication.saved": null,
+    "extension.options57.item.uploadStatus": "Upload status",
+    "extension.options57.desc.uploadStatus": "Show attachment batches and media uploads as they happen.",
+    "extension.uploadStatus.busy": "Uploading…",
+    "extension.uploadStatus.done": "Upload complete",
+    "extension.uploadStatus.failed": "Upload failed",
+    "extension.uploadStatus.partial": "Some uploads failed",
+    "extension.uploadStatus.count": "Completed",
+    "service.alert.name": "Your service must have a name.",
+    "service.alert.basePrice": "Your service must have a base price.",
+    "service.alert.type": "Your service must have a type.",
+    "service.alert.communication": "Your service must have a communication style.",
+    "service.alert.requestForm": "Your service must have an associated request form.",
+    "service.alert.category": "Your service must have an associated search category.",
+    "service.alert.terms": "Your service must have an associated terms of service policy.",
+    "service.alert.workflow": "Your service must have an associated workflow.",
+    "service.alert.sensitive": "You must specify what type of sensitive content this is.",
+    "service.alert.media": "You must include at least one media sample to represent this service.",
+    "service.alert.dates": "You must specify the estimated start and guaranteed delivery dates.",
+    "service.alert.dateOrder": "The guaranteed delivery date must be the same or after the estimated start date.",
+    "service.alert.unknown": "An unknown error occurred",
+    "service.alert.load": "Failed to load. Please try again later.",
+    "service.alert.term": "Your service name contains a prohibited term: \"{term}\". To prevent being flagged by payment processors, change it to something like \"Spicy\".",
+    "service.alert.minimum": "Your service price must be more than {amount} {currency}.",
+    "service.alert.folderSave": "Failed to save service category, please try again later.",
+    "service.alert.folderDelete": "Failed to delete service category, please try again later.",
+    "extension.userCopy.portfolio": "Copy public portfolio link"
   },
   "formats": {},
   "typography": {
@@ -3896,6 +3926,7 @@
     }
   },
   "layout": {
+    "service-inline-alert.description": {},
     "native-error-snackbar.action": {},
     "commission-account-restriction-banner.status": {},
     "account-restriction-dialog.modal-title": {},
@@ -27326,7 +27357,7 @@
         "parameters": {}
       },
       "extension.userCopy.hint": {
-        "source": "在订单客户名片和聊天窗头显示主页链接及用户 ID 复制按钮。",
+        "source": "在画师侧栏添加公开作品集链接复制按钮，在订单客户名片和聊天窗头添加主页链接及用户 ID 复制按钮。",
         "context": [
           "Quick copy user information"
         ],
@@ -27929,7 +27960,7 @@
         "parameters": {}
       },
       "extension.order.translateAnswer": {
-        "source": "Translate this answer",
+        "source": "Translate this text",
         "context": [
           "Extension settings and interaction"
         ],
@@ -27943,7 +27974,7 @@
         "parameters": {}
       },
       "extension.order.translationPresent": {
-        "source": "This answer is already translated",
+        "source": "This text is already translated",
         "context": [
           "Extension settings and interaction"
         ],
@@ -30731,6 +30762,34 @@
       },
       "commission.editor.phaseShortlist": {
         "source": "Shortlist",
+        "context": [
+          "commission-new-order"
+        ],
+        "parameters": {}
+      },
+      "commission.editor.phaseWaiting": {
+        "source": "Waiting",
+        "context": [
+          "commission-new-order"
+        ],
+        "parameters": {}
+      },
+      "commission.editor.phaseReminded": {
+        "source": "Reminded",
+        "context": [
+          "commission-new-order"
+        ],
+        "parameters": {}
+      },
+      "commission.editor.phaseTodo": {
+        "source": "To-do",
+        "context": [
+          "commission-new-order"
+        ],
+        "parameters": {}
+      },
+      "commission.editor.phaseWorking": {
+        "source": "Working",
         "context": [
           "commission-new-order"
         ],
@@ -34208,11 +34267,12 @@
       "commission.restricted.serviceStatus": {
         "source": "Cannot open/waitlist services when restricted.",
         "context": [
-          "native-error-snackbar"
+          "native-error-snackbar",
+          "service-inline-alert"
         ],
         "parameters": {},
         "liveOriginal": true,
-        "zhReference": "账号受限期间，无法开放接单或开启候补。"
+        "zhReference": "账号受限，无法开放接单或开启候补。"
       },
       "extension.portfolio.partial": {
         "source": "Partially saved",
@@ -34245,9 +34305,279 @@
         },
         "liveOriginal": true,
         "zhReference": "保存于 {year}年{month}月{day}日 {hour}:{minute}"
+      },
+      "extension.options57.item.uploadStatus": {
+        "source": "Upload status",
+        "context": [
+          "entrypoints/options"
+        ],
+        "parameters": {}
+      },
+      "extension.options57.desc.uploadStatus": {
+        "source": "Show attachment batches and media uploads as they happen.",
+        "context": [
+          "entrypoints/options"
+        ],
+        "parameters": {}
+      },
+      "extension.uploadStatus.busy": {
+        "source": "Uploading…",
+        "context": [
+          "src/upload-status"
+        ],
+        "parameters": {}
+      },
+      "extension.uploadStatus.done": {
+        "source": "Upload complete",
+        "context": [
+          "src/upload-status"
+        ],
+        "parameters": {}
+      },
+      "extension.uploadStatus.failed": {
+        "source": "Upload failed",
+        "context": [
+          "src/upload-status"
+        ],
+        "parameters": {}
+      },
+      "extension.uploadStatus.partial": {
+        "source": "Some uploads failed",
+        "context": [
+          "src/upload-status"
+        ],
+        "parameters": {}
+      },
+      "extension.uploadStatus.count": {
+        "source": "Completed",
+        "context": [
+          "src/upload-status"
+        ],
+        "parameters": {}
+      },
+      "service.alert.name": {
+        "source": "Your service must have a name.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请填写服务名称。"
+      },
+      "service.alert.basePrice": {
+        "source": "Your service must have a base price.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请设置服务基础价格。"
+      },
+      "service.alert.type": {
+        "source": "Your service must have a type.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请选择服务类型。"
+      },
+      "service.alert.communication": {
+        "source": "Your service must have a communication style.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请选择沟通方式。"
+      },
+      "service.alert.requestForm": {
+        "source": "Your service must have an associated request form.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请为服务关联委托申请表。"
+      },
+      "service.alert.category": {
+        "source": "Your service must have an associated search category.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请为服务关联搜索分类。"
+      },
+      "service.alert.terms": {
+        "source": "Your service must have an associated terms of service policy.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请为服务关联服务条款。"
+      },
+      "service.alert.workflow": {
+        "source": "Your service must have an associated workflow.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请为服务关联工作流程。"
+      },
+      "service.alert.sensitive": {
+        "source": "You must specify what type of sensitive content this is.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请选择敏感内容类型。"
+      },
+      "service.alert.media": {
+        "source": "You must include at least one media sample to represent this service.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请至少添加一个展示这项服务的媒体样例。"
+      },
+      "service.alert.dates": {
+        "source": "You must specify the estimated start and guaranteed delivery dates.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "请设置预计开始日期和保证交付日期。"
+      },
+      "service.alert.dateOrder": {
+        "source": "The guaranteed delivery date must be the same or after the estimated start date.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "保证交付日期不能早于预计开始日期。"
+      },
+      "service.alert.unknown": {
+        "source": "An unknown error occurred",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "发生未知错误。"
+      },
+      "service.alert.load": {
+        "source": "Failed to load. Please try again later.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "加载失败，请稍后重试。"
+      },
+      "service.alert.term": {
+        "source": "Your service name contains a prohibited term: \"{term}\". To prevent being flagged by payment processors, change it to something like \"Spicy\".",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {
+          "term": "string"
+        },
+        "liveOriginal": true,
+        "zhReference": "服务名称含有禁用词「{term}」。为避免触发支付平台的审核，请改用「Spicy」等说法。"
+      },
+      "service.alert.minimum": {
+        "source": "Your service price must be more than {amount} {currency}.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {
+          "amount": "string",
+          "currency": "string"
+        },
+        "liveOriginal": true,
+        "zhReference": "服务价格必须高于 {amount} {currency}。"
+      },
+      "service.alert.folderSave": {
+        "source": "Failed to save service category, please try again later.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "服务文件夹保存失败，请稍后重试。"
+      },
+      "service.alert.folderDelete": {
+        "source": "Failed to delete service category, please try again later.",
+        "context": [
+          "service-inline-alert",
+          "native-error-snackbar"
+        ],
+        "parameters": {},
+        "liveOriginal": true,
+        "zhReference": "服务文件夹删除失败，请稍后重试。"
+      },
+      "extension.userCopy.portfolio": {
+        "source": "复制公开作品集链接",
+        "context": [
+          "Quick copy user information"
+        ],
+        "parameters": {}
       }
     },
     "components": {
+      "service-inline-alert.description": {
+        "target": "service-inline-alert · description",
+        "properties": [
+          "inlineSize",
+          "minInlineSize",
+          "maxInlineSize",
+          "blockSize",
+          "minBlockSize",
+          "maxBlockSize",
+          "paddingInline",
+          "paddingBlock",
+          "gap",
+          "fontScale",
+          "secondaryFontScale",
+          "lineHeight",
+          "whiteSpace",
+          "overflowWrap",
+          "textAlign",
+          "displayMode"
+        ],
+        "defaults": {
+          "localized": {},
+          "bilingual": {
+            "displayMode": "auto",
+            "secondaryFontScale": 0.76,
+            "lineHeight": 1.3
+          }
+        }
+      },
       "native-error-snackbar.action": {
         "target": "native-error-snackbar · action",
         "properties": [

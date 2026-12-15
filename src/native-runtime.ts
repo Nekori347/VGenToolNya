@@ -6,6 +6,7 @@ import {createNotificationDrawer} from './notification-drawer';
 import {createNotificationBadge} from './notification-badge';
 import {installClientReviewSignals} from './client-review-signals';
 import {installNativeAttachmentReader} from './native-attachment-field';
+import {installUploadStatus} from './upload-status';
 import {installPortfolioAdapter} from './portfolio-adapter';
 import {buildInfo} from './build-info';
 import {installLocaleSourceReader} from './locale/native-source';
@@ -30,12 +31,14 @@ export function installNative(){
  installNativeAttachmentReader(document);installReviewDraftScope(document);installDeliveryDraftFacts(document);installScopeDraftFacts(document);
  const clientReviewSignals=installClientReviewSignals(document);
  const configurePortfolio=installPortfolioAdapter();
+ const uploads=installUploadStatus();
  const notificationDrawer=createNotificationDrawer(),notificationBadge=createNotificationBadge(document);
  const languageGuard=installChatLanguageGuard(document,root=>{
   const channel=new StreamChatAdapter(root).findChannel(),cid=channelCid(channel);
   return cid?JSON.stringify([streamSelfId(channel.getClient?.()),cid]):'';
  },!/Android|iPhone|iPad|iPod|BlackBerry|Windows Phone|Opera Mini|Mobile/i.test(navigator.userAgent));
- const orderTranslation=installOrderAnswerTranslation(document,field=>reactValue(field,'commissionID'));
+ const orderTranslation=installOrderAnswerTranslation(document,field=>reactValue(field,'commissionID'),field=>
+  !!(reactValue(field,'store')??reactValue(document.querySelector('[class*="Navbar__"],[class*="NavBar__"],[class*="Header__"]'),'store'))?.getState?.()?.session?.userID);
  const displayMoney=installDisplayMoney(document);
  installNativeDisplayCurrency(document);
  for(const event of ['nya-route','popstate','pagehide'])window.addEventListener(event,()=>{languageGuard.reset();orderTranslation.reset();if(event!=='pagehide'){orderTranslation.schedule();displayMoney.schedule()}});
@@ -77,7 +80,7 @@ export function installNative(){
   const channel=chatBridge.channel(cid)||readChannelFromDocument(cid)||[...adapters.values()].find(adapter=>adapter.conversationId()===cid)?.findChannel();
   openRead(cid,channel,reason);
  };
- const hooks=new (ChatNetworkHooks as any)({windowObject:window,readGate:gate,onDiagnosticEvent:record,
+ const hooks=new (ChatNetworkHooks as any)({windowObject:window,onNativeUpload:uploads.observe,readGate:gate,onDiagnosticEvent:record,
   resolveReplyChannel:(cid:string)=>chatBridge.channel(cid)||readChannelFromDocument(cid),
   resolveReactionChannel:(id:string,cid?:string)=>(cid&&chatBridge.channel(cid))||reactionChannelFromDocument(id),
   refreshNativeBoundary:(cid:string,channel:any)=>{
@@ -288,7 +291,7 @@ export function installNative(){
      break;
     }
     case 'display-currency':displayMoney.configure(value);result=true;break;
-    case 'config':if(value?.clientReviews)clientReviewSignals.configure(value.clientReviews);if(value?.notificationUI){notificationDrawer.configure(value.notificationUI);notificationBadge.configure(value.notificationUI)}if(value?.portfolio)configurePortfolio(value.portfolio);if(value?.orderTranslation)orderTranslation.configure(value.orderTranslation);if(value?.chatLanguage)languageGuard.configure(value.chatLanguage);if(value?.keepUnread===false)confirmedResponses.clear();cfg={...cfg,...value,modules:{...cfg.modules,...value.modules},labels:{...cfg.labels,...value.labels}};gate.configure({enabled:cfg.keepUnread,resumeStartup:initialReadConfig});initialReadConfig=false;if(typeof value?.modules?.chatJump==='boolean')initialChatPosition.configure(cfg.modules.chatJump);syncMonitor();result=gate.enabled;break;
+    case 'config':if(value?.uploadStatus){uploads.configure(value.uploadStatus);hooks.configureUpload(value.uploadStatus.enabled)}if(value?.clientReviews)clientReviewSignals.configure(value.clientReviews);if(value?.notificationUI){notificationDrawer.configure(value.notificationUI);notificationBadge.configure(value.notificationUI)}if(value?.portfolio)configurePortfolio(value.portfolio);if(value?.orderTranslation)orderTranslation.configure(value.orderTranslation);if(value?.chatLanguage)languageGuard.configure(value.chatLanguage);if(value?.keepUnread===false)confirmedResponses.clear();cfg={...cfg,...value,modules:{...cfg.modules,...value.modules},labels:{...cfg.labels,...value.labels}};gate.configure({enabled:cfg.keepUnread,resumeStartup:initialReadConfig});initialReadConfig=false;if(typeof value?.modules?.chatJump==='boolean')initialChatPosition.configure(cfg.modules.chatJump);syncMonitor();result=gate.enabled;break;
     case 'work-presets-context':{
      const f=field!==undefined?fields.get(field):Array.from(fields.values()).find(value=>value.kind==='global'&&value.element.isConnected&&value.element.getClientRects().length);
      if(field!==undefined&&(!f?.element.isConnected||f.kind!=='global'))throw Error('unavailable');

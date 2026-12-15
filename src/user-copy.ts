@@ -1,3 +1,4 @@
+import {creatorCopy,creatorCopyCss} from './creator-profile-copy';
 import {nativeAccent} from './native-accent';
 import {anchoredTooltip} from './tooltip';
 import {englishPack} from './locale/packs';
@@ -40,7 +41,7 @@ export const userCopyCSS=`
  .contentGroup:has(>[data-nya-user-copy]) > a.userInfoLinkContainer{min-width:0}
  .sf-user-copy-tooltip{position:fixed;inset:auto;margin:0;pointer-events:none;z-index:2147483647;
   padding:4px 8px;border-radius:6px;border:0;max-width:calc(100vw - 12px);
-  white-space:pre-line;font-family:inherit;font-size:12px;line-height:1.35;background:var(--theme-WHITE,#252531);color:var(--theme-BLACK,#fff);box-shadow:0 2px 12px #0004}
+  white-space:pre-line;font-family:var(--nya-ui-font);font-size:calc(12px * var(--nya-ui-scale,1));line-height:var(--nya-ui-line-height,1.35);background:var(--theme-WHITE,#252531);color:var(--theme-BLACK,#fff);box-shadow:0 2px 12px #0004}
 
  [data-nya-user-copy] button{box-sizing:border-box;display:grid;place-items:center;width:18px;height:18px;min-width:0;min-height:0;
  padding:0;margin:0;border:0;border-radius:5px;background:transparent;color:inherit;cursor:pointer}
@@ -58,9 +59,10 @@ export function createUserCopy(enabled:()=>boolean,mode:()=>string){
   const local=ui('userCopy.'+key), original=renderMessage(englishPack,'extension.userCopy.'+key)||local;
   return mode()==='original'?original:mode()==='bilingual'&&local!==original?original+'\n'+local:local;
  };
+ const creator=creatorCopy(caption);
  const entries=new Map<HTMLElement,{host:HTMLElement;dispose:()=>void;labels:()=>void}>();
  const style=document.createElement('style');style.dataset.nya='';
- style.textContent=userCopyCSS;document.head.append(style);
+ style.textContent=userCopyCSS+creatorCopyCss;document.head.append(style);
  function mount(link:HTMLElement){
   const host=protectOwnUI(document.createElement('span'));host.dataset.nya='';host.dataset.nyaUserCopy='';
   const gap=parseFloat(getComputedStyle(link.parentElement).columnGap);
@@ -98,7 +100,7 @@ export function createUserCopy(enabled:()=>boolean,mode:()=>string){
  }
  let queued=false;
  function sync(){
-  queued=false;
+  queued=false;creator.sync(enabled());
   for(const [link,entry] of entries)if(!enabled()||!link.isConnected||!link.matches(selector)||link.nextElementSibling!==entry.host){
    entry.dispose();entries.delete(link);
   }
@@ -108,11 +110,11 @@ export function createUserCopy(enabled:()=>boolean,mode:()=>string){
  }
  function changes(records:MutationRecord[]){
   if(queued||!enabled())return;
-  if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&!n.closest('[data-nya]')&&
+  if(records.some(creator.changed)||records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&!n.closest('[data-nya]')&&
    (n.matches(selector)||!!n.querySelector(selector)))||r.target instanceof Element&&!!r.target.closest(selector)&&
    [...r.addedNodes,...r.removedNodes].some(n=>!(n instanceof Element)||!n.closest('[data-nya]')))){
    queued=true;queueMicrotask(sync);
   }
  }
- return {sync,changes,dispose(){for(const entry of entries.values())entry.dispose();entries.clear();style.remove()}};
+ return {sync,changes,dispose(){creator.sync(false);for(const entry of entries.values())entry.dispose();entries.clear();style.remove()}};
 }

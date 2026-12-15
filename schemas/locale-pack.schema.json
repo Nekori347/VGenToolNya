@@ -979,6 +979,10 @@
     "layout": {
       "type": "object",
       "properties": {
+        "service-inline-alert.description": {
+          "description": "service-inline-alert · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
         "native-error-snackbar.action": {
           "description": "native-error-snackbar · action",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"

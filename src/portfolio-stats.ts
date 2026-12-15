@@ -46,6 +46,8 @@ export const statsStyle=`
 [data-nya-portfolio-stats] svg{width:14px;height:14px;flex:none}
 [data-nya-portfolio-stats][data-small]{font-size:10px;gap:4px;padding:3px 5px;right:4px;bottom:5px;max-width:calc(100% - 8px)}
 [data-nya-portfolio-stats][data-small] svg{width:11px;height:11px}
+[data-nya-portfolio-stats][data-nya-public-stats]{left:6px;right:auto;max-width:calc(100% - 48px)}
+.showcaseContainer:hover>[data-nya-portfolio-stats][data-nya-public-stats]::before{left:0;right:auto}
 [data-nya-portfolio-stats][hidden]{display:none!important}
 .showcaseContainer:hover>[data-nya-portfolio-stats]::before{content:attr(aria-label);position:absolute;bottom:calc(100% + 4px);right:0;
  white-space:pre;padding:5px 8px;border-radius:8px;background:#14121bf0;font:500 11px/1.4 system-ui;text-align:start}
@@ -53,8 +55,9 @@ export const statsStyle=`
 
 // This is an absolute child of the actual media box, not the card/title or
 // the virtualizer. Pointer events pass directly through to VGen.
-export function displayPortfolioMetrics(tile:HTMLElement,value:Metrics,labels:StatLabels){
+export function displayPortfolioMetrics(tile:HTMLElement,value:Metrics,labels:StatLabels,isPublic=false){
  const pill=protectOwnUI(document.createElement('span'));
+ if(isPublic)pill.dataset.nyaPublicStats='';
  pill.dataset.nya='';pill.dataset.nyaPortfolioStats='';
  pill.setAttribute('role','img');
  pill.setAttribute('aria-label',labels.views+': '+portfolioNumber(labels.locale,{...labels.number,notation:'standard'}).format(value.views)+'\n'+labels.likes+': '+portfolioNumber(labels.locale,{...labels.number,notation:'standard'}).format(value.likes));
@@ -65,6 +68,7 @@ export function displayPortfolioMetrics(tile:HTMLElement,value:Metrics,labels:St
   for(const {target,contentRect} of entries)if(target===pill.parentElement){
    pill.toggleAttribute('data-small',contentRect.width<170);
    pill.hidden=contentRect.width<104||contentRect.height<62;
+   if(isPublic&&!pill.hidden&&pill.scrollWidth>contentRect.width-47)pill.hidden=true;
   }
  });
  const place=()=>{

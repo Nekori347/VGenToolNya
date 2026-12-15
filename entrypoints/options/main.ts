@@ -355,7 +355,7 @@ function renderPage(parent:HTMLElement,domain:string,tab:string,detail:string,se
   if(isAiBusiness(tab)&&detail==='prompt'){mountAiSettings(parent,'prompt',report,tab);return}
   const setting=tab==='scope'?'orderScopePresets':tab==='review'?'orderReviewPresets':tab==='private'?'orderPrivateNotePresets':'orderDeliveryPresets';
   const options=section(parent,t('tabs.'+tab));toggle(options,setting);
-  if(tab==='scope')toggle(options,'attachmentBatchDownloads');
+  if(tab==='scope'){toggle(options,'attachmentBatchDownloads');toggle(options,'uploadStatus')}
   mountAiSettings(parent,'business',report,tab);
   translationSettingsLink(parent,tab);
  }else if(key==='portfolio/browse'){

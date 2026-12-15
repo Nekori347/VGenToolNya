@@ -1,12 +1,23 @@
 import { classifyStreamRequest } from './read-gate.js';
 
+// The three proven native FormData routes. Never inspect credentials or payload bytes.
+function nativeUploadEndpoint(url) {
+    if (typeof url !== 'string') return false;
+    const base = ['https://api.vgen.co/', 'https://vgen.co/api/', '/api/'].find(prefix => url.startsWith(prefix));
+    if (!base) return false;
+    const endpoint = url.slice(base.length);
+    if (endpoint === 'commission/final-delivery-file') return 'files';
+    return endpoint === 'commission/verified-media' || endpoint === 'discoverability/portfolio/media' ? 'media' : false;
+}
+
 async function responseJSON(response) {
     try { return await response?.clone?.().json?.(); } catch { return null; }
 }
 
 export class ChatNetworkHooks {
-    constructor({ windowObject = globalThis, readGate, onConfirmedReaction, resolveReactionChannel, resolveReplyChannel, refreshNativeBoundary, onConfirmedReply, onDiagnosticEvent = () => {} } = {}) {
+    constructor({ onNativeUpload, windowObject = globalThis, readGate, onConfirmedReaction, resolveReactionChannel, resolveReplyChannel, refreshNativeBoundary, onConfirmedReply, onDiagnosticEvent = () => {} } = {}) {
         this.window = windowObject;
+        this.onNativeUpload = onNativeUpload;
         this.readGate = readGate;
         this.onConfirmedReaction = onConfirmedReaction;
         this.resolveReactionChannel = resolveReactionChannel;
@@ -14,11 +25,17 @@ export class ChatNetworkHooks {
         this.refreshNativeBoundary = refreshNativeBoundary;
         this.onConfirmedReply = onConfirmedReply;
         this.onDiagnosticEvent = onDiagnosticEvent;
+        this.uploadEnabled = false;
         this.readEnabled = false;
         this.diagnosticsEnabled = false;
         this.httpNatives = null;
         this.realtimeNatives = null;
         this.xhrMeta = new WeakMap();
+    }
+
+    configureUpload(enabled) {
+        this.uploadEnabled = !!enabled && typeof this.onNativeUpload === 'function';
+        this.#sync();
     }
 
     configureRead(enabled) {
@@ -32,19 +49,21 @@ export class ChatNetworkHooks {
     }
 
     #sync() {
-        if (this.readEnabled || this.diagnosticsEnabled) this.#installHTTP();
+        const chat = this.readEnabled || this.diagnosticsEnabled;
+        if (this.httpNatives && this.httpNatives.chat !== chat) this.#restoreHTTP();
+        if (chat || this.uploadEnabled) this.#installHTTP(chat);
         else this.#restoreHTTP();
         if (this.diagnosticsEnabled) this.#installRealtime();
         else this.#restoreRealtime();
     }
 
-    #installHTTP() {
+    #installHTTP(chat) {
         if (this.httpNatives) return;
         const windowObject = this.window;
         const nativeFetch = windowObject.fetch;
-        const XHR = windowObject.XMLHttpRequest;
+        const XHR = chat ? windowObject.XMLHttpRequest : undefined;
         this.httpNatives = {
-            fetch: nativeFetch,
+            chat, fetch: nativeFetch,
             XHR,
             open: XHR?.prototype?.open,
             send: XHR?.prototype?.send,
@@ -55,6 +74,13 @@ export class ChatNetworkHooks {
             windowObject.fetch = function vgenNyaFetch(input, init = {}) {
                 const rawURL = typeof input === 'string' || input instanceof URL ? String(input) : input?.url;
                 const method = init.method || input?.method || 'GET';
+                const uploadKind = runtime.uploadEnabled && method === 'POST' && windowObject.FormData && init.body instanceof windowObject.FormData &&
+                    nativeUploadEndpoint(rawURL);
+                if (uploadKind) {
+                    const result = nativeFetch.apply(this, arguments);
+                    try { runtime.onNativeUpload(init.body, result, uploadKind); } catch { /* feedback is optional */ }
+                    return result;
+                }
                 if (!runtime.readEnabled && !runtime.diagnosticsEnabled) return nativeFetch.apply(this, arguments);
                 const classification = classifyStreamRequest(method, rawURL, windowObject.location?.href);
                 if ((classification.kind === 'other' || !runtime.readGate.enabled && classification.kind !== 'query') && !runtime.diagnosticsEnabled) return nativeFetch.apply(this, arguments);
@@ -245,6 +271,7 @@ export class ChatNetworkHooks {
     }
 
     dispose() {
+        this.uploadEnabled = false;
         this.readEnabled = false;
         this.diagnosticsEnabled = false;
         this.#restoreRealtime();

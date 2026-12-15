@@ -62,14 +62,14 @@ export function installCommunication({bridge,locale,openSettings,scopeChanged}:{
    if(needsNative())void refreshIdentity();else{++epoch;account='';identity=null;sync()}
   },55);
  }
- let requested=0;
+ let requested=0,loaded=false;
  async function settings(){
   const token=++requested;
   try{
    const v=await rpc('chat-ai-status');
    if(closed||token!==requested)return;
-   const oldScope=scopeMode();
-   prefs=v;if(oldScope!==scopeMode())scopeChanged();sync();schedule();
+   const oldScope=scopeMode(),oldPrivate=privateImmersive();
+   prefs=v;loaded=true;if(oldScope!==scopeMode()||oldPrivate!==privateImmersive())scopeChanged();sync();schedule();
   }catch{/* Existing features do not depend on the new AI service. */}
  }
  const changed:Parameters<typeof chrome.storage.onChanged.addListener>[0]=(delta,area)=>{if(area==='local'&&keys.some(k=>Object.hasOwn(delta,k)))void settings()};
@@ -80,7 +80,8 @@ export function installCommunication({bridge,locale,openSettings,scopeChanged}:{
  document.addEventListener('visibilitychange',visibility);
  void settings();
  function scopeMode(){return prefs.translate.scope==='ai'&&!(prefs.translationReady??prefs.ready)?'immersive':prefs.translate.scope??'immersive'}
- return {schedule,scopeMode,localeChanged(){
+ function privateImmersive(){if(!loaded)return false;return prefs.translate.private==='immersive'||prefs.translate.private==='ai'&&!(prefs.translationReady??prefs.ready)}
+ return {schedule,scopeMode,privateImmersive,localeChanged(){
   const next=locale();if(closed)return;
   if(next===currentLocale){dock.sync();return;}
   currentLocale=next;for(const job of active.values())job.abort();

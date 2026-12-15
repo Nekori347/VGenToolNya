@@ -1,4 +1,5 @@
 import {setIcon} from './icons';
+import {ownMarker} from './ai-translation-surfaces';
 import {foreignTranslation,protectOwnUI,protectSurface} from './locale/isolation';
 import {applyUITypography,ui,uiTypography,uiPackSignature} from './locale/ui-language';
 import {editableNativeText,fillNativeText} from './native-textarea';
@@ -148,16 +149,25 @@ function sparkle(fn:(e:MouseEvent)=>void){
  button.replaceChildren(svg);button.title=tr('quote');button.setAttribute('aria-label',tr('quote'));
  return button;
 }
-// Stream reverses its action row for some messages. Follow the visual
-// right edge of the reaction, without reordering any native children.
-function placeQuote(button:HTMLButtonElement,anchor:HTMLElement){
+// Preserve the native action ordering. Received messages keep the quote to
+// the right of the reaction; sent messages place it outside the whole strip.
+function placeQuote(button:HTMLButtonElement,anchor:HTMLElement,row:HTMLElement){
  const group=anchor.parentElement;
  if(!group)return;
  const style=getComputedStyle(group);
- const before=(style.flexDirection==='row-reverse')!==(style.direction==='rtl');
+ const reversed=(style.flexDirection==='row-reverse')!==(style.direction==='rtl');
+ const outgoing=ownMarker(row)??ownMarker(row.closest('.str-chat__li,[data-nya-chat-own],[data-nya-comm-own]'));
+ if(outgoing){
+  const orders=[...group.children].filter(el=>el!==button&&getComputedStyle(el).display!=='none').map(el=>Number(getComputedStyle(el).order)||0);
+  const order=String(orders.length?(reversed?Math.max(...orders):Math.min(...orders)):0);
+  if(button.style.order!==order)button.style.order=order;
+  if(reversed){if(group.lastElementChild!==button)group.append(button)}
+  else if(group.firstElementChild!==button)group.prepend(button);
+  return;
+ }
  const order=getComputedStyle(anchor).order;
  if(button.style.order!==order)button.style.order=order;
- if(before){if(anchor.previousElementSibling!==button)anchor.before(button)}
+ if(reversed){if(anchor.previousElementSibling!==button)anchor.before(button)}
  else if(anchor.nextElementSibling!==button)anchor.after(button);
 }
 function measureQuote(button:HTMLButtonElement,reaction:HTMLButtonElement){
@@ -287,7 +297,7 @@ export function createChatAiDock(deps:ChatAiDockDeps){
    quoteButtons.set(row,{button,anchor,reaction});
   }
   for(const [row,{button,anchor}] of quoteButtons){
-   placeQuote(button,anchor);
+   placeQuote(button,anchor,row);
    const id=originalId(row),selected=!!id&&state.quotes.some(q=>q.id===id);
    const value=String(selected);if(button.getAttribute('aria-pressed')!==value)button.setAttribute('aria-pressed',value);
   }

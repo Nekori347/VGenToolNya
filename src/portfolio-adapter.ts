@@ -1,3 +1,4 @@
+import {installPublicStats} from './public-portfolio-stats';
 import {displayPortfolioMetrics,portfolioMetrics,statsStyle,type StatLabels} from './portfolio-stats';
 import {reactValue} from './stream-chat-adapter';
 import {nativeAccent} from './native-accent';
@@ -412,13 +413,14 @@ function nativeChunkRelease(record:unknown[]):string|undefined{
 }
 type Options={enabled:boolean;stats?:boolean;blockTitleTranslation?:boolean;labels?:Partial<Labels>};
 export function installPortfolioAdapter(){
+ const publicStats=installPublicStats();
  let config:Options={enabled:false,blockTitleTranslation:true};
  let notifyConfig=(_layout:boolean)=>{};
  let selected:Session, toolbar:ReturnType<typeof makeToolbar>, ordinal=0, lastOrder:PortfolioOrder,lastSession:Session;
  const words=()=>({...english,...config.labels});
  const win=window as Window&{TURBOPACK?:{push:Function}};
  const old=Object.getOwnPropertyDescriptor(win,'TURBOPACK');
- if(old&&!old.configurable)return (_:Options)=>{};
+ if(old&&!old.configurable)return (next:Options)=>{config=next;publicStats(next.stats?words():undefined)};
  const seen=new WeakSet<object>(),wrapped=new WeakMap<Function,Map<string,Function>>();
  let loader=win.TURBOPACK,homeMeasureContext:any;
  const provenOrderRoutes=new Set(orderReleases);
@@ -665,7 +667,7 @@ export function installPortfolioAdapter(){
  return (next:Options)=>{
   const changed=(config.blockTitleTranslation!==false)!==(next.blockTitleTranslation!==false);
   const statsChanged=config.stats!==next.stats||config.labels?.views!==next.labels?.views||config.labels?.likes!==next.labels?.likes||config.labels?.locale!==next.labels?.locale||JSON.stringify(config.labels?.number)!==JSON.stringify(next.labels?.number);
-  config=next;if(changed||statsChanged)notifyConfig(changed);toolbar?.sync();
+  config=next;if(statsChanged)publicStats(next.stats?words():undefined);if(changed||statsChanged)notifyConfig(changed);toolbar?.sync();
   if(!next.enabled&&selected)void selected.finish();
  };
 }
