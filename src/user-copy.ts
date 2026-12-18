@@ -4,7 +4,7 @@ import {anchoredTooltip} from './tooltip';
 import {englishPack} from './locale/packs';
 import {renderMessage} from './locale/resources';
 import {registerIconMarkup,setIcon} from './icons';
-import {ui} from './locale/ui-language';
+import {ui,nativeUI} from './locale/ui-language';
 import {protectOwnUI} from './locale/isolation';
 import copyProfileLink from './icon-assets/CopyProfileLink.svg?raw';
 import copyUserID from './icon-assets/CopyUserID.svg?raw';
@@ -59,7 +59,11 @@ export function createUserCopy(enabled:()=>boolean,mode:()=>string){
   const local=ui('userCopy.'+key), original=renderMessage(englishPack,'extension.userCopy.'+key)||local;
   return mode()==='original'?original:mode()==='bilingual'&&local!==original?original+'\n'+local:local;
  };
- const creator=creatorCopy(caption);
+ const creator=creatorCopy(caption,()=>{
+  const key='vsona.galleryEditor.viewPortfolio';
+  const original=renderMessage(englishPack,key)||'View portfolio',local=nativeUI(key);
+  return mode()==='original'?original:mode()==='bilingual'&&local!==original?original+'\n'+local:local;
+ });
  const entries=new Map<HTMLElement,{host:HTMLElement;dispose:()=>void;labels:()=>void}>();
  const style=document.createElement('style');style.dataset.nya='';
  style.textContent=userCopyCSS+creatorCopyCss;document.head.append(style);
@@ -109,12 +113,12 @@ export function createUserCopy(enabled:()=>boolean,mode:()=>string){
   }
  }
  function changes(records:MutationRecord[]){
-  if(queued||!enabled())return;
-  if(records.some(creator.changed)||records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&!n.closest('[data-nya]')&&
+  if(queued)return;
+  if(records.some(creator.changed)||enabled()&&records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&!n.closest('[data-nya]')&&
    (n.matches(selector)||!!n.querySelector(selector)))||r.target instanceof Element&&!!r.target.closest(selector)&&
    [...r.addedNodes,...r.removedNodes].some(n=>!(n instanceof Element)||!n.closest('[data-nya]')))){
    queued=true;queueMicrotask(sync);
   }
  }
- return {sync,changes,dispose(){creator.sync(false);for(const entry of entries.values())entry.dispose();entries.clear();style.remove()}};
+ return {sync,changes,dispose(){creator.sync(false,false);for(const entry of entries.values())entry.dispose();entries.clear();style.remove()}};
 }

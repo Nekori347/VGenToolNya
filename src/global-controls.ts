@@ -7,6 +7,7 @@ import type {Config} from './core';
 import {setIcon} from './icons';
 import {anchoredPopover} from './popover';
 import {button, el, mount, rpc} from './ui';
+import {detachExtensionListener} from './extension-lifecycle';
 
 const legacyNavbar = ':is([class^="Navbar__Header-"],[class*=" Navbar__Header-"]) .main-nav > .inner-nav';
 const commandGroups = [
@@ -112,12 +113,12 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
  }
  setIcon(gear,'settings',ui('settings.title'));
  const notice=createUpdateNotice(config,()=>openSettings(host.dataset.density==='merged'?language:gear,'about/update'));
- let receivedUpdate=false;
- const receiveUpdate=(message:any,sender:chrome.runtime.MessageSender)=>{if(sender.id===chrome.runtime.id&&!sender.tab&&message?.type==='release-update-availability'){
+ let receivedUpdate=false,disposed=false;
+ const receiveUpdate=(message:any,sender:chrome.runtime.MessageSender)=>{if(!disposed&&sender.id===chrome.runtime.id&&!sender.tab&&message?.type==='release-update-availability'){
   receivedUpdate=true;notice.update(message);hasReleaseUpdate=message.available===true;paintUpdateBadge();schedule();
  }};
  chrome.runtime.onMessage.addListener(receiveUpdate);
- void rpc('release-update-badge').then(value=>{if(receivedUpdate)return;notice.update(value??{});hasReleaseUpdate=value?.available===true;paintUpdateBadge();schedule()}).catch(()=>{});
+ void rpc('release-update-badge').then(value=>{if(disposed||receivedUpdate)return;notice.update(value??{});hasReleaseUpdate=value?.available===true;paintUpdateBadge();schedule()}).catch(()=>{});
  const menu=anchoredPopover(language,root,ui('language.menu'));
  menu.panel.classList.add('nya-language-menu');
  const closeMenu=()=>{if(menu.panel.matches(':popover-open'))menu.close()};
@@ -248,7 +249,7 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
   if(records.some(r=>r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n!==host&&n instanceof Element)))schedule();
  });
  function schedule(){
-  if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()});
+  if(!disposed&&!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()});
  }
  function refresh(){
   const visible=(e:HTMLElement)=>e.getClientRects().length>0;
@@ -323,9 +324,10 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
  }
  scheme.addEventListener('change',schedule);
  return {syncLanguage,syncRate,syncNativeCurrency,schedule,dispose(){
+  if(disposed)return;disposed=true;
   cancelAnimationFrame(frame);
   notice.dispose();
-  chrome.runtime.onMessage.removeListener(receiveUpdate);
+  detachExtensionListener(()=>chrome.runtime?.onMessage?.removeListener(receiveUpdate));
   changes.disconnect();
   resize.disconnect();
   scheme.removeEventListener('change',schedule);

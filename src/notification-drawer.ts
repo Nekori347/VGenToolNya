@@ -19,6 +19,7 @@ const css=drawerStateCSS+`
 [data-nya-notice-list][data-nya-first]::before{anchor-name:--nya-notice-first;order:-4}
 [data-nya-notice-list][data-nya-second]::after{anchor-name:--nya-notice-second;order:-2}
 [data-nya-notice-row=first]{order:-3}[data-nya-notice-row=second]{order:-1}
+[data-nya-notice-list] > li[data-nya-notice-row]:not([data-nya-folded]) .notificationContent{padding-inline-start:calc(1rem + clamp(.625rem,3vw,1rem))!important}
 [data-nya-notice-list] > li[data-nya-folded]{position:absolute!important;top:100%!important;left:0;width:1px!important;height:2px!important;margin:0!important;padding:0!important;overflow:hidden;visibility:hidden;pointer-events:none}
 button[data-nya-notice-group]{box-sizing:border-box;position:absolute!important;top:0;inset-inline:0;width:100%;height:4.25rem;display:grid;grid-template-columns:2.5rem minmax(0,1fr) auto;align-items:start;column-gap:1.5rem;padding:.75rem 1rem;color:inherit;background:transparent;border:0;border-radius:12px;cursor:pointer;text-align:start;font:inherit;line-height:1.25;z-index:1}
 button[data-nya-notice-group][data-nya-rank=first]{top:anchor(--nya-notice-first top)}
@@ -54,6 +55,20 @@ function groupButton(kind:Kind){
  const info=document.createElement('span');info.className='nya-info';const title=document.createElement('span'),label=document.createElement('strong'),body=document.createElement('span'),meta=document.createElement('span');title.className='nya-title';body.className='nya-summary';meta.className='nya-meta';title.append(label,body);info.append(title,meta);
  const arrow=document.createElement('i');arrow.className='nya-arrow';arrow.setAttribute('aria-hidden','true');b.append(icon,info,arrow);return {b,label,body,meta};
 }
+
+/** DOM order differs from flex order once like/follow children are elevated.
+ * Cache the last painted row in each order rail after mount/layout, not per scroll. */
+function paintedNoticeTails(rows:readonly HTMLElement[]){
+ const tails=new Map<string,HTMLElement>();
+ for(let i=rows.length-1;i>=0&&tails.size<3;i--){
+  const row=rows[i],rail=row.dataset.nyaNoticeRow??'normal';
+  if(tails.has(rail)||!row.isConnected||row.hidden||row.hasAttribute('data-nya-folded')||!row.getClientRects().length)continue;
+  const visibility=getComputedStyle(row).visibility;
+  if(visibility!=='hidden'&&visibility!=='collapse')tails.set(rail,row);
+ }
+ return [...tails.values()];
+}
+
 export function createNotificationDrawer(){
  let cfg:Options,style:HTMLStyleElement,observer:MutationObserver,unwatch:()=>void,scheduled=false,panels=new Map<HTMLElement,ReturnType<typeof attach>>();
  function attach(panel:HTMLElement){
@@ -61,7 +76,8 @@ export function createNotificationDrawer(){
   let fillAccount='',fillCategory='',unsub:()=>void,burst=0,lastCursor='';
   const burstLimit=8;
   let stateUI:ReturnType<typeof createDrawerListState>;
-  const measure=new ResizeObserver(()=>fillShortPage());
+  let committedRows:HTMLElement[]=[],tails:HTMLElement[]=[];
+  const measure=new ResizeObserver(()=>{tails=paintedNoticeTails(committedRows);fillShortPage()});
   const resetBurst=()=>{burst=0;lastCursor=''};
   let store:ReturnType<typeof noticeStoreFor>,wasVisible=false;
   function bindStore(){
@@ -83,7 +99,7 @@ export function createNotificationDrawer(){
   });visibility.observe(panel);
   function drop(){cancelAnimationFrame(fillFrame);fillFrame=0;for(const {b} of heads.values())b.remove();heads.clear();expanded.clear();if(activeList){activeList.querySelectorAll<HTMLElement>(':scope > [data-nya-notice-row],:scope > [data-nya-folded]').forEach(clearRow);
     for(const a of ['data-nya-notice-list','data-nya-first','data-nya-second'])activeList.removeAttribute(a)}
-   activeList=null}
+   activeList=null;committedRows=[];tails=[]}
   // If folding leaves no scrollbar, one deliberate downward gesture requests the next *native* page.
   // Never loop based on DOM changes or create a separate request/read transition.
   function pageIntent(){
@@ -98,11 +114,12 @@ export function createNotificationDrawer(){
    fillFrame=requestAnimationFrame(()=>{
     fillFrame=0;if(!wasVisible||!panel.isConnected||!scroller?.clientHeight)return;
     paintStatus();if(!activeList?.isConnected)return;
-    // Hidden folded rows still contribute native overflow in some themes/zoom levels.
-    // Only painted rows and the two rendered groups determine whether history fills the rail.
+    // Folded rows are absolutely positioned and can inflate scrollHeight. Compare
+    // painted ends of the normal/like/follow rails, not the DOM's final child.
     const bound=scroller.getBoundingClientRect().bottom;
-    let tail=activeList.lastElementChild;while(tail&&!tail.matches('li.notification:not([data-nya-folded])'))tail=tail.previousElementSibling;
-    if(tail&&tail.getBoundingClientRect().bottom>=bound-1||[...heads.values()].some(h=>h.b.getBoundingClientRect().bottom>=bound-1))return;
+    if(!tails.length&&!heads.size)return;
+    if(tails.some(row=>row.getBoundingClientRect().bottom>=bound-1)||
+      [...heads.values()].some(({b})=>b.getBoundingClientRect().bottom>=bound-1))return;
     bindStore();
     const root=store?.getState?.(),state=root?.notifications,account=root?.session?.userID;
     if(!account||!state?.activeCategory)return;
@@ -181,6 +198,7 @@ export function createNotificationDrawer(){
     if(h.meta.textContent!==g.date)h.meta.textContent=g.date;
     for(const row of g.items){mark(row,'data-nya-notice-row',rank);row.toggleAttribute('data-nya-folded',!expanded.has(g.kind))}
    }
+   committedRows=rows;tails=paintedNoticeTails(rows);
    fillShortPage();
   }
   return {update,dispose(){visibility.disconnect();if(wasVisible)noticePanelClosed(scroller??panel);drop();bind(null);panel.removeAttribute('data-nya-notice-panel');panel.style.removeProperty('--nya-notice-top')}};
@@ -200,7 +218,7 @@ export function createNotificationDrawer(){
    const target=r.target instanceof Element?r.target:r.target.parentElement;
    if(target?.closest('[data-nya-notice-group],.nya-list-state'))continue;
    if(target?.closest('[data-nya-notice-panel]')||[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&(n.matches('.menuContainer,[class*="NotificationList__Container"]')||n.querySelector('.menuContainer,[class*="NotificationList__Container"]')))){schedule();break}
-  }});observer.observe(document.documentElement,{childList:true,characterData:true,subtree:true});window.addEventListener('resize',schedule)}
+  }});observer.observe(document.documentElement,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['hidden','aria-hidden']});window.addEventListener('resize',schedule)}
   flush();
  }
  return {configure};

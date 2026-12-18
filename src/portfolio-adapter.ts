@@ -1,3 +1,4 @@
+import {adaptChallengeHallChunk} from './native-compat/challenge-hall';
 import {installPublicStats} from './public-portfolio-stats';
 import {displayPortfolioMetrics,portfolioMetrics,statsStyle,type StatLabels} from './portfolio-stats';
 import {reactValue} from './stream-chat-adapter';
@@ -170,7 +171,7 @@ function useSortingSelection(react:any,active:boolean,session:Session,value:any,
   return ()=>{
    window.removeEventListener('click',block,true);window.removeEventListener('keydown',escape,true);
    delete root.dataset.nyaOrderSelecting;
-   for(const [el,restore] of locked.current)restore();
+   for(const restore of locked.current.values())restore();
    locked.current.clear();
    for(const b of buttons.current.values())b.remove();
    buttons.current.clear();leave();
@@ -611,7 +612,8 @@ export function installPortfolioAdapter(){
  };
  function intercept(entry:any){
   if(!Array.isArray(entry))return entry;
-  const release=nativeChunkRelease(entry);if(!release)return entry;
+  const release=nativeChunkRelease(entry);
+  entry=adaptChallengeHallChunk(entry);if(!release)return entry;
   if(!provenOrderRoutes.has(release)&&nativeOrderRoute(entry))provenOrderRoutes.add(release);
   entry=tapClientReviewChatChunk(tapClientReviewChunk(interceptNoticeChunk(entry,release)));
   const found=findMasonryFactory(entry);

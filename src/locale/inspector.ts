@@ -10,7 +10,7 @@ export function createLocaleInspector(){
    const {host,root}=mount(document.body);host.dataset.nyaLocaleInspector='';
    host.style.cssText='position:fixed;z-index:2147483646;right:12px;bottom:12px;width:min(390px,calc(100vw - 24px));';
    const box=el('section','',root);box.className='card panel';
-   const title=el('h3',ui('language.inspect'),box);
+   el('h3',ui('language.inspect'),box);
    const info=el('pre',ui('language.inspectHint'),box);
    info.style.cssText='white-space:pre-wrap;overflow:auto;max-height:35vh;overflow-wrap:anywhere';
    let id='';

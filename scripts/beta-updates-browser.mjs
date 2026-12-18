@@ -38,12 +38,13 @@ try{
   };
  },{fixture,current});
  const p=await context.newPage();await p.goto('chrome-extension://'+id+'/options.html#about');
- const section=p.locator('.sf-release-update'),status=section.getByRole('status'),check=new RegExp('检查更新');
+ const section=p.locator('.sf-release-update'),status=section.locator(':scope > .sf-release-actions > .sf-release-status'),check=new RegExp('检查更新');
  const automatic=()=>section.getByRole('switch',{name:'自动检查更新',exact:true});
  await section.waitFor();assert.match(version.version_name,/^0\.3\.0-beta\.[1-9]\d*$/);
  assert.equal(await automatic().isChecked(),true);
  const registered=await wait(()=>worker.evaluate(n=>chrome.alarms.get(n),alarm));
- assert.equal(registered.periodInMinutes,1440);
+ const single=registered.periodInMinutes===undefined;
+ if(!single)assert.equal(registered.periodInMinutes,1440); // Older archived beta builds only.
  assert.ok(registered.scheduledTime-Date.now()>10*60*1000);
  assert.deepEqual(await worker.evaluate(()=>globalThis.releaseCalls),[]);
  await section.getByRole('button',{name:check}).click();
@@ -74,10 +75,13 @@ try{
  await automatic().setChecked(true);
  await wait(()=>worker.evaluate(n=>chrome.alarms.get(n),alarm));
  // Fire the real Chrome event with an old cached timestamp and no open UI click.
- await worker.evaluate(async name=>{
-  const key='releaseUpdateResultV1',data=await chrome.storage.local.get(key);data[key].at=Date.now()-25*60*60*1000;await chrome.storage.local.set(data);
-  await chrome.alarms.create(name,{when:Date.now()+800,periodInMinutes:1440});
- },alarm);
+ await worker.evaluate(async ({name,single})=>{
+  const key=single?'releaseUpdateScheduleV2':'releaseUpdateResultV1',data=await chrome.storage.local.get(key),at=Date.now()-25*60*60*1000;
+  if(single)Object.assign(data[key],{lastAttemptAt:at,lastSuccessAt:at,nextCheckAt:at+24*60*60*1000});
+  else data[key].at=at;
+  await chrome.storage.local.set(data);
+  await chrome.alarms.create(name,{when:Date.now()+800,...(single?{}:{periodInMinutes:1440})});
+ },{name:alarm,single});
  await wait(async()=>(await worker.evaluate(()=>globalThis.releaseCalls.length))===5);
  const result=await rpc(p,{type:'release-update-status'});assert.equal(result.available.tag,'v0.3.0');
  const traffic=await worker.evaluate(()=>globalThis.releaseCalls);

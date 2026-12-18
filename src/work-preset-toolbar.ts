@@ -3,9 +3,9 @@ import {setIcon} from './icons';
 import {workName,wp} from './work-preset-copy';
 import {attachWorkStyle,workAction,workError,workMessage,type WorkUI} from './work-preset-editor';
 import {createWorkPicker} from './work-preset-picker';
-import {checkedTags,enabledWorkFields,json,matchedWork,normalizeWork,serializeWork,tagKey,tagNames,storedTagRecords,validSearchTag,workEntries,workEntryNote,workFromPreset,type TagRecord,type WorkEntry,type WorkKind,type WorkValues} from './work-presets';
+import {discoveryKeys,discoveryFromKeys,checkedTags,enabledWorkFields,json,matchedWork,normalizeWork,serializeWork,tagKey,tagNames,storedTagRecords,validSearchTag,workEntries,workEntryNote,workFromPreset,type TagRecord,type WorkEntry,type WorkKind,type WorkValues} from './work-presets';
 
-export type SiteField={id:string;kind:WorkKind;value:string;schema?:any[];limit?:number|null};
+export type SiteField={bulk?:boolean;id:string;kind:WorkKind;value:string;schema?:any[];limit?:number|null};
 type NativeResult={applied:string[];skipped:{field:string;reason:string}[]};
 type ToolbarContext=WorkUI & {
  read:(field:string)=>Promise<string>;
@@ -22,6 +22,7 @@ const uploadDiscover=classNative('vg__sc-ab8eb32f-2','ShowcaseModal__StyledShowc
 const uploadLabel=classNative('vg__sc-f50eea68-0','FieldLabel__Container');
 const uploadTags=classNative('vg__sc-ab8eb32f-1','ShowcaseModal__StyledTagSearch');
 export function workToolbarAnchor(field:SiteField,element:HTMLElement){
+ if(field.bulk)return {anchor:element,mode:'bulk' as const};
  if(field.kind==='global')return {anchor:element.querySelector<HTMLElement>('.serviceSideColumn')??element.querySelector<HTMLElement>('.inputGroup')??element,mode:'append' as const};
  if(field.kind==='tags')return {anchor:element.closest<HTMLElement>(uploadTags),mode:'append' as const};
  if(field.kind==='title'){
@@ -48,7 +49,8 @@ function currentValue(field:SiteField,text:string):WorkValues{
  return workFromPreset({id:'native',name:'',kind:field.kind,note:'',text,schema:field.schema});
 }
 export type TagLibraryContext=Pick<ToolbarContext,'config'|'expand'|'read'> & {
- write:(field:string,value:string,sources?:TagRecord[])=>Promise<unknown>;
+ write:(field:string,value:string,sources?:TagRecord[],before?:string)=>Promise<unknown>;
+ changed?:()=>void;
  groups?:()=>WorkEntry[];
  localDraft?:boolean;
  active?:()=>boolean;
@@ -70,17 +72,17 @@ export function makeGroupLibrary(parent:HTMLElement,deps:TagLibraryContext,field
  const change=(fn:(tags:string[])=>unknown[],sources:TagRecord[]=[])=>{
   queue=queue.then(async()=>{
    if(deps.active?.()===false)return;
-   const tags=tagNames(json(await deps.read(field.id)));
+   const before=await deps.read(field.id),tags=tagNames(json(before));
    const raw=fn(tags);
    const checked=checkedTags(raw,limit??Number.MAX_SAFE_INTEGER);
    if(deps.active?.()===false)return;
-   await deps.write(field.id,JSON.stringify(checked),sources);
-   workMessage(status);sync(tagNames(json(await deps.read(field.id))));
+   await deps.write(field.id,JSON.stringify(checked),sources,before);
+   workMessage(status);sync(tagNames(json(await deps.read(field.id))));if(field.bulk)deps.changed?.();
   }).catch(error=>{workError(status,error)});
   return queue;
  };
  if(!deps.localDraft){
-  const clear=workAction(right,'close','clearTags',()=>{});
+  const clear=workAction(right,'close','clearTags',()=>{});clear.dataset.workTagClear='';
   clear.onclick=event=>{if(event.isTrusted)void change(()=>[])};
  }
  if(deps.manage){const gear=workAction(right,'settings','configure',()=>deps.manage(gear));gear.dataset.workTagManage=''}
@@ -152,6 +154,10 @@ export function mountWorkPresetField(element:HTMLElement,field:SiteField,deps:To
  if(!anchor)return null;
  const view=mount(anchor,'private');view.host.dataset.nyaToolbar=field.kind;view.host.dataset.nyaAnchor=mode;
  view.host.style.containerType='normal';
+ if(mode==='bulk'){
+  anchor.firstElementChild?.after(view.host);
+  Object.assign(view.host.style,{display:'block',inlineSize:'100%',minInlineSize:'0'});
+ }
  theme(view.host,deps.config());attachWorkStyle(view.root);
  const cleanup=mode==='heading'?headingLayout(anchor,view.host):()=>{};
  if(mode==='heading')Object.assign(view.host.style,{inlineSize:'clamp(min(100%,14rem),45%,100%)',maxInlineSize:'100%',minInlineSize:'0'});
@@ -166,9 +172,18 @@ export function mountWorkPresetField(element:HTMLElement,field:SiteField,deps:To
  }
  let form=field,busy=false;
  const status=el('div','',content);status.className='wp-message wp-summary-status';status.setAttribute('role','status');
+ if(form.bulk){
+  if(form.kind==='discovery'){
+   const label=el('strong',wp('kind.discovery'),content);label.className='wp-label';status.before(label);
+   Object.assign(label.style,{display:'block',marginBlock:'10px 6px'});
+  }
+  const hint=el('small',wp(form.kind==='tags'?'bulkShared':'bulkDiscovery'),content);hint.className='wp-muted';
+  Object.assign(hint.style,{display:'block',marginBlock:'6px 10px'});
+ }
  if(form.kind==='tags'){
   const groups=makeGroupLibrary(content,{...deps,active:()=>view.host.isConnected,manage:opener=>deps.workspace('tags',opener,{})},form,status);
   status.before(groups.panel);
+  if(form.bulk)Object.assign(groups.panel.querySelector('.wp-group-set').style,{maxHeight:'none',overflow:'visible',scrollbarGutter:'auto'});
   function refresh(){theme(view.host,deps.config());groups.render();groups.sync(tagNames(json(form.value)),form.limit)}
   refresh();
   return {host:view.host,update(next:SiteField){form=next;refresh()},dispose(){cleanup();view.host.remove()}};
@@ -177,7 +192,19 @@ export function mountWorkPresetField(element:HTMLElement,field:SiteField,deps:To
  if(row===content)status.before(toolbar);
  const entries=()=>workEntries(deps.config().presets,form.kind).filter(item=>form.kind!=='global'||enabledWorkFields(item.value).length);
  const current=()=>currentValue(form,form.value);
- const selected=()=>matchedWork(entries(),current());
+ const selected=()=>{
+  const list=entries(),now=current(),exact=matchedWork(list,now);
+  if(exact||!form.bulk||form.kind!=='discovery')return exact;
+  // A partial preset leaves other input groups untouched. Only report a match
+  // when all its groups match the live draft and the choice is unambiguous.
+  const draft=discoveryFromKeys(now.discoveryValues??{},form.schema??[]);
+  const matches=list.filter(entry=>{
+   const raw=entry.value.discoveryValues??{},picked=discoveryFromKeys(raw,form.schema??[]);
+   return Object.keys(picked).length>0&&discoveryKeys(raw).length===discoveryKeys(picked).length&&
+    Object.keys(picked).every(key=>JSON.stringify(picked[key])===JSON.stringify(draft[key]));
+  });
+  return matches.length===1?matches[0]:undefined;
+ };
  const picker=createWorkPicker({
   kind:form.kind,list:entries,selected,trustedSelection:true,matchAnchor:form.kind==='global',onOpen:deps.refreshResources,
   onEdit:target=>deps.workspace(form.kind,manage,current(),target),
@@ -196,7 +223,7 @@ export function mountWorkPresetField(element:HTMLElement,field:SiteField,deps:To
       const reasons=result.skipped.map(i=>wp(nameFor(i.field))+': '+(wp(i.reason)===i.reason?wp('unavailable'):wp(i.reason)));
       status.textContent=reasons.join(' · ');status.dataset.error='true';
      }else workMessage(status,'applied');
-    }else if(matchedWork([target],current()))workMessage(status,'applied');
+    }else if(form.bulk||matchedWork([target],current()))workMessage(status,'applied');
     else workMessage(status,'unavailable',true);
    }catch(error){workError(status,error)}
    finally{busy=false;picker.refresh();deps.changed()}

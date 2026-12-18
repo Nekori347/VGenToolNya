@@ -3,7 +3,7 @@ import test from 'node:test';
 import {orderBusinessRoute,orderManagerFor,settingsRoute,settingsSections} from '../entrypoints/options/settings-routing.ts';
 
 test('settings keeps its navigation and a separate translation workspace',()=>{
- assert.deepEqual(Object.keys(settingsSections),['general','chat','translation','notices','currency','orders','ai','portfolio','clients','data','about']);
+ assert.deepEqual(Object.keys(settingsSections),['general','chat','translation','notices','browse','currency','orders','ai','portfolio','clients','data','about']);
  assert.deepEqual(settingsSections.chat.tabs,['list','conversation','input','communication']);
  assert.deepEqual(settingsSections.translation.tabs,['regions','preferences','cache']);
  assert.deepEqual(settingsRoute('translation/regions/background'),{domain:'translation',tab:'regions',detail:'background',selected:''});

@@ -3,6 +3,7 @@ import {createChatAiDock} from './chat-ai-dock';
 import {createAiTranslationSurfaces} from './ai-translation-surfaces';
 import {aiStorageKeys} from './ai-settings-store';
 import {rpc} from './ui';
+import {detachExtensionListener} from './extension-lifecycle';
 import type {TranslationSurface,TranslationMode} from './ai-communication';
 const enabledSurfaces=(p:Backend)=>Object.entries(p.translate).some(([key,v])=>key!=='chat'&&v==='ai');
 
@@ -68,26 +69,30 @@ export function installCommunication({bridge,locale,openSettings,scopeChanged}:{
   try{
    const v=await rpc('chat-ai-status');
    if(closed||token!==requested)return;
-   const oldScope=scopeMode(),oldPrivate=privateImmersive();
-   prefs=v;loaded=true;if(oldScope!==scopeMode()||oldPrivate!==privateImmersive())scopeChanged();sync();schedule();
+   const oldScope=scopeMode(),oldPrivate=privateImmersive(),oldReview=reviewImmersive();
+   prefs=v;loaded=true;if(oldScope!==scopeMode()||oldPrivate!==privateImmersive()||oldReview!==reviewImmersive())scopeChanged();sync();schedule();
   }catch{/* Existing features do not depend on the new AI service. */}
  }
  const changed:Parameters<typeof chrome.storage.onChanged.addListener>[0]=(delta,area)=>{if(area==='local'&&keys.some(k=>Object.hasOwn(delta,k)))void settings()};
  const receive:Parameters<typeof chrome.runtime.onMessage.addListener>[0]=(msg)=>{if(msg?.type==='chat-ai-settings-updated')void settings()};
  chrome.runtime.onMessage.addListener(receive);
- chrome.storage.onChanged.addListener(changed);
+ chrome.storage?.onChanged?.addListener(changed);
  const visibility=()=>{if(!document.hidden)schedule()};
  document.addEventListener('visibilitychange',visibility);
  void settings();
  function scopeMode(){return prefs.translate.scope==='ai'&&!(prefs.translationReady??prefs.ready)?'immersive':prefs.translate.scope??'immersive'}
- function privateImmersive(){if(!loaded)return false;return prefs.translate.private==='immersive'||prefs.translate.private==='ai'&&!(prefs.translationReady??prefs.ready)}
- return {schedule,scopeMode,privateImmersive,localeChanged(){
+ function regionImmersive(region:'private'|'review'){if(!loaded)return false;return prefs.translate[region]==='immersive'||prefs.translate[region]==='ai'&&!(prefs.translationReady??prefs.ready)}
+ const privateImmersive=()=>regionImmersive('private'),reviewImmersive=()=>regionImmersive('review');
+ return {schedule,scopeMode,privateImmersive,reviewImmersive,localeChanged(){
   const next=locale();if(closed)return;
   if(next===currentLocale){dock.sync();return;}
   currentLocale=next;for(const job of active.values())job.abort();
   translation.localeChanged();dock.sync();
  },dispose(){
+  if(closed)return;
   closed=true;++epoch;clearTimeout(scheduled);document.removeEventListener('visibilitychange',visibility);
-  chrome.runtime.onMessage.removeListener(receive);chrome.storage.onChanged.removeListener(changed);dock.dispose();translation.dispose();for(const job of active.values())job.abort();active.clear();
+  detachExtensionListener(()=>chrome.runtime?.onMessage?.removeListener(receive));
+  detachExtensionListener(()=>chrome.storage?.onChanged?.removeListener(changed));
+  dock.dispose();translation.dispose();for(const job of active.values())job.abort();active.clear();
  }};
 }

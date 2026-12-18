@@ -3,6 +3,7 @@ import {fileURLToPath} from 'node:url';
 
 const runners={
  'virtual:nya-trusted-work-executor':['../src/trusted-native-work.ts','executeTrustedWorkWrite'],
+ 'virtual:nya-trusted-block-list':['../src/trusted-native-block-list.ts','executeNativeBlockList'],
  'virtual:nya-trusted-profile-executor':['../src/trusted-native-profile-runner.ts','applyNativeProfileOpen'],
 } as const;
 export function trustedNativeWorkPlugin(){
@@ -11,7 +12,7 @@ export function trustedNativeWorkPlugin(){
   name:'vgentoolnya-native-injection',
   transform(_source:string,id:string){
    if(!id.split('?')[0].replace(/\\/g,'/').endsWith('/src/trusted-native-executors.ts'))return null;
-   return "export {default as trustedNativeWork} from 'virtual:nya-trusted-work-executor';\nexport {default as trustedNativeProfile} from 'virtual:nya-trusted-profile-executor';";
+   return "export {default as trustedNativeWork} from 'virtual:nya-trusted-work-executor';\nexport {default as trustedNativeProfile} from 'virtual:nya-trusted-profile-executor';\nexport {default as trustedNativeBlockList} from 'virtual:nya-trusted-block-list';";
   },
   resolveId(id:string){return Object.hasOwn(runners,id)?prefix+id:null},
   async load(id:string){

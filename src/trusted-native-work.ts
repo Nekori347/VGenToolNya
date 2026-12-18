@@ -1,10 +1,11 @@
+import {bulkDraft,bulkSelector} from './bulk-work-tags';
 import {WorkUploadAdapter} from './work-upload-adapter';
 import {workPresetResources} from './work-preset-resources';
 import {nativeWorkId,sameWorkEditor,workEditorContext,type WorkEditorContext} from './work-editor-context';
 
 export const nativeWorkKinds=['global','title','description','tags','discovery'] as const;
 type NativeWorkKind=typeof nativeWorkKinds[number];
-export type NativeWorkIdentity=WorkEditorContext&{stamp:string};
+export type NativeWorkIdentity=WorkEditorContext&{stamp:string;bulk?:{ids:string[];before:string}};
 export type TrustedWorkWrite={fieldId:string;scopeId:string;kind:NativeWorkKind;value:string;expected:NativeWorkIdentity};
 export type NativeWorkResult=string|{applied:string[];skipped:{field:string;reason:string}[]};
 const fieldId=/^\d{1,12}$/;
@@ -18,8 +19,14 @@ export function checkedTrustedWorkWrite(raw:unknown):TrustedWorkWrite|null{
   ||!nativeWorkKinds.includes(r.kind)||typeof r.value!=='string'||r.value.length>(r.kind==='title'?250:r.kind==='global'?320000:100000)
   ||!e||typeof e.account!=='string'||!nativeWorkId.test(e.account)||(e.showcaseId!==null&&e.showcaseId!==''&&(typeof e.showcaseId!=='string'||!nativeWorkId.test(e.showcaseId)))
   ||(e.commissionId!==undefined&&(typeof e.commissionId!=='string'||!nativeWorkId.test(e.commissionId)))
-  ||typeof e.stamp!=='string'||!stamp.test(e.stamp)||(r.kind==='global')!==(r.fieldId===r.scopeId))return null;
- return {fieldId:r.fieldId,scopeId:r.scopeId,kind:r.kind,value:r.value,expected:{account:e.account,showcaseId:e.showcaseId??'',stamp:e.stamp,...(e.commissionId?{commissionId:e.commissionId}:{})}};
+  ||typeof e.stamp!=='string'||!stamp.test(e.stamp)||(r.kind==='global'||e.bulk!==undefined)!==(r.fieldId===r.scopeId))return null;
+ if(e.bulk!==undefined){
+  const b=e.bulk;
+  if(!b||!['tags','discovery'].includes(r.kind)||e.showcaseId!==''||e.commissionId!==undefined
+   ||typeof b.before!=='string'||b.before.length>100000||!Array.isArray(b.ids)||!b.ids.length||b.ids.length>10000
+   ||!b.ids.every(id=>typeof id==='string'&&nativeWorkId.test(id))||new Set(b.ids).size!==b.ids.length)return null;
+ }
+ return {fieldId:r.fieldId,scopeId:r.scopeId,kind:r.kind,value:r.value,expected:{...(e.bulk?{bulk:{ids:[...e.bulk.ids],before:e.bulk.before}}:{}),account:e.account,showcaseId:e.showcaseId??'',stamp:e.stamp,...(e.commissionId?{commissionId:e.commissionId}:{})}};
 }
 
 /** The stamp binds a mounted native editor, never authorizes writing on its own. */
@@ -51,6 +58,27 @@ export async function executeTrustedWorkWrite(raw:unknown):Promise<NativeWorkRes
  const request=checkedTrustedWorkWrite(raw);
  if(!request||window!==window.top||location.origin!=='https://vgen.co')throw unavailable();
  const {fieldId,scopeId,kind,value,expected}=request;
+ if(expected.bulk){
+  const {ids,before}=expected.bulk;
+  const find=()=>Array.from(document.querySelectorAll<HTMLElement>(bulkSelector))
+   .filter(n=>n.dataset.nyaField===fieldId&&n.dataset.nyaKind===kind&&n.dataset.nyaWorkStamp===expected.stamp&&writable(n));
+  const [body,extra]=find();
+  if(!body||extra)throw unavailable();
+  const read=()=>{
+   const draft=bulkDraft(body);
+   if(find()[0]!==body||draft?.kind!==kind||draft.account!==expected.account||JSON.stringify(ids)!==JSON.stringify(draft.ids))throw unavailable();
+   return draft;
+  };
+  const draft=read();
+  if(draft.value!==before)throw unavailable();
+  let verified:(value:string)=>boolean;
+  try{verified=draft.apply(JSON.parse(value))}
+  catch(error){if(error instanceof Error&&error.message==='limitTags')return 'limitTags';throw unavailable()}
+  await new Promise(resolve=>setTimeout(resolve,16));
+  const current=read();
+  if(!verified(current.value))throw unavailable();
+  return current.value;
+ }
  const found=Array.from(document.querySelectorAll<HTMLElement>(WorkUploadAdapter.modalSelector))
   .filter(n=>n.dataset.nyaField===scopeId&&n.dataset.nyaKind==='global'&&n.dataset.nyaWorkStamp===expected.stamp);
  if(found.length!==1)throw unavailable();

@@ -20,8 +20,9 @@ function db(){
  });
  return database;
 }
+type RecordKey='directory'|'current-proof'|'prepared'|'journal'|'receipt'|'auto-progress';
 export const releaseRecords={
- async get<T>(key:'directory'|'current-proof'|'prepared'|'journal'|'receipt'|'auto-progress'):Promise<T|undefined>{
+ async get<T>(key:RecordKey):Promise<T|undefined>{
   const d=await db();
   return new Promise((resolve,reject)=>{
    const t=d.transaction('state','readonly'),r=t.objectStore('state').get(key);
@@ -29,13 +30,18 @@ export const releaseRecords={
    t.onerror=t.onabort=()=>reject(Error('update-storage'));
   });
  },
- async set(key:'directory'|'current-proof'|'prepared'|'journal'|'receipt'|'auto-progress',value:unknown){
+ async set(key:RecordKey,value:unknown){
+  return this.write([[key,value]]);
+ },
+ async write(entries:readonly (readonly [RecordKey,unknown])[]){
   const d=await db();
   return new Promise<void>((resolve,reject)=>{
    const t=d.transaction('state','readwrite',{durability:'strict'}),store=t.objectStore('state');
-   if(value===undefined||value===null)store.delete(key);else store.put(value,key);
    t.oncomplete=()=>resolve();
    t.onerror=t.onabort=()=>reject(Error('update-storage'));
+   try{
+    for(const [key,value] of entries)if(value===undefined||value===null)store.delete(key);else store.put(value,key);
+   }catch{t.abort();reject(Error('update-storage'))}
   });
  }
 };
@@ -114,12 +120,17 @@ export async function prepareSignedUpdate(target:ReleaseInfo,prepareOptions:{aut
  };
  return navigator.locks.request('vgtn-release-download',{mode:'exclusive'},work);
 }
-export type AutoPrepareProgress={target:ReleaseInfo;state:'downloading'|'failed';at:number};
+export type AutoPrepareProgress={target:ReleaseInfo;state:'downloading'|'failed'|'manual-required';at:number;installed?:string};
 let autoPreparation:Promise<PreparedUpdate|undefined>|undefined;
 export async function getAutoPrepareProgress(target:ReleaseInfo){
  const value=await releaseRecords.get<AutoPrepareProgress>('auto-progress');
- if(!value||!sameRelease(value.target,target)||!(await chrome.storage.local.get(releaseAutoDownloadKey))[releaseAutoDownloadKey])return undefined;
+ if(!value||!sameRelease(value.target,target))return undefined;
+ if(value.state==='manual-required')return value.installed===updaterInstalled().manifestVersion?value:undefined;
+ if(!(await chrome.storage.local.get(releaseAutoDownloadKey))[releaseAutoDownloadKey])return undefined;
  return value.state==='downloading'&&Date.now()-value.at>120_000?{...value,state:'failed' as const}:value;
+}
+export async function recordManualUpdateRequired(target:ReleaseInfo){
+ return announceProgress({target,state:'manual-required',at:Date.now(),installed:updaterInstalled().manifestVersion});
 }
 async function announceProgress(value?:AutoPrepareProgress){
  await releaseRecords.set('auto-progress',value);
@@ -131,12 +142,17 @@ export async function autoPrepareSignedUpdate(available:ReleaseInfo|null){
  const target=available;
  const job=(async()=>{
   try{
+   if((await getAutoPrepareProgress(target))?.state==='manual-required')return;
    const existing=await getPreparedUpdate(target);
    if(existing)try{await validatePrepared(existing,target);return existing}catch{/* Re-fetch invalid local cached data. */}
    await announceProgress({target,state:'downloading',at:Date.now()});
    const saved=await prepareSignedUpdate(target,{automatic:true});
    await announceProgress();return saved;
-  }catch(e){await announceProgress({target,state:'failed',at:Date.now()}).catch(()=>{});throw e}
+  }catch(e){
+   if(e instanceof Error&&e.message==='manual-required-release')await recordManualUpdateRequired(target).catch(()=>{});
+   else await announceProgress({target,state:'failed',at:Date.now()}).catch(()=>{});
+   throw e
+  }
  })().finally(()=>{if(autoPreparation===job)autoPreparation=undefined});
  autoPreparation=job;return job;
 }

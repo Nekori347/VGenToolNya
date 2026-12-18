@@ -19,6 +19,8 @@ import {appendNoticeGroupIcon} from '../../src/notification-group-icon';
 import {orderBusinessRoute,orderManagerFor,settingsRoutes,type OrderBusinessTab,type OrderBusinessView} from './settings-routing';
 import {renderCurrencySettings} from './settings-currency';
 import {renderDataSettings} from './settings-data';
+import {blockText} from '../../src/block-list-ui';
+import {blockListURL} from '../../src/block-list-data';
 import {mountAboutSettings} from './settings-about';
 import {appendSettingCopy,appendSettingsSwitch} from './settings-switch';
 import {mountDialoguePreview} from '../../src/settings-dialogue-preview';
@@ -167,7 +169,7 @@ function dependent(parent:HTMLElement,enabled:()=>boolean){
  const sync=()=>box.toggleAttribute('data-disabled',!enabled());
  sync();syncPreferences.addEventListener('change',sync);return box;
 }
-type SegmentKey='displayMode'|'theme'|'chatLanguageMode';
+type SegmentKey='displayMode'|'theme'|'chatLanguageMode'|'browseCardInfo'|'browseServiceOpen'|'browseProductOpen'|'browseSensitiveWork'|'browseSensitiveService'|'browseSensitiveProduct'|'browseSensitiveNotice';
 function segmented(parent:HTMLElement,key:SegmentKey,choices:[string,string][],enabled:()=>boolean=()=>true,preview=false){
  const bar=el('div','',parent);bar.className=preview?'sf-theme-choices':'sf-segmented';
  bar.setAttribute('role','radiogroup');bar.setAttribute('aria-label',name(key==='chatLanguageMode'?'languageMode':key));
@@ -295,6 +297,8 @@ function renderPage(parent:HTMLElement,domain:string,tab:string,detail:string,se
   navRow(lang,'packManager','general/packs');
   const appearance=group(lane,'appearance');explain(appearance,description('theme'));
   segmented(appearance,'theme',[['auto',t('follow')],['light',t('light')],['dark',t('dark')]],undefined,true);
+  const safety=el('a','',parent);safety.className='sf-nav-row';safety.href=blockListURL;safety.target='_blank';safety.rel='noopener noreferrer';
+  el('span',blockText('safety'),safety);const icon=el('span','',safety);setIcon(icon,'external','');icon.setAttribute('aria-hidden','true');
  }else if(key==='chat/list'){
   const list=group(parent,'messageDrawer');toggle(list,'chatListEnhanced');
   const records=group(parent,'records');toggle(records,'chatMessageCache');toggle(records,'chatMessageSearch');
@@ -321,6 +325,13 @@ function renderPage(parent:HTMLElement,domain:string,tab:string,detail:string,se
   toggle(children,'foldNotificationLikes',undefined,enables,'likes');
   toggle(children,'foldNotificationFollows',undefined,enables,'follows');
   explain(folds,ui('notices.badgeHelp'));
+ }else if(domain==='browse'){
+  const choices=(values:string[]):[string,string][]=>values.map(value=>[value,t('browse.'+value)]);
+  const card=group(parent,'browseCards');copy(card,'browseCardInfo');segmented(card,'browseCardInfo',choices(['off','hover','always']));
+  const open=grid(group(parent,'browseOpen'));open.classList.add('sf-browse-options');
+  for(const key of ['browseServiceOpen','browseProductOpen'] as const){const lane=el('div','',open);copy(lane,key);segmented(lane,key,choices(['native','foreground','background']));}
+  const sensitive=group(parent,'browseSensitive');explain(sensitive,t('browseSensitiveHelp'));const scopes=grid(sensitive);scopes.classList.add('sf-browse-options');
+  for(const key of ['browseSensitiveWork','browseSensitiveService','browseSensitiveProduct','browseSensitiveNotice'] as const){const lane=el('div','',scopes);appendSettingCopy(lane,name(key),'');segmented(lane,key,choices(['native','hover','auto']));}
  }else if(domain==='currency'){
   renderCurrencySettings(parent,{config,changes:syncPreferences,save,report});
  }else if(domain==='ai'){

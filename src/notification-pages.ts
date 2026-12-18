@@ -1,3 +1,4 @@
+import {chunkFactoryCode,chunkImportBinding,findUniqueChunkModule,replaceChunkModuleFactory,type ChunkModuleSlot} from './site-chunk-modules';
 import {notificationStoreOf} from './notification-badge';
 
 type Note={notificationID:string;created:string;isUnread:boolean;[key:string]:any};
@@ -356,33 +357,72 @@ export const noticePanelState=(element:HTMLElement)=>pages.status(noticeStoreFor
 export const retryNoticePanel=(element:HTMLElement)=>pages.retry(noticeStoreFor(element));
 export const watchNoticePages=pages.watch;
 export const reconnectNoticePages=pages.online;
-const wrapped=new WeakMap<Function,Function>();
-// Only transform the audited notification READ loader; no wrapping of global fetch, unread,
-// React, category controls or notification actions. If site ABI changes, leave it untouched.
-function observeMarkAll(entry:any){
- const i=entry.indexOf(368560,1),factory=entry[i+1];if(i<1||typeof factory!=='function')return entry;const src=Function.prototype.toString.call(factory);
- if(!['/user/notifications/unread','shouldMarkAllAsRead','notificationsToMarkAsRead','PATCH'].every(s=>src.includes(s)))return entry;
- const copy=entry.slice();copy[i+1]=function(ctx:any,...rest:any[]){return factory(new Proxy(ctx,{get(base,k){
-  if(k==='s')return(ex:any[],id?:number)=>{if((id==null||id===368560)&&ex.length===3&&ex[0]==='f'&&typeof ex[2]==='function'){const orig=ex[2];return base.s(['f',0,(...args:any[])=>{const request=args[0],account=previousStore?.getState()?.session?.userID;const result=orig(...args);if(account&&request?.shouldMarkAllAsRead===true)result?.then?.(()=>{if(previousStore?.getState()?.session?.userID===account)pages.invalidateAfterMarkAll(request.dispatch)},()=>{});return result}],id)}return base.s(ex,id)};const v=base[k];return typeof v==='function'?v.bind(base):v;
- }}),...rest)};return copy;
+const wrapped=new WeakMap<Function,Map<string,Function>>();
+const nativeMatches=(ids:readonly number[],id?:number)=>id===undefined||ids.includes(id);
+const fExport=(ex:any)=>Array.isArray(ex)&&ex.length===3&&ex[0]==='f'&&ex[1]===0&&typeof ex[2]==='function';
+function wrapFactory(entry:unknown[],slot:ChunkModuleSlot,kind:string,make:()=>Function){
+ let hooks=wrapped.get(slot.factory);
+ if(!hooks){hooks=new Map();wrapped.set(slot.factory,hooks)}
+ const identity=kind+':'+slot.ids.join(',');
+ let hook=hooks.get(identity);
+ if(!hook){hook=make();hooks.set(identity,hook)}
+ return replaceChunkModuleFactory(entry,slot,hook);
 }
-export function interceptNoticeChunk(entry:any,release:string){
- entry=observeMarkAll(entry);
- const i=entry.indexOf(325528,1),factory=entry[i+1];if(i<1||typeof factory!=='function')return entry;
- const src=Function.prototype.toString.call(factory);
- if(!['/user/notifications/latest','offsetDate=','notificationCategory=','creationCutoffDate','shouldAppend','853003','442474'].every(k=>src.includes(k))||!Object.entries(cats).every(([k,v])=>src.includes(k)&&src.includes('"'+v+'"')))return entry;
- let hook=wrapped.get(factory);
- if(!hook){
-  hook=function(ctx:any,...rest:any[]){return factory(new Proxy(ctx,{get(base,key){
-   if(key==='s')return (ex:any[],id?:number)=>{
-    if((id==null||id===325528)&&ex.length===3&&ex[0]==='f'&&ex[1]===0&&typeof ex[2]==='function'){
-     const get=base.i(442474)?.f,orig=ex[2];if(typeof get==='function')return base.s(['f',0,(...args:any[])=>pages.invoke(orig,get,args)],id);
-    }
-    return base.s(ex,id)
+// Only observe VGen's own committed mark-all request. Never send a write here.
+function observeMarkAll(entry:unknown[]){
+ const slot=findUniqueChunkModule(entry,({factory})=>{
+  const src=chunkFactoryCode(factory);
+  return ['/user/notifications/unread','shouldMarkAllAsRead','notificationsToMarkAsRead','PATCH'].every(s=>src.includes(s));
+ });
+ if(!slot)return entry;
+ const {factory,ids}=slot;
+ return wrapFactory(entry,slot,'mark-all',()=>function(this:any,context:any,...rest:any[]){
+  return factory.call(this,new Proxy(context,{get(base,key){
+   if(key==='s')return(ex:any[],id?:number)=>{
+    if(!nativeMatches(ids,id)||!fExport(ex))return base.s(ex,id);
+    const orig=ex[2];
+    return base.s(['f',0,function(this:any,...args:any[]){
+     const request=args[0],store=previousStore,account=store?.getState()?.session?.userID;
+     const res=orig.apply(this,args);
+     if(account&&request?.shouldMarkAllAsRead===true&&request.dispatch===store?.dispatch)res?.then?.(()=>{
+      if(previousStore===store&&store.getState()?.session?.userID===account)pages.invalidateAfterMarkAll(request.dispatch);
+     },()=>{});
+     return res;
+    }],id);
    };
-   const value=base[key];return typeof value==='function'?value.bind(base):value;
-  }}),...rest)};
-  wrapped.set(factory,hook);
- }
- const copy=entry.slice();copy[i+1]=hook;return copy;
+   const value=Reflect.get(base,key);return typeof value==='function'?value.bind(base):value;
+  }}),...rest);
+ });
+}
+function noticeReadImport(factory:Function){
+ const src=chunkFactoryCode(factory);
+ if(!['offsetDate=','notificationCategory=','creationCutoffDate','shouldAppend'].every(k=>src.includes(k))||
+  !Object.entries(cats).every(([k,v])=>src.includes(k)&&(src.includes('"'+v+'"')||src.includes("'"+v+"'"))))return;
+ const input=/\b(let|const|var)\s+([\w$]+)\s*=\s*["']\/user\/notifications\/latest["']/.exec(src)?.[2];
+ if(!input)return;
+ const call=new RegExp('\\(\\s*0\\s*,\\s*([\\w$]+)\\.f\\s*\\)\\s*\\(\\s*'+input.replace(/\$/g,'\\$')+'\\s*\\)').exec(src);
+ return call?chunkImportBinding(src,call[1]):undefined;
+}
+export function interceptNoticeChunk(entry:unknown[],_release?:string){
+ const slot=findUniqueChunkModule(entry,({factory})=>noticeReadImport(factory)!==undefined);
+ entry=observeMarkAll(entry);
+ if(!slot)return entry;
+ const {factory,ids}=slot,readImport=noticeReadImport(factory);
+ return wrapFactory(entry,slot,'read',()=>function(this:any,context:any,...rest:any[]){
+  let get:Function|undefined;
+  return factory.call(this,new Proxy(context,{get(base,key){
+   if(key==='i')return(id:number,...args:any[])=>{
+    const module=base.i(id,...args);
+    // Observe the already-requested import; don't try alternate module IDs.
+    if(id===readImport&&typeof module?.f==='function')get=module.f;
+    return module;
+   };
+   if(key==='s')return(ex:any[],id?:number)=>{
+    if(!get||!nativeMatches(ids,id)||!fExport(ex))return base.s(ex,id);
+    const orig=ex[2],transport=get;
+    return base.s(['f',0,(...args:any[])=>pages.invoke(orig,transport,args)],id);
+   };
+   const value=Reflect.get(base,key);return typeof value==='function'?value.bind(base):value;
+  }}),...rest);
+ });
 }

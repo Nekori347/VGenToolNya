@@ -2,12 +2,12 @@ import {ui,uiLabel,uiDate} from './locale/ui-language';
 import {anchoredPopover} from './popover';
 import {clientManagerCSS,clientActionCSS,clientPanelActionsCSS,clientPanelLayoutCSS,clientSidebarCSS,clientChatCSS} from './client-manager-style';
 import type {Config} from './core';
-import {el,button,field,mount,theme,rpc} from './ui';
+import {el,button,mount,theme,rpc} from './ui';
 import {setIcon,labelIcon} from './icons';
 import {menuItem} from './chat-controls';
 import {clientSizeEditor,type ClientManagerOptions} from './settings-client-preview';
 
-import {profileSlug,remoteImage,refreshProfile,PROFILE_CACHE_MS} from './client-profile';
+import {profileSlug,remoteImage,PROFILE_CACHE_MS} from './client-profile';
 export {profileSlug,remoteImage,refreshProfile,PROFILE_CACHE_MS} from './client-profile';
 export function reorder<T>(items:T[],from:number,to:number){if(from<0||to<0||from>=items.length||to>=items.length)return items;const next=[...items];next.splice(to,0,next.splice(from,1)[0]);return next}
 
@@ -40,7 +40,7 @@ export function clientManager(parent:Node,cfg:Config,save:()=>Promise<void>,refr
  const handle=el('input','',form);handle.className='vgt-url-input';handle.placeholder=uiLabel('VGen 用户主页链接或 @ID');handle.setAttribute('aria-label',uiLabel('用户主页链接'));const note=el('input','',form);note.className='vgt-add-note';note.placeholder=uiLabel('备注（可选）');note.setAttribute('aria-label',uiLabel('客户备注'));note.maxLength=80;let editing='',initialHandle='',initialNote='';
  let inlineDraft:{dirty:()=>boolean;finish:(keep:boolean)=>Promise<void>}|undefined;
  const dirty=()=>dialog.open&&(handle.value!==initialHandle||note.value!==initialNote)||!!inlineDraft?.dirty();
- const cancel=button(form,uiLabel('取消'),()=>dialog.close());
+ button(form,uiLabel('取消'),()=>dialog.close());
  const commit=async()=>{const old=cfg.clients.find(c=>c.id===editing);
  if(editing&&!old)throw Error('此用户已在其他窗口移除');
  const username=profileSlug(handle.value===initialHandle&&old?old.username||old.handle:handle.value);if(hasClient(cfg.clients,username,undefined,editing))throw Error('该用户已在常用访问中');const client={...(old||newClient(username)),username,note:note.value===initialNote&&old?old.note:note.value};if(editing)cfg.clients=cfg.clients.map(c=>c.id===editing?client:c);else cfg.clients.push(client);await save();editing='';add.textContent=uiLabel('添加');handle.value='';note.value='';dialog.close();render()};const add=button(form,uiLabel('添加'),commit);add.className='vgt-primary';form.onsubmit=e=>{e.preventDefault();add.click()};

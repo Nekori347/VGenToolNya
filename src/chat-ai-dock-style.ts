@@ -13,12 +13,23 @@ export const chatAiLayoutCSS = String.raw`
 [data-nya-chat-ai-layout=compact]{grid-template-columns:minmax(0,1fr) minmax(0,min(300px,44%))}
 [data-nya-chat-ai-layout=compact]>[data-nya-chat-ai-native-aside]{grid-area:1/2}
 [data-nya-chat-ai-layout=compact]>[data-nya-chat-ai-dock]{grid-area:2/1/3/3}
-[data-nya-chat-ai-quote]{display:inline-grid;flex:none;align-self:center;place-items:center;box-sizing:border-box!important;color:#4e7111!important;width:var(--nya-quote-width,26px);height:var(--nya-quote-height,26px);margin:0;padding:0;border:0;border-radius:6px;background:transparent!important;box-shadow:none!important;cursor:pointer;}
-:is(html[data-theme=dark],.str-chat__theme-dark) [data-nya-chat-ai-quote]{color:#a3ce5b!important}
+[data-nya-chat-ai-widened]{width:var(--nya-chat-enhanced-width)!important;max-width:calc(100dvw - 24px)!important}
+.str-chat__message-options:has([data-nya-chat-ai-quote]){translate:var(--nya-quote-pull,0px) 0}
+[data-nya-chat-ai-quote]{display:inline-grid;flex:none;align-self:center;place-items:center;box-sizing:border-box!important;color:#4e7111!important;width:var(--nya-quote-width,26px);height:var(--nya-quote-height,26px);margin:0;padding:0;border:0;border-radius:50%!important;background:transparent!important;box-shadow:none!important;cursor:pointer}
+:is(html[data-theme=dark],.str-chat__theme-dark) [data-nya-chat-ai-quote]{color:#a3ce5b!important;--nya-chat-quote-hover:#17171c;--nya-chat-quote-active:#111116}
 [data-nya-chat-ai-quote] svg{display:block;width:var(--nya-quote-icon,16px);height:var(--nya-quote-icon,16px);pointer-events:none}
-[data-nya-chat-ai-quote]:is(:hover,[aria-pressed=true]){filter:brightness(1.16)}
-[data-nya-chat-ai-quote]:active{filter:brightness(.88)}
-[data-nya-chat-ai-quote]:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+[data-nya-chat-ai-quote]:is(:hover,:focus-visible,[aria-pressed=true]){background:var(--nya-chat-quote-hover,#e8e6ed)!important}
+[data-nya-chat-ai-quote]:active{background:var(--nya-chat-quote-active,#dcd9e3)!important}
+[data-nya-chat-ai-quote]:focus-visible{outline:1px solid currentColor;outline-offset:-1px}
+/* VGen Tooltip uses its native gray/white theme pair, 8px radius/padding,
+   a 6×8 arrow and 10px anchor offset (Floating UI). Scope to the quote action. */
+.nya-chat-action-tooltip{position:fixed;inset:auto;margin:0;overflow:visible;border:0;pointer-events:none;max-width:calc(100vw - 10px);box-sizing:border-box;
+ padding:2px 8px;border-radius:8px;background:var(--theme-GRAY-DARKER,var(--nya-chat-tooltip-bg,#30313b));color:var(--theme-WHITE,var(--nya-chat-tooltip-text,#fbfafc));
+ text-align:center;font-family:var(--nya-ui-font);font-size:calc(12px * var(--nya-ui-scale,1));font-weight:400;line-height:var(--nya-ui-line-height,1.35)}
+.nya-chat-action-tooltip[data-nya-dark]{--nya-chat-tooltip-bg:#fbfafc;--nya-chat-tooltip-text:#252531}
+.nya-chat-action-tooltip::after{content:"";position:absolute;inset-inline-start:auto;left:var(--nya-chat-tooltip-arrow,50%);transform:translateX(-50%);
+ width:8px;height:6px;background:inherit;bottom:-5px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.nya-chat-action-tooltip[data-nya-placement=bottom]::after{bottom:auto;top:-5px;clip-path:polygon(50% 0,100% 100%,0 100%)}
 
 `;
 

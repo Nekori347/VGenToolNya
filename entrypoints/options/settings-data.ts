@@ -1,5 +1,7 @@
+import {blockFeedback,blockText,reviewBlockList,type BlockListReader,type BlockListExecutor} from '../../src/block-list-ui';
+import {blockListByteLimit,blockListFailure,blockListFormat,isNativeBlockListURL,inspectBlockList,inspectBlockListForPreview} from '../../src/block-list-data';
 import type {Config} from '../../src/core';
-import {importData} from '../../src/migration';
+import {importData,legacyImportCanReplace} from '../../src/migration';
 import {inspectUserBackup,userDataFormat} from '../../src/user-data';
 import {importWorkPresetBackup} from '../../src/work-preset-backup';
 import {ui,uiLabel} from '../../src/locale/ui-language';
@@ -16,7 +18,6 @@ type DataSettings={
 };
 
 const copy=(key:string)=>ui('options57.'+key);
-const legacyPresetKeys=['presets','groups','copyPresets','discoveryPresets','globalPresets','vgen-tag-presets-v1','vgen-copy-presets-v1','vgen-discovery-presets-v1','vgen-global-presets-v1'] as const;
 type ImportPlan={kind:'full'|'work'|'legacy';details:string[];allowOverwrite?:boolean;run:(overwrite:boolean)=>Promise<Config>};
 
 async function prepareImport(text:string,config:Config):Promise<ImportPlan>{
@@ -35,10 +36,8 @@ async function prepareImport(text:string,config:Config):Promise<ImportPlan>{
   importWorkPresetBackup(data,config);
   return {kind:'work',details:[],run:async()=>(await rpc('work-presets-import',{text})).config};
  }
- // Keep this test aligned with the legacy overwrite branch in background.ts.
- const contents=data?.payload||data;
  await importData(config,text);
- const allowOverwrite=legacyPresetKeys.some(key=>Object.hasOwn(contents||{},key));
+ const allowOverwrite=await legacyImportCanReplace(text);
  return {kind:'legacy',allowOverwrite,details:[],run:overwrite=>rpc('data-import-legacy',{text,overwrite:allowOverwrite&&overwrite})};
 }
 
@@ -84,13 +83,15 @@ function importControl(parent:HTMLElement,deps:DataSettings){
   const cancel=button(controls,ui('common.cancel'),()=>modal.close());
   let busy=false;
   modal.oncancel=e=>{if(busy)e.preventDefault()};
-  button(controls,copy('item.importData'),async()=>{
-   busy=true;cancel.disabled=true;for(const mode of modes)mode.disabled=true;
+  const submit=button(controls,copy('item.importData'),async()=>{
+   if(busy)return;
+   busy=true;submit.disabled=true;cancel.disabled=true;for(const mode of modes)mode.disabled=true;
    feedback.hidden=true;
    try{deps.apply(await plan.run(overwrite));modal.close()}
    catch(error){feedback.textContent=settingsError(error);feedback.hidden=false}
-   finally{busy=false;cancel.disabled=false;for(const mode of modes)mode.disabled=false}
-  }).classList.add('sf-primary');
+   finally{busy=false;submit.disabled=false;cancel.disabled=false;for(const mode of modes)mode.disabled=false}
+  });
+  submit.classList.add('sf-primary');
   if(!modal.open)modal.showModal();
   cancel.focus();
  };
@@ -100,15 +101,55 @@ function importControl(parent:HTMLElement,deps:DataSettings){
   control.disabled=true;
   try{
    const text=(await file.text()).replace(/^\uFEFF/,'');
+   const value=JSON.parse(text);
+   if(value?.format===blockListFormat){if(file.size>blockListByteLimit)throw Error(blockText('largeFile'));await reviewBlockList(parent,value,runBlockList);return}
+   if(value?.format===userDataFormat&&value.blockList!==undefined){
+    const plan=await prepareImport(text,await rpc('load')),restore=plan.run;
+    let block:ReturnType<typeof inspectBlockListForPreview>|undefined;
+    try{block=inspectBlockListForPreview(value.blockList)}catch{}
+    if(block){
+     const verified=block;
+     plan.details.push(blockText('title')+': '+(verified.file.identities.length+verified.invalid.length)+'. '+blockText('verify'));
+     plan.run=async overwrite=>{
+      const restored=await restore(overwrite);
+      try{await reviewBlockList(parent,value.blockList,runBlockList)}
+      catch(error){deps.report(error)}
+      return restored;
+     };
+    }
+    open(plan);return;
+   }
    open(await prepareImport(text,await rpc('load')));
   }catch(error){deps.report(new Error(settingsError(error)))}
   finally{control.disabled=false}
  };
 }
 
+const blockCommand=async(payload:Record<string,unknown>)=>{
+ const tabs=await chrome.tabs.query({url:'https://vgen.co/settings*'});
+ const eligible=tabs.filter(t=>t.id!==undefined&&isNativeBlockListURL(t.url??''));
+ if(eligible.length!==1)throw Error('unavailable');
+ const r=await chrome.tabs.sendMessage(eligible[0].id!,payload,{frameId:0});
+ if(!r?.ok)throw Error(blockListFailure(r?.reason));
+ return r.value;
+};
+const readBlockList:BlockListReader=async()=>{
+ let value:any;
+ try{value=await blockCommand({type:'block-list-read'})}catch(error){throw Error(blockFeedback(error))}
+ if(value.scope!=='complete')throw Error(blockText('fullRequired'));
+ return {list:inspectBlockList(value.list),unresolved:value.unresolved,pagination:value.pagination,scope:'complete'};
+};
+const runBlockList:BlockListExecutor=async({kind,...payload})=>blockCommand({type:'block-list-'+kind,...payload});
 function dataManagement(parent:HTMLElement,deps:DataSettings){
  const backup=deps.section(parent,copy('group.backup'));backup.classList.add('sf-resource-block');
- action(backup,'exportData',copy('item.exportData'),async()=>deps.download('VGenToolNya-data.json',await rpc('data-export')));
+ const includeLabel=el('label','',backup),include=el('input','',includeLabel) as HTMLInputElement;
+ include.type='checkbox';el('span',blockText('include'),includeLabel);
+ action(backup,'exportData',copy('item.exportData'),async()=>{
+  const block=include.checked?await readBlockList():undefined;
+  if(block&&(block.scope!=='complete'||block.pagination||block.unresolved))throw Error(blockText('fullRequired'));
+  const data=await rpc('data-export');
+  deps.download('VGenToolNya-data.json',block?{...data,blockList:{...block.list,scope:'complete'}}:data);
+ });
  importControl(backup,deps);
 
  const records=deps.section(parent,copy('group.records'));records.id='message-records';records.tabIndex=-1;

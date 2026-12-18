@@ -5,3 +5,5 @@ import type {applyNativeProfileOpen} from './trusted-native-profile-runner';
 // closed functions, including their helpers. Source-only tests cannot inject.
 export const trustedNativeWork=async (_:TrustedWorkWrite):Promise<NativeWorkResult>=>{throw Error('Build required')};
 export const trustedNativeProfile:typeof applyNativeProfileOpen=async ()=>{throw Error('Build required')};
+
+export const trustedNativeBlockList:typeof import('./trusted-native-block-list').executeNativeBlockList=async ()=>{throw Error('Build required')};

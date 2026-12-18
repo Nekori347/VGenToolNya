@@ -5,10 +5,8 @@ import {registerIconMarkup,setIcon} from './icons';
 // Public profile route /[username]/[tab]. The dashboard's /creator/portfolio
 // link manages works and must never be used as a visitor-facing link.
 const sidebar=':is([class*="CreatorSidebar__Container"],.vg__sc-2e1ee798-0)';
-const entry=sidebar+' .upper > .buttons > a.left.buttonLink:has(.profileLinkButton) + button.right';
-function portfolioUrl(native:HTMLButtonElement){
- const link=native.previousElementSibling;
- if(!native.matches(entry)||!(link instanceof HTMLAnchorElement))return;
+const entry=sidebar+' .upper > .buttons > a.left.buttonLink:not([data-nya-portfolio-open]):has(.profileLinkButton)';
+function portfolioUrl(link:HTMLAnchorElement){
  const raw=link.getAttribute('href');if(!raw)return;
  try{
   const url=new URL(raw,location.href);
@@ -24,7 +22,16 @@ registerIconMarkup({copyPublicPortfolio:`<svg xmlns="http://www.w3.org/2000/svg"
 </svg>`});
 
 export const creatorCopyCss=`
- ${sidebar} .upper .buttons > a.left:has(+ button.right + [data-nya-portfolio-copy]){min-width:0}
+ ${sidebar} .upper > .buttons:has(> a[data-nya-portfolio-open]){--nya-portfolio-open-inset:.5rem;inline-size:calc(100% + var(--nya-portfolio-open-inset))}
+ ${sidebar} .upper .buttons > a.left:has(+ [data-nya-portfolio-open]){min-width:0;margin-right:0;margin-inline-end:0;flex:1 1 auto}
+ ${sidebar} .upper .buttons > a.left:has(+ [data-nya-portfolio-open]) .profileLinkButton{border-start-end-radius:0;border-end-end-radius:0;box-sizing:border-box;column-gap:.25rem;padding-inline:.35rem}
+ ${sidebar} .upper .buttons > a.left:has(+ [data-nya-portfolio-open]) .profileLinkButton > .spacer{display:none}
+ ${sidebar} .upper .buttons > a.left:has(+ [data-nya-portfolio-open]) .profileLinkButton .text{min-width:0;font-size:.875em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ ${sidebar} .upper .buttons > a[data-nya-portfolio-open]{position:relative;display:flex;align-items:stretch;box-sizing:border-box;flex:0 0 calc(2rem + var(--nya-portfolio-open-inset));min-width:0;inline-size:calc(2rem + var(--nya-portfolio-open-inset));height:2.25rem;margin-inline-end:.5rem;text-decoration:none}
+ a[data-nya-portfolio-open] > .profileLinkButton{display:grid;place-items:center;width:100%;height:100%;min-width:0;box-sizing:border-box;padding:0;border-start-start-radius:0;border-end-start-radius:0}
+ a[data-nya-portfolio-open] > .profileLinkButton::before{content:"";position:absolute;inset-block:23%;inset-inline-start:0;width:1px;background:currentColor;opacity:.28;pointer-events:none;z-index:1}
+ a[data-nya-portfolio-open]:focus-visible > .profileLinkButton{outline:2px solid currentColor;outline-offset:-3px}
+ a[data-nya-portfolio-open] svg{width:1.16rem;height:1.16rem}
  ${sidebar} .upper .buttons > button.right:has(+ [data-nya-portfolio-copy]){border-radius:999px 0 0 999px}
  button[data-nya-portfolio-copy]{position:relative;display:grid;place-items:center;box-sizing:border-box;flex:0 0 2.25rem;height:2.25rem;width:2.25rem;padding:0;border:0;border-radius:0 999px 999px 0;cursor:pointer;
  color:var(--theme-BLACK,currentColor);background:var(--theme-BLACK-LIGHTEST-0,color-mix(in srgb,currentColor 8%,transparent));transition:background-color .4s}
@@ -37,9 +44,27 @@ export const creatorCopyCss=`
 
 // Keep the original button and React event path in place. Only the adjacent
 // right half belongs to the extension. Never wrap or clone native controls.
-export function creatorCopy(caption:(key:string)=>string){
+export function creatorCopy(caption:(key:string)=>string,portfolioCaption:()=>string){
+ const navigation=new Map<HTMLAnchorElement,ReturnType<typeof mountNavigation>>();
+ function mountNavigation(native:HTMLAnchorElement){
+  const link=protectOwnUI(document.createElement('a'));
+  link.dataset.nya='';link.dataset.nyaPortfolioOpen='';
+  link.rel='noopener';link.className='left buttonLink';native.after(link);
+  const face=document.createElement('span');face.setAttribute('aria-hidden','true');
+  const tip=anchoredTooltip(link,document.body);
+  function paint(href:string){
+   if(link.href!==href)link.href=href;
+   link.target=native.target||'_self';
+   const caption=portfolioCaption(),plain=caption.replace('\n',' / ');
+   const nativeFace=native.querySelector<HTMLElement>('.profileLinkButton');
+   if(nativeFace&&face.className!==nativeFace.className)face.className=nativeFace.className;
+   if(link.getAttribute('aria-label')!==plain){setIcon(link,'image',plain);face.replaceChildren(...link.childNodes);link.append(face);link.removeAttribute('title')}
+   tip.set(caption);
+  }
+  return {link,paint,dispose(){tip.dispose();link.remove()}};
+ }
  const live=new Map<HTMLButtonElement,ReturnType<typeof mount>>();
- function mount(native:HTMLButtonElement){
+ function mount(native:HTMLButtonElement,profile:HTMLAnchorElement){
   const button=protectOwnUI(document.createElement('button'));
   button.type='button';button.dataset.nya='';button.dataset.nyaPortfolioCopy='';
   native.after(button);
@@ -62,7 +87,7 @@ export function creatorCopy(caption:(key:string)=>string){
   button.addEventListener('click',async event=>{
    event.preventDefault();event.stopPropagation();
    if(!event.isTrusted||native.disabled||native.nextElementSibling!==button)return;
-   const url=portfolioUrl(native);if(!url)return;
+   const url=portfolioUrl(profile);if(!url)return;
    clearTimeout(timer);
    try{await navigator.clipboard.writeText(url);state='copied'}
    catch{state='failed'}
@@ -71,24 +96,35 @@ export function creatorCopy(caption:(key:string)=>string){
    timer=window.setTimeout(()=>{state='portfolio';paint();if(!tip.active())tip.hide()},1200);
   });
   paint();
-  return {button,paint,dispose(){
+  return {button,profile,paint,dispose(){
    clearTimeout(timer);tip.dispose();homeTip?.dispose();button.remove();
    if(ownLabel)native.removeAttribute('aria-label');
   }};
  }
- const observeLink=new MutationObserver(()=>sync(true));
- function sync(enabled:boolean){
+ let copyEnabled=false;
+ const observeLink=new MutationObserver(()=>sync(copyEnabled));
+ function sync(enabled:boolean,active=true){
+  copyEnabled=enabled;
   observeLink.disconnect();
-  if(enabled)for(const row of document.querySelectorAll(sidebar+' .upper > .buttons')){
+  if(active)for(const row of document.querySelectorAll(sidebar+' .upper > .buttons')){
    observeLink.observe(row,{subtree:true,attributes:true,attributeFilter:['href','disabled']});
   }
+  for(const [profile,item] of navigation){
+   if(!active||!profile.isConnected||!profile.matches(entry)||profile.nextElementSibling!==item.link||!portfolioUrl(profile)){item.dispose();navigation.delete(profile)}
+  }
+  if(active)for(const profile of document.querySelectorAll<HTMLAnchorElement>(entry)){
+   const url=portfolioUrl(profile);if(!url)continue;
+   const item=navigation.get(profile)??mountNavigation(profile);
+   navigation.set(profile,item);item.paint(url);
+  }
   for(const [native,item] of live){
-   if(!enabled||!native.isConnected||native.nextElementSibling!==item.button||!portfolioUrl(native)){
+   if(!enabled||!native.isConnected||native.nextElementSibling!==item.button||!portfolioUrl(item.profile)||native.previousElementSibling!==navigation.get(item.profile)?.link){
     item.dispose();live.delete(native);
    }else item.paint();
   }
-  if(enabled)for(const native of document.querySelectorAll<HTMLButtonElement>(entry)){
-   if(!live.has(native)&&portfolioUrl(native))live.set(native,mount(native));
+  if(active&&enabled)for(const [profile,{link}] of navigation){
+   const native=link.nextElementSibling;
+   if(native instanceof HTMLButtonElement&&native.matches('button.right')&&!live.has(native))live.set(native,mount(native,profile));
   }
  }
  function changed(record:MutationRecord){

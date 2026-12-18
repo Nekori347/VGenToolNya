@@ -12,6 +12,8 @@ type Dependencies = {
  loadJournal():Promise<InstallJournal|null>;
  saveJournal(value:InstallJournal|null):Promise<void>;
  probe(path:string,bytes:Uint8Array):Promise<boolean>;
+ verifyRuntime?(expectedVersion:string):Promise<boolean>;
+ commitInstallation?(version:string):Promise<void>;
  expectedExtensionId?:string;
  progress?(stage:string,finished:number,total:number):void;
 };
@@ -128,6 +130,47 @@ async function putAt(dir:FileSystemDirectoryHandle,path:string,data:Uint8Array,n
 }
 async function deleteAt(dir:FileSystemDirectoryHandle,path:string){
  const parent=await getParent(dir,path);if(parent)await parent.root.removeEntry(parent.name);
+}
+
+/** Inspects only the previously authorized folder, without acquiring grants,
+ * writing probes, fetching proof, or returning paths or file contents. */
+export type AuthorizedInstallState={state:'permission'|'wrong-folder'|'incomplete'|'match'|'reload'|'older';version?:string};
+export async function inspectAuthorizedInstall(
+ dir:FileSystemDirectoryHandle&{queryPermission(descriptor:{mode:'read'}):Promise<Permission>},
+ runningVersion:string,expectedId:string,
+):Promise<AuthorizedInstallState>{
+ try{if(await dir.queryPermission({mode:'read'})!=='granted')return {state:'permission'}}
+ catch{return {state:'permission'}}
+ try{
+  const manifest=await entry(dir,manifestPath);
+  if(!manifest)return {state:'wrong-folder'};
+  if((await manifest.getFile()).size>128*1024)return {state:'incomplete'};
+  const bytes=await getBytes(manifest);
+  const {id,version}=await manifestInfo(bytes);
+  if(id!==expectedId)return {state:'wrong-folder'};
+  const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  const required=new Set<unknown>(['options.html','build-info.json',m.background?.service_worker]);
+  for(const value of Object.values(m.icons??{}))required.add(value);
+  for(const script of Array.isArray(m.content_scripts)?m.content_scripts:[]){
+   for(const kind of ['js','css'])for(const value of Array.isArray(script?.[kind])?script[kind]:[])required.add(value);
+  }
+  for(const rule of Array.isArray(m.web_accessible_resources)?m.web_accessible_resources:[]){
+   for(const value of Array.isArray(rule?.resources)?rule.resources:[])if(typeof value==='string'&&!value.includes('*'))required.add(value);
+  }
+  if(required.size>256)return {state:'incomplete',version};
+  for(const path of required){
+   if(typeof path!=='string'||!safePath(path))return {state:'incomplete',version};
+   const file=await entry(dir,path);
+   if(!file||(await file.getFile()).size===0)return {state:'incomplete',version};
+  }
+  const build=await entry(dir,'build-info.json');
+  if(!build||(await build.getFile()).size>128*1024)return {state:'incomplete',version};
+  const packed=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await getBytes(build)));
+  if(packed.manifestVersion!==version)return {state:'incomplete',version};
+  return {state:runningVersion===version?'match':later(runningVersion,version)?'reload':'older',version};
+ }catch(e){
+  return {state:code(e)==='NotAllowedError'||code(e)==='SecurityError'?'permission':'incomplete'};
+ }
 }
 
 let localLock=false;
@@ -316,7 +359,11 @@ export function createReleaseInstaller(deps:Dependencies){
    checkRuntimeVersion(runtimeVersion);
    await validateDirectory(dir,journal.target,runtimeVersion);
    for(const n of Object.keys(journal.current))if(!claim(journal.target,n)&&await entry(dir,n))fail('update-install-unexpected-change');
-   await deps.saveJournal(null);
+   // A successful write and a matching manifest do not prove the replacement
+   // worker actually started; retain the journal until the worker replies.
+   if(deps.verifyRuntime&&!await deps.verifyRuntime(runtimeVersion))fail('update-install-worker-unavailable');
+   if(deps.commitInstallation)await deps.commitInstallation(runtimeVersion);
+   else await deps.saveJournal(null);
    return true;
   });
  }

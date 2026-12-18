@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import test from 'node:test';
-import {createReleaseInstaller} from '../src/release-install-fs.ts';
+import {createReleaseInstaller,inspectAuthorizedInstall} from '../src/release-install-fs.ts';
 
 const bytes=value=>new TextEncoder().encode(value);
 const old='0.3.0.89',next='0.3.0.90';
@@ -21,7 +21,7 @@ function mockDisk(initial){
  const blocked=()=>{if(state.permission!=='granted')throw domError('NotAllowedError');};
  const root=(prefix)=>({
   kind:'directory',name:prefix.split('/').at(-1),
-  queryPermission:async({mode})=>{assert.equal(mode,'readwrite');return state.permission;},
+  queryPermission:async({mode})=>{assert(['read','readwrite'].includes(mode));return state.permission;},
   requestPermission:async()=>assert.fail('must not ask OS permission itself'),
   getDirectoryHandle:async(n,{create=false}={})=>{
    const p=join(prefix,n);if(files.has(p))throw domError('TypeMismatchError');
@@ -198,3 +198,53 @@ test('obsolete deletion failure restores the prior manifest and all old files, w
  assert.deepEqual([...d.files].sort(),[...pre].sort());
  assert.equal(fixture.saved,null);
 });
+test('disk and manifest success retain the backup until the replacement worker actually responds',async()=>{
+ const before=base(),after=upgrade(),d=mockDisk(before);
+ let persisted=null,replyVersion=old,receipt=null,failCommit=true;
+ const updater=createReleaseInstaller({
+  loadJournal:async()=>structuredClone(persisted),
+  saveJournal:async value=>{persisted=structuredClone(value);},
+  probe:async (path,token)=>Buffer.from(d.files.get(path)??[]).equals(Buffer.from(token)),
+  verifyRuntime:async version=>replyVersion===version,
+  commitInstallation:async version=>{
+   if(failCommit)throw Error('update-storage');
+   receipt=version;persisted=null;
+  },
+ });
+ await launch(updater,d,before,after);
+ assert.equal((await updater.inspectRecovery(d.dir)).diskVersion,next);
+ await assert.rejects(()=>updater.complete(d.dir,next),/worker-unavailable/);
+ assert.equal(persisted.phase,'installed');
+ assert.equal(receipt,null);
+ replyVersion=next;
+ await assert.rejects(()=>updater.complete(d.dir,next),/update-storage/);
+ assert.equal(persisted.phase,'installed');
+ failCommit=false;
+ assert.equal(await updater.complete(d.dir,next),true);
+ assert.equal(receipt,next);
+ assert.equal(persisted,null);
+});
+
+test('authorized directory diagnosis separates missing entries, disk versions, wrong folders and permission without any write',async()=>{
+ const key='MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQc=';
+ const id=createHash('sha256').update(Buffer.from(key,'base64')).digest('hex').slice(0,32).replace(/./g,h=>String.fromCharCode(97+parseInt(h,16)));
+ const disk=mockDisk(material({
+  'manifest.json':JSON.stringify({manifest_version:3,version:next,key,background:{service_worker:'background.js'},content_scripts:[{js:['content-scripts/content.js']}]}),
+  'build-info.json':JSON.stringify({manifestVersion:next}),
+  'background.js':'new source',
+  'content-scripts/content.js':'current script',
+  'options.html':'<html></html>',
+ }));
+ assert.deepEqual(await inspectAuthorizedInstall(disk.dir,old,id),{state:'reload',version:next});
+ assert.deepEqual(await inspectAuthorizedInstall(disk.dir,next,id),{state:'match',version:next});
+ assert.deepEqual(await inspectAuthorizedInstall(disk.dir,'0.3.0.91',id),{state:'older',version:next});
+ assert.deepEqual(await inspectAuthorizedInstall(disk.dir,next,'unknown'),{state:'wrong-folder'});
+ disk.files.delete('background.js');
+ assert.deepEqual(await inspectAuthorizedInstall(disk.dir,old,id),{state:'incomplete',version:next});
+ disk.files.delete('manifest.json');
+ assert.deepEqual(await inspectAuthorizedInstall(disk.dir,old,id),{state:'wrong-folder'});
+ disk.state.permission='prompt';
+ assert.deepEqual(await inspectAuthorizedInstall(disk.dir,old,id),{state:'permission'});
+ assert.equal(disk.actions.length,0);
+});
+

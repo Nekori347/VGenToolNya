@@ -1,9 +1,11 @@
 import {parseNativeChatWrite,applyNativeChatWrite,type NativeChatWriteResult} from './native-chat-write';
 import {checkedTrustedWorkWrite,type NativeWorkResult} from './trusted-native-work';
 import {parseNativeProfileOpen,isProfileChatResult} from './trusted-native-profile-runner';
-import {trustedNativeWork,trustedNativeProfile} from './trusted-native-executors';
+import {createBlockListSessions,parseBlockListSessionRequest} from './block-list-session';
+import {isNativeBlockListURL} from './block-list-data';
+import {trustedNativeWork,trustedNativeProfile,trustedNativeBlockList} from './trusted-native-executors';
 
-const nativeCommands=new Set(['native-chat-write','native-work-write','native-profile-chat-open']);
+const nativeCommands=new Set(['native-chat-write','native-work-write','native-profile-chat-open','native-block-list']);
 export const isTrustedNativeWrite=(value:unknown)=>typeof value==='string'&&nativeCommands.has(value);
 export function trustedVGenDocument(sender:chrome.runtime.MessageSender){
  if(sender.id!==chrome.runtime.id||sender.frameId!==0||!Number.isSafeInteger(sender.tab?.id)||
@@ -20,6 +22,7 @@ function safeWorkResult(result:unknown,group:boolean):result is NativeWorkResult
   Array.isArray(value.skipped)&&value.skipped.length<=24&&value.skipped.every(row=>workFields.has(row?.field)&&typeof row.reason==='string'&&row.reason.length<=160);
 }
 export function registerTrustedNativeWriteWorker(){
+ const blockSessions=createBlockListSessions();
  const queue=new Map<string,Promise<unknown>>();
  chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   if(!isTrustedNativeWrite(message?.type))return;
@@ -53,6 +56,13 @@ export function registerTrustedNativeWriteWorker(){
     if(!safeWorkResult(result,command.kind==='global'))throw Error('Invalid native result');
     return typeof result==='string'?result:{applied:[...result.applied],skipped:result.skipped.map(({field,reason})=>({field,reason}))};
    };
+  }else if(message.type==='native-block-list'){
+   const command=parseBlockListSessionRequest(message.payload),context=message.context;
+   if(!command||typeof context!=='string'||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(context)||
+    (command.kind!=='cancel'&&!isNativeBlockListURL(sender.url??''))){fail();return}
+   const scope=JSON.stringify([target.documentIds[0],context]);
+   void blockSessions.dispatch(scope,command,op=>run(trustedNativeBlockList,op)).then(value=>reply({ok:true,value}),fail);
+   return true;
   }else{
    const command=parseNativeProfileOpen(message.payload);
    if(!command){fail();return}

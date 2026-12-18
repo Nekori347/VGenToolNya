@@ -1,26 +1,46 @@
+import {chunkFactoryCode,chunkImportBinding,findUniqueChunkModule,replaceChunkModuleFactory} from './site-chunk-modules';
+
 export type ClientRating={id:string;percent:number;count:number};
 export type NegativeReview={id:string;text:string;date:string;service:string;reasons:string[]};
 type Transport=(path:string)=>Promise<{status:number;body:any}>;
-type Reader={get:Transport;size:number;basic?:(role:string,minimum:string)=>boolean};
+type Reader={get:Transport;size:number};
 let source:Reader;
 export function nativeClientReviewReader(){return source}
-// Capture the GET function and page size imported by VGen's own client review modal.
-// No session credentials, synthetic clicks or access to the separate artist review endpoint.
-export function tapClientReviewChunk(record:any[]){
- const idx=record.indexOf(408225,1);if(idx<1)return record;
- let n=idx+1;while(typeof record[n]==='number')n++;
- const f=record[n];if(typeof f!=='function')return record;
- const str=Function.prototype.toString.call(f);
- if(!['ClientReviewsModal__Container','/discoverability/reviews/client/','clientUserID','REVIEW_PAGE_SIZE','442474','880683'].every(k=>str.includes(k)))return record;
- const copy=record.slice();copy[n]=function(ctx:any,...rest:any[]){
-  const result=f.call(this,ctx,...rest);
-  try{const get=ctx.i(442474).f,size=ctx.i(880683).U.REVIEW_PAGE_SIZE;
-   if(typeof get==='function'&&Number.isInteger(size)&&size>0&&size<=100){
-    let basic:Reader['basic'];try{basic=ctx.i(111406).f}catch{}
-    source={get,size,basic:typeof basic==='function'?basic:undefined};
-   }
-  }catch{}return result;
- };return copy;
+function reviewImports(factory:Function){
+ const src=chunkFactoryCode(factory);
+ if(!['ClientReviewsModal__Container','clientUserID','REVIEW_PAGE_SIZE','/discoverability/reviews/client/'].every(s=>src.includes(s)))return;
+ const calls=[...src.matchAll(/\(\s*0\s*,\s*([\w$]+)\.f\s*\)\s*\(\s*["'\x60]\/discoverability\/reviews\/client\//g)];
+ const lengths=new Set([...src.matchAll(/([\w$]+)\.U\.REVIEW_PAGE_SIZE/g)].map(m=>m[1]));
+ if(calls.length!==1||lengths.size!==1)return;
+ const getId=chunkImportBinding(src,calls[0][1]),pageId=chunkImportBinding(src,[...lengths][0]);
+ if(getId!==undefined&&pageId!==undefined&&getId!==pageId)return {getId,pageId};
+}
+const hooked=new WeakMap<Function,Function>();
+// Retain only the two imports VGen's own modal uses. Observe native registration;
+// do not load any module especially for the extension.
+export function tapClientReviewChunk(record:unknown[]){
+ const slot=findUniqueChunkModule(record,({factory})=>!!reviewImports(factory));
+ if(!slot)return record;
+ const {factory}=slot,{getId,pageId}=reviewImports(factory)!;
+ let hook=hooked.get(factory);
+ if(!hook){
+  hook=function(this:any,context:any,...rest:any[]){
+   let get:Transport|undefined,size:number|undefined;
+   const result=factory.call(this,new Proxy(context,{get(base,key){
+    if(key==='i')return (id:number,...args:any[])=>{
+     const value=base.i(id,...args);
+     if(id===getId&&typeof value?.f==='function')get=value.f;
+     else if(id===pageId&&Number.isInteger(value?.U?.REVIEW_PAGE_SIZE)){size=value.U.REVIEW_PAGE_SIZE}
+     return value;
+    };
+    const value=Reflect.get(base,key);return typeof value==='function'?value.bind(base):value;
+   }}),...rest);
+   if(get&&size&&size<=100&&size>0)source={get,size};
+   return result;
+  };
+  hooked.set(factory,hook);
+ }
+ return replaceChunkModuleFactory(record,slot,hook);
 }
 export function clientRating(user:any):ClientRating|undefined{
  const {totalReviews:count,percentagePositive:percent}=user?.clientReviewStats??{};

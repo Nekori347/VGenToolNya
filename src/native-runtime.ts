@@ -1,3 +1,6 @@
+import {installHomeFeedStats} from './home-feed-stats';
+import {installBrowseReader} from './browse-reader';
+import {bulkDraft,bulkSelector} from './bulk-work-tags';
 import {trustedWorkIdentity} from './trusted-native-work';
 import {installReviewDraftScope} from './review-ai-identity';
 import {installDeliveryDraftFacts} from './native-delivery-draft';
@@ -31,6 +34,7 @@ export function installNative(){
  installNativeAttachmentReader(document);installReviewDraftScope(document);installDeliveryDraftFacts(document);installScopeDraftFacts(document);
  const clientReviewSignals=installClientReviewSignals(document);
  const configurePortfolio=installPortfolioAdapter();
+ const configureHomeFeed=installHomeFeedStats();
  const uploads=installUploadStatus();
  const notificationDrawer=createNotificationDrawer(),notificationBadge=createNotificationBadge(document);
  const languageGuard=installChatLanguageGuard(document,root=>{
@@ -40,6 +44,7 @@ export function installNative(){
  const orderTranslation=installOrderAnswerTranslation(document,field=>reactValue(field,'commissionID'),field=>
   !!(reactValue(field,'store')??reactValue(document.querySelector('[class*="Navbar__"],[class*="NavBar__"],[class*="Header__"]'),'store'))?.getState?.()?.session?.userID);
  const displayMoney=installDisplayMoney(document);
+ installBrowseReader(document);
  installNativeDisplayCurrency(document);
  for(const event of ['nya-route','popstate','pagehide'])window.addEventListener(event,()=>{languageGuard.reset();orderTranslation.reset();if(event!=='pagehide'){orderTranslation.schedule();displayMoney.schedule()}});
  let cfg={
@@ -197,6 +202,32 @@ export function installNative(){
    if(cfg.modules.showcase&&cfg.autoCollapseDiscovery)a.collapseDiscovery();
    snapshots.set((surface as HTMLElement).dataset.nyaField,a.read({includeDiscovery:true,includeDiscoverySchema:true,includeProperties:true}));
   }
+  if(cfg.modules.showcase)for(const body of document.querySelectorAll<HTMLElement>(bulkSelector)){
+   const draft=bulkDraft(body);if(!draft)continue;
+   workSurfaces.add(body);
+   const {account,ids,kind}=draft,key=JSON.stringify([account,ids,kind]);
+   let identity=workIdentity.get(body);
+   if(!identity||identity.key!==key){
+    if(body.dataset.nyaField){fields.delete(body.dataset.nyaField);delete body.dataset.nyaField}
+    identity={key,epoch:++workEpoch,stamp:crypto.randomUUID()};workIdentity.set(body,identity);
+   }
+   const {epoch,stamp}=identity;
+   body.dataset.nyaWorkStamp=stamp;
+   if(!observedWorkSurfaces.has(body)){
+    const observer=new MutationObserver(records=>{
+     if(records.some(r=>[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&!n.matches('[data-nya]'))))workValueChanged();
+    });
+    observer.observe(body,{childList:true,subtree:true});
+    const stop=observeNativeWorkValues(body,body,workValueChanged);
+    observedWorkSurfaces.set(body,{discovery:body,dispose:()=>{observer.disconnect();stop()}});
+   }
+   bind(body,kind,{read:()=>bulkDraft(body)?.value??draft.value},{bulk:true,scope:()=>body.dataset.nyaField,epoch:()=>epoch,
+    writeIdentity:()=>({account,showcaseId:'',stamp,bulk:{ids,before:draft.value}}),
+    limit:()=>draft.kind==='tags'?draft.limit:undefined,schema:()=>draft.kind==='discovery'?draft.schema:[]});
+  }
+  for(const [id,f] of fields)if(f.bulk&&!workSurfaces.has(f.element)){
+   delete f.element.dataset.nyaField;delete f.element.dataset.nyaKind;delete f.element.dataset.nyaWorkStamp;fields.delete(id);
+  }
   for(const [surface,{dispose}] of observedWorkSurfaces)if(!workSurfaces.has(surface)){dispose();observedWorkSurfaces.delete(surface)}
   for(const [store,dispose] of observedWorkStores)if(!workStores.has(store)){dispose();observedWorkStores.delete(store)}
   return cfg.modules.showcase?[...fields].map(([id,f])=>{
@@ -207,7 +238,7 @@ export function installNative(){
    else if(f.kind==='discovery')value=JSON.stringify(snapshot.discoveryValues);
    else if(f.kind==='tags')value=JSON.stringify(snapshot.tags);
    else value=f.kind==='title'?snapshot.title:snapshot.description;
-   return {id,kind:f.kind,value,schema:f.kind==='discovery'?(snapshot?.discoverySchema??f.schema?.()??[]):[],limit:f.kind==='tags'?snapshot?.tagLimit??f.limit?.():undefined,scope,epoch:f.epoch?.(),writeIdentity:f.writeIdentity?.()};
+   return {id,bulk:f.bulk,kind:f.kind,value,schema:f.kind==='discovery'?(snapshot?.discoverySchema??f.schema?.()??[]):[],limit:f.kind==='tags'?snapshot?.tagLimit??f.limit?.():undefined,scope,epoch:f.epoch?.(),writeIdentity:f.writeIdentity?.()};
   }):[];
  };
  const refreshChat=()=>{
@@ -291,9 +322,10 @@ export function installNative(){
      break;
     }
     case 'display-currency':displayMoney.configure(value);result=true;break;
-    case 'config':if(value?.uploadStatus){uploads.configure(value.uploadStatus);hooks.configureUpload(value.uploadStatus.enabled)}if(value?.clientReviews)clientReviewSignals.configure(value.clientReviews);if(value?.notificationUI){notificationDrawer.configure(value.notificationUI);notificationBadge.configure(value.notificationUI)}if(value?.portfolio)configurePortfolio(value.portfolio);if(value?.orderTranslation)orderTranslation.configure(value.orderTranslation);if(value?.chatLanguage)languageGuard.configure(value.chatLanguage);if(value?.keepUnread===false)confirmedResponses.clear();cfg={...cfg,...value,modules:{...cfg.modules,...value.modules},labels:{...cfg.labels,...value.labels}};gate.configure({enabled:cfg.keepUnread,resumeStartup:initialReadConfig});initialReadConfig=false;if(typeof value?.modules?.chatJump==='boolean')initialChatPosition.configure(cfg.modules.chatJump);syncMonitor();result=gate.enabled;break;
+    case 'config':configureHomeFeed(value?.homeFeedStats??undefined);if(value?.uploadStatus){uploads.configure(value.uploadStatus);hooks.configureUpload(value.uploadStatus.enabled)}if(value?.clientReviews)clientReviewSignals.configure(value.clientReviews);if(value?.notificationUI){notificationDrawer.configure(value.notificationUI);notificationBadge.configure(value.notificationUI)}if(value?.portfolio)configurePortfolio(value.portfolio);if(value?.orderTranslation)orderTranslation.configure(value.orderTranslation);if(value?.chatLanguage)languageGuard.configure(value.chatLanguage);if(value?.keepUnread===false)confirmedResponses.clear();cfg={...cfg,...value,modules:{...cfg.modules,...value.modules},labels:{...cfg.labels,...value.labels}};gate.configure({enabled:cfg.keepUnread,resumeStartup:initialReadConfig});initialReadConfig=false;if(typeof value?.modules?.chatJump==='boolean')initialChatPosition.configure(cfg.modules.chatJump);syncMonitor();result=gate.enabled;break;
     case 'work-presets-context':{
      const f=field!==undefined?fields.get(field):Array.from(fields.values()).find(value=>value.kind==='global'&&value.element.isConnected&&value.element.getClientRects().length);
+     if(f?.bulk&&f.element.isConnected){result={discoverySchema:f.schema(),tagLimit:f.limit()};break}
      if(field!==undefined&&(!f?.element.isConnected||f.kind!=='global'))throw Error('unavailable');
      const native=f?.work?.(), read=native&&native.store;
      result=await presetResources(read,native?.metadata??{},value===true,value!=='schema');break;

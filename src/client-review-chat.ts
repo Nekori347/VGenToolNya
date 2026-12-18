@@ -1,3 +1,4 @@
+import {chunkContextName,chunkFactoryCode,chunkImportBinding,findUniqueChunkModule,replaceChunkModuleFactory} from './site-chunk-modules';
 import {clientRating,type ClientRating} from './client-review-data';
 
 type RoleCheck=(role:string,minimum:string)=>boolean;
@@ -63,26 +64,63 @@ export function observeChatReviewQuery(original:Query,roles:()=>RoleCheck|undefi
   return original.call(this,arg,api,options,watch)
  };
 }
-const matchesQuery=(fn:Function)=>['chatPartnerID','/user/blocks/','/commission/all/','/discoverability/reviews/client/','clientReviewStats'].every(k=>Function.prototype.toString.call(fn).includes(k));
-const wrapped=new WeakMap<Function,Function>();
+const matchesQuery=(fn:Function)=>{
+ const src=chunkFactoryCode(fn);
+ return ['chatPartnerID','/user/blocks/','/commission/all/','/discoverability/reviews/client/','clientReviewStats'].every(k=>src.includes(k));
+};
+const queryHooks=new WeakMap<Function,Function>(),roleHooks=new WeakMap<Function,Function>();
+let roleTest:RoleCheck|undefined;
+export const nativeChatReviewRoles=()=>roleTest;
+function chatApiImport(factory:Function){
+ const src=chunkFactoryCode(factory);
+ if(!['fetchChatData','matchPending','latestChatPartnerID','latestRequestId','/user/blocks/','/commission/all/','/discoverability/reviews/client/','clientReviewStats'].every(k=>src.includes(k)))return;
+ const context=chunkContextName(src);
+ if(!context)return;
+ const imports=[...src.matchAll(new RegExp('(?:^|[^\\w$])'+context.replace(/\$/g,'\\$')+'\\.i\\(\\s*(\\d+)\\s*\\)\\.U\\.injectEndpoints\\(\\s*\\{\\s*endpoints\\s*:','g'))];
+ return imports.length===1&&Number.isSafeInteger(Number(imports[0][1]))?Number(imports[0][1]):undefined;
+}
+function chatRolesImport(factory:Function){
+ const src=chunkFactoryCode(factory);
+ if(!['ChatModalInfoPanelUserDetails__Container','hideClientReviews','user.moderation','"Client"','"Artist"'].every(k=>src.includes(k)))return;
+ const aliases=new Set([...src.matchAll(/\(\s*0\s*,\s*([\w$]+)\.f\s*\)\s*\([^,;\n]+moderation\.role\s*,\s*["']BASIC["']\s*\)/g)].map(m=>m[1]));
+ return aliases.size===1?chunkImportBinding(src,[...aliases][0]):undefined;
+}
+function observeNativeRoleCheck(entry:unknown[]){
+ const slot=findUniqueChunkModule(entry,({factory})=>chatRolesImport(factory)!==undefined);
+ if(!slot)return entry;
+ const {factory}=slot,roleImport=chatRolesImport(factory);
+ let hook=roleHooks.get(factory);
+ if(!hook){
+  hook=function(this:any,ctx:any,...args:any[]){
+   return factory.call(this,new Proxy(ctx,{get(target,key){
+    if(key==='i')return (id:number,...rest:any[])=>{
+     const module=target.i(id,...rest);
+     if(id===roleImport&&typeof module?.f==='function')roleTest=module.f;
+     return module;
+    };
+    const value=Reflect.get(target,key);return typeof value==='function'?value.bind(target):value;
+   }}),...args);
+  };
+  roleHooks.set(factory,hook);
+ }
+ return replaceChunkModuleFactory(entry,slot,hook);
+}
 
 // Only the audited fetchChatData definition at its native RTK injection seam. Other
 // endpoint definitions, shared query API objects and global network methods are unchanged.
-export function tapClientReviewChatChunk(record:any[]){
- if(!Array.isArray(record))return record;
- const at=record.indexOf(397672,1);if(at<1)return record;
- let j=at+1;while(typeof record[j]==='number')j++;
- const factory=record[j];if(typeof factory!=='function')return record;
- const src=Function.prototype.toString.call(factory);
- if(!['132208','injectEndpoints','fetchChatData','matchPending','latestChatPartnerID','latestRequestId','/user/blocks/','/commission/all/','/discoverability/reviews/client/'].every(k=>src.includes(k)))return record;
- let hook=wrapped.get(factory);
+export function tapClientReviewChatChunk(record:unknown[]){
+ const slot=findUniqueChunkModule(record,({factory})=>chatApiImport(factory)!==undefined);
+ record=observeNativeRoleCheck(record);
+ if(!slot)return record;
+ const factory=slot.factory,apiImport=chatApiImport(factory);
+ let hook=queryHooks.get(factory);
  if(!hook){
   hook=function(this:any,ctx:any,...args:any[]){
    let proxy:any;
    return factory.call(this,new Proxy(ctx,{get(target,key){
     if(key==='i')return (id:number,...rest:any[])=>{
      const module=target.i(id,...rest);
-     if(id!==132208||typeof module?.U?.injectEndpoints!=='function')return module;
+     if(id!==apiImport||typeof module?.U?.injectEndpoints!=='function')return module;
      if(!proxy){
       const api=module.U,apiView=Object.create(api);proxy=Object.create(module);
       Object.defineProperty(proxy,'U',{value:apiView});
@@ -92,16 +130,16 @@ export function tapClientReviewChatChunk(record:any[]){
        return api.injectEndpoints({...options,endpoints(this:any,...builder:any[]){
         const defs=original.apply(this,builder),load=defs?.fetchChatData?.queryFn;
         if(typeof load!=='function'||!matchesQuery(load))return defs;
-        return {...defs,fetchChatData:{...defs.fetchChatData,queryFn:observeChatReviewQuery(load,()=>target.i(111406)?.f)}}
+        return {...defs,fetchChatData:{...defs.fetchChatData,queryFn:observeChatReviewQuery(load,nativeChatReviewRoles)}};
        }});
       }});
      }
-     return proxy
+     return proxy;
     };
     const value=Reflect.get(target,key);return typeof value==='function'?value.bind(target):value;
    }}),...args);
   };
-  wrapped.set(factory,hook);
+  queryHooks.set(factory,hook);
  }
- const copy=record.slice();copy[j]=hook;return copy;
+ return replaceChunkModuleFactory(record,slot,hook);
 }

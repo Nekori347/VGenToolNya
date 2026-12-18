@@ -10,7 +10,19 @@ export const commissionTextPresetKinds=['orderScope','orderDelivery'] as const;
 export const clientReviewPresetKinds=['orderReview','orderPrivateNote'] as const;
 export const orderPresetKinds=[...commissionTextPresetKinds,...clientReviewPresetKinds] as const;
 export function isActivePreset(item:Preset){return item?.kind==='chat'||isWritingPointResource(item?.kind)||orderPresetKinds.some(kind=>kind===item?.kind)||presetKinds.some(kind=>kind===item?.kind)}
+export const browseCardModes=['off','hover','always'] as const;
+export const browseOpenModes=['native','foreground','background'] as const;
+export const browseSensitiveModes=['native','hover','auto'] as const;
+export const browseSensitiveKeys=['browseSensitiveWork','browseSensitiveService','browseSensitiveProduct','browseSensitiveNotice'] as const;
+function browseMode<T extends string>(modes:readonly T[],value:unknown,fallback:T):T{
+ return modes.some(mode=>mode===value)?value as T:fallback;
+}
 export const defaults={
+ homeFeedStats:false,
+ browseCardInfo:'always' as typeof browseCardModes[number],
+ browseServiceOpen:'native' as typeof browseOpenModes[number],browseProductOpen:'native' as typeof browseOpenModes[number],
+ browseSensitiveWork:'native' as typeof browseSensitiveModes[number],browseSensitiveService:'native' as typeof browseSensitiveModes[number],
+ browseSensitiveProduct:'native' as typeof browseSensitiveModes[number],browseSensitiveNotice:'native' as typeof browseSensitiveModes[number],
  messageOverrides:{} as Record<string,string>,legacyLocaleOverrides:{} as Record<string,string>,localeOverrides:{} as Record<string,string>,...localeDefaults,
  theme:'auto',modules:{chatRead:true,chatJump:true,clients:true,showcase:true},
  presetModules:{title:true,description:true,tags:true,discovery:true,global:true},
@@ -52,6 +64,11 @@ export function configWithDefaults(value:any={}):Config {
   chatBlockedScripts:configuredScripts(value.chatBlockedScripts,defaults.chatBlockedScripts),
   chatLanguageReminder:typeof value.chatLanguageReminder==='boolean'?value.chatLanguageReminder:defaults.chatLanguageReminder,
   orderAutoTranslateAnswers:value.orderAutoTranslateAnswers===true,
+  homeFeedStats:value.homeFeedStats===true,
+  browseCardInfo:browseMode(browseCardModes,value.browseCardInfo,defaults.browseCardInfo),
+  browseServiceOpen:browseMode(browseOpenModes,value.browseServiceOpen,'native'),
+  browseProductOpen:browseMode(browseOpenModes,value.browseProductOpen,'native'),
+  ...Object.fromEntries(browseSensitiveKeys.map(key=>[key,browseMode(browseSensitiveModes,value[key],'native')])),
   currencyMain:displayCurrencyCode(value.currencyMain)??'',currencySecondary:displayCurrencyCode(value.currencySecondary)??'',
   modules:{...defaults.modules,...migrated.modules},
   presetModules:{...defaults.presetModules,...migrated.presetModules},
@@ -82,7 +99,12 @@ export function mergeImport(cfg:Config,data:any):Config{
  const clients=data.clients||legacy['vgen-toolkit-frequent-clients-v1'];if(clients){if(!Array.isArray(clients))throw Error('客户格式错误');next.clients=clients.map(c=>({...c,id:c.id||crypto.randomUUID(),username:c.username||c.handle||c.slug||''}))}
  const old=legacy['vgen-toolkit-settings-v2'];if(old){for(const k of ['keepUnread'])if(typeof old[k]==='boolean')next[k]=old[k];for(const k of ['minHeight','rowHeight','collapsed'])if(old[k]!==undefined)next.clientsSettings[k]=old[k]}
  const quick=data.settings||legacy['vgen-tag-quick-v3-settings'];if(quick){Object.assign(next.presetModules,known(defaults.presetModules,quick.modules));if(typeof quick.autoCollapseDiscovery==='boolean')next.autoCollapseDiscovery=quick.autoCollapseDiscovery;if(quick.theme)next.theme=quick.theme;next.groupExpanded={...next.groupExpanded,...quick.groupExpanded}}
- if(data.config){for(const k of ['theme','groupExpanded','localeOverrides','messageOverrides','legacyLocaleOverrides','userInfoCopy','portfolioReorder','portfolioStats','blockPortfolioTitleTranslation','keepUnread','notificationDrawer','foldNotificationLikes','foldNotificationFollows','clientReviewSignals','uploadStatus','attachmentBatchDownloads','chatListEnhanced','chatMessageCache','chatMessageSearch','chatCacheLimit','showReadBadge','showTimestamps','autoCollapseDiscovery','orderAutoTranslateAnswers','orderScopePresets','orderDeliveryPresets','orderReviewPresets','orderPrivateNotePresets','chatQuickPhrases','chatLanguageReminder','chatLanguageMode','chatAllowedScripts','chatBlockedScripts','currencyMain','currencySecondary'])if(data.config[k]!==undefined)next[k]=data.config[k];const importedLocale=migrateLocalePreferences(data.config,migrateOverrides(data.config).messageOverrides);
+ if(data.config){for(const k of ['theme','groupExpanded','localeOverrides','messageOverrides','legacyLocaleOverrides','userInfoCopy','portfolioReorder','portfolioStats','homeFeedStats','blockPortfolioTitleTranslation','keepUnread','notificationDrawer','foldNotificationLikes','foldNotificationFollows','clientReviewSignals','uploadStatus','attachmentBatchDownloads','chatListEnhanced','chatMessageCache','chatMessageSearch','chatCacheLimit','showReadBadge','showTimestamps','autoCollapseDiscovery','orderAutoTranslateAnswers','orderScopePresets','orderDeliveryPresets','orderReviewPresets','orderPrivateNotePresets','chatQuickPhrases','chatLanguageReminder','chatLanguageMode','chatAllowedScripts','chatBlockedScripts','currencyMain','currencySecondary'])if(data.config[k]!==undefined)next[k]=data.config[k];for(const key of ['browseCardInfo','browseServiceOpen','browseProductOpen',...browseSensitiveKeys] as const){
+  if(!Object.hasOwn(data.config,key))continue;
+  const allowed:readonly string[]=key==='browseCardInfo'?browseCardModes:key==='browseServiceOpen'||key==='browseProductOpen'?browseOpenModes:browseSensitiveModes;
+  if(allowed.includes(data.config[key]))Object.assign(next,{[key]:data.config[key]});
+ }
+ const importedLocale=migrateLocalePreferences(data.config,migrateOverrides(data.config).messageOverrides);
  if(data.config.activeLocalePack!==undefined||data.config.language!==undefined||data.config.localePacks!==undefined||Object.keys(data.config.messageOverrides||{}).length){
   for(const [id,pack] of Object.entries(importedLocale.localePacks)){
    const validation=inspectPack(pack);

@@ -1,3 +1,6 @@
+import {resolveChallenge} from './locale/challenge-adapters';
+import {challengeTypographyCSS,syncChallengeBrand} from './locale/challenge-brand';
+import {homeSoldCountCSS,resolvePublicCatalogue} from './locale/public-catalogue-adapters';
 import {commissionCaption} from './locale/commission-editor-adapters';
 import {chinesePack,type LocalePack} from './locale/packs';
 import {componentCatalog,componentId,type DisplayMode} from './locale/contracts';
@@ -17,13 +20,24 @@ import {styleSecondary} from './locale/appearance';
 import {deepQueryAll} from './upload-adapter';
 type Instance={root:Element;adapter:Adapter;nodes:Set<Text>;attributes:Set<Element>};
 type LayoutState={componentId?:string;releaseLayout?:()=>void;typography?:'text'|'placeholder'};
-type TextState=LayoutState&{descriptor?:MessageDescriptor;original:string;rendered:string;instance:Instance;hint?:HTMLElement;rich?:HTMLElement};
+type TextState=LayoutState&{domSource?:boolean;descriptor?:MessageDescriptor;original:string;rendered:string;instance:Instance;hint?:HTMLElement;rich?:HTMLElement};
 type AttrState=LayoutState&{original:string;rendered:string;instance:Instance;hint?:HTMLElement;absent?:boolean;descriptor?:MessageDescriptor};
 const instances=new Map<Element,Instance[]>(),texts=new Map<Text,TextState>(),attributes=new Map<Element,Map<string,AttrState>>();
 const standaloneVsona=typeof location!=='undefined'&&location.hostname==='vsona.vgen.co';
 const activeAdapters=standaloneVsona?vsonaAdapters:adapters;
 const relationalAdapters=activeAdapters.filter(a=>a.roots.includes(':has(')),relationalRoots=relationalAdapters.map(a=>a.roots).join(',');
 const pending=new Set<Instance>(),roots=activeAdapters.map(a=>a.roots).join(','),own='[data-nya],[data-vgen-nya-ui],[data-nya-i18n]';
+// The public Hall owns a closed card vocabulary; its native artworks have no
+// commission/chat/editor adapters. Keep its category metadata and filter UI,
+// but do not rescan the rest of the entire site or alter its user media.
+const overviewHall='[class*="challenge__Container"] [class*="challenge__HallofFameContainer"]';
+const hallMedia=overviewHall+' [class*="ContestSubmissionListItem__SubmissionCover"] > .submissionContainer';
+const hallAdapters=activeAdapters.filter(a=>a.id.startsWith('public-challenge-hall'));
+const hallRoots=hallAdapters.map(a=>a.roots).join(',');
+const inOverviewHall=(e:Element)=>location.pathname==='/challenge'&&!!e.closest(overviewHall);
+const inHallMedia=(e:Element)=>location.pathname==='/challenge'&&!!e.closest(hallMedia);
+function mountHall(e:Element){for(const a of hallAdapters)if(e.matches(a.roots))mount(e,a);}
+function discoverHall(e:Element){if(e.matches(hallRoots))mountHall(e);for(const n of e.querySelectorAll(hallRoots))mountHall(n);}
 let language='zh',pack=chinesePack,packStyle:HTMLStyleElement|undefined,cssForPack='',overrides:Record<string,string>={},started=false,queued=false,route='',observer:MutationObserver,lifecycle:AbortController;
 const layoutMarks=new WeakMap<Element,Map<string,number>>();
 const textLanguages=new WeakMap<Element,{before:string|null;locale:string;count:number}>();
@@ -97,7 +111,7 @@ function refreshPackStyles(){
 const notificationLeases=new Map<Element,{translate:string|null;classed:boolean}>();
 function excluded(e:Element,i:Instance,attribute=false){return !!(e.closest(own)||foreignText(e)||e.closest('script,style,noscript,code,pre,[data-user-content],[data-customer-content]')||!attribute&&e.closest('input,textarea,[contenteditable]')||i.adapter.exclude&&e.closest(i.adapter.exclude))}
 function clearHint(s:TextState){releasePair(s.hint);const row=s.hint?.parentElement;s.hint?.remove();if(row?.hasAttribute('data-nya-rich-caption')&&!row.children.length){row.remove();s.rich?.removeAttribute('data-nya-locale-layout')}s.hint=undefined;s.rich=undefined}
-function releaseText(n:Text){const s=texts.get(n);if(!s)return;s.releaseLayout?.();clearHint(s);if(n.data===s.rendered){const native=primitiveOriginal(n);n.data=native??s.original;}releaseNativeText(n);texts.delete(n)}
+function releaseText(n:Text){const s=texts.get(n);if(!s)return;s.releaseLayout?.();clearHint(s);if(n.data===s.rendered){const native=s.domSource?null:primitiveOriginal(n);n.data=native??s.original;}releaseNativeText(n);texts.delete(n)}
 function releaseAttribute(e:Element,name:string){const s=attributes.get(e)?.get(name);if(!s)return;s.releaseLayout?.();s.hint?.remove();if(e.getAttribute(name)===s.rendered){const native=readUI<string>(e,'attribute',{name});if(native==null||native===s.original){if(s.absent)e.removeAttribute(name);else e.setAttribute(name,s.original);}}releaseNativeAttribute(e,name);attributes.get(e).delete(name);if(name==='placeholder')e.removeAttribute('data-nya-original')}
 function queue(i:Instance){pending.add(i);if(!queued){queued=true;queueMicrotask(flush)}}
 function primitiveOriginal(n:Text){const parent=n.parentElement;if(!parent)return;return readUI<{original?:string}>(parent,'text-slot',{index:[...parent.childNodes].indexOf(n)})?.original}
@@ -124,6 +138,8 @@ function bilingual(n:Text,s:TextState,translation:string,slot:Slot,component:str
  const rich=pack.layout[s.componentId]?.bilingual?.displayMode==='inline'?null:richRoot(n);if(rich){let row=rich.querySelector<HTMLElement>(':scope > [data-nya-rich-caption]');if(!row){row=protectOwnUI(document.createElement('span'));row.dataset.nyaI18n='';row.dataset.nyaRichCaption='';rich.append(row)}hintSources.set(hint,n);const next=[...row.children].find(e=>!!(n.compareDocumentPosition(hintSources.get(e))&Node.DOCUMENT_POSITION_FOLLOWING));if(next)row.insertBefore(hint,next);else row.append(hint);rich.dataset.nyaLocaleLayout='rich';s.rich=rich}else{n.after(hint);registerPair(n,hint,component,slot.layout,pack.layout[s.componentId]?.bilingual,pack.typography.secondary)}s.hint=hint;styleSecondary(hint,p);
 }
 function descriptor(e:Element,slot:Slot,original:string,index?:number):MessageDescriptor|null{
+ if(slot.state?.startsWith('challenge-'))return resolveChallenge(slot.state,original,translated);
+ if(slot.state?.startsWith('public-catalogue-'))return resolvePublicCatalogue(slot.state,e,original,translated);
  if(slot.state?.startsWith('commission-new-order-'))return commissionCaption(slot.state,original);
  if(slot.state==='native-service-error')return serviceAlert(original);
  if(slot.state?.startsWith('creator-service-folder-'))return resolveCreatorServiceMessage(slot.state,e,original);
@@ -133,15 +149,16 @@ function descriptor(e:Element,slot:Slot,original:string,index?:number):MessageDe
 }
 function textSlot(n:Text,i:Instance,slot:Slot){
  const e=n.parentElement;if(!e)return;
- const nativePlaceholder=slot.nativePlaceholder&&e.matches('[contenteditable="false"]')&&e.closest('.editable[aria-placeholder]')?.getAttribute('aria-placeholder')===slot.expected;
+ const nativePlaceholder=slot.nativePlaceholder&&e.matches('[contenteditable="false"]')&&(e.closest('.editable[aria-placeholder]')?.getAttribute('aria-placeholder')===slot.expected||(i.adapter.id.startsWith('public-challenge-submit-')&&e.matches('[data-slate-placeholder="true"]')&&Boolean(e.closest('[data-slate-editor="true"]'))));
  if(excluded(e,i,!!nativePlaceholder))return;
- const old=texts.get(n);let original=primitiveOriginal(n)??(old&&n.data===old.rendered?old.original:n.data);
+ const domSource=slot.state==='public-catalogue-all'||i.adapter.id.startsWith('public-challenge-');
+ const old=texts.get(n);let original=(domSource?null:primitiveOriginal(n))??(old&&n.data===old.rendered?old.original:n.data);
  const desc=descriptor(e,slot,original,[...e.childNodes].indexOf(n));if(!desc)return;
  original=desc.sourceOriginal??original;
  if(!matchesExpected(original,desc.expected))return;
  const zh=translated(desc.messageId,desc.values);
  if(old&&old.original!==original){clearHint(old);old.original=original}
- const state=old||{original,rendered:original,instance:i};state.instance=i;state.descriptor=desc;texts.set(n,state);i.nodes.add(n);setLayout(e,state,i,slot,language!=='en'&&zh!==null,language==='zh'&&zh!==null&&zh!==original.trim()?'text':undefined);if(language!=='en'&&zh!==null)protectNativeText(n);else releaseNativeText(n);
+ const state=old||{original,rendered:original,instance:i};state.instance=i;state.descriptor=desc;state.domSource=domSource;texts.set(n,state);i.nodes.add(n);setLayout(e,state,i,slot,language!=='en'&&zh!==null,language==='zh'&&zh!==null&&zh!==original.trim()?'text':undefined);if(language!=='en'&&zh!==null)protectNativeText(n);else releaseNativeText(n);
  const value=language==='zh'&&zh!==null?original.replace(original.trim(),()=>zh):original;if(n.data!==value)n.data=value;state.rendered=value;
  const secondary=translated(desc.bilingualId||desc.messageId,desc.values)??zh;
  if(language==='bilingual'&&secondary&&secondary!==original.trim()&&!e.closest('option'))bilingual(n,state,secondary,slot,i.adapter.id);else clearHint(state);
@@ -149,7 +166,7 @@ function textSlot(n:Text,i:Instance,slot:Slot){
 function attributeSlot(e:Element,i:Instance,slot:Slot){
  if(excluded(e,i,true))return;for(const name of slot.attributes||[]){
   const old=attributes.get(e)?.get(name),current=e.getAttribute(name);if(current===null)continue;
-  const original=readUI<string>(e,'attribute',{name})??(old&&current===old.rendered?old.original:current),desc=descriptor(e,slot,original);
+  const original=(i.adapter.id.startsWith('public-challenge-')?null:readUI<string>(e,'attribute',{name}))??(old&&current===old.rendered?old.original:current),desc=descriptor(e,slot,original);
   if(!desc||!matchesExpected(original,desc.expected))continue;
   const zh=translated(desc.messageId,desc.values);
   if(old&&old.original!==original)releaseAttribute(e,name);let m=attributes.get(e);if(!m){m=new Map();attributes.set(e,m)}
@@ -217,7 +234,7 @@ function adoptEditorPlaceholder(editor:Element,parent:Adapter){
  // Slate inserts this decoration after mounting the empty editor.
  for(const leaf of deepQueryAll(editor,'.editable[aria-placeholder] [data-slate-placeholder="true"][contenteditable="false"]'))if(leaf.closest('.editable')?.getAttribute('aria-placeholder')===showcasePlaceholder)mount(leaf,{id:parent.id.replace(/-rich-label$/,'')+'-native-placeholder',roots:'[data-slate-placeholder="true"][contenteditable="false"]',source:parent.source,slots:[{selector:':scope',layout:'description',componentId:'showcase.richEditor.description',messageId:'feedback.showcasePlaceholder',expected:showcasePlaceholder,nativePlaceholder:true}]});
 }
-function discover(root:Element){if(root.closest(own)||foreignText(root))return;if(!standaloneVsona){discoverNativeCurrencySizing(root);discoverEmoji(root)}const parent=relationalRoots&&root.parentElement?.closest(relationalRoots);if(parent)for(const adapter of relationalAdapters)if(parent.matches(adapter.roots))mount(parent,adapter);const found=[...(root.matches(roots)?[root]:[]),...root.querySelectorAll(roots)];for(const e of found)for(const a of activeAdapters)if(e.matches(a.roots))mount(e,a)}
+function discover(root:Element){if(root.closest(own)||foreignText(root))return;if(inOverviewHall(root)){if(!inHallMedia(root))discoverHall(root);return;}if(root.matches('img.tiltedChallengeLogo,.tiltedChallengeLogoContainer'))refreshChallengeBrand();if(!standaloneVsona){discoverNativeCurrencySizing(root);discoverEmoji(root)}const parent=relationalRoots&&root.parentElement?.closest(relationalRoots);if(parent)for(const adapter of relationalAdapters)if(parent.matches(adapter.roots))mount(parent,adapter);const found=[...(root.matches(roots)?[root]:[]),...root.querySelectorAll(roots)];for(const e of found)for(const a of activeAdapters)if(e.matches(a.roots)){mount(e,a);if(a.id==='public-challenge-hero'||a.id==='public-challenge-detail-hero')refreshChallengeBrand()}}
 function* owners(e:Element){for(let current=e;current;current=current.parentElement||((current.getRootNode()as ShadowRoot).host??null)){const ancestors=instances.get(current);if(ancestors)yield* ancestors}}
 function flush(){
  queued=false;if(!started)return;let pruned=false;
@@ -235,13 +252,14 @@ function flush(){
  for(const [e,s]of notificationLeases)if(!e.isConnected){if(e.getAttribute('translate')==='no'){if(s.translate===null)e.removeAttribute('translate');else e.setAttribute('translate',s.translate)}if(!s.classed)e.classList.remove('notranslate');e.removeAttribute('data-nya-native-system-region');notificationLeases.delete(e)}
  const work=[...pending];pending.clear();for(const i of work)apply(i);pruneSelects();if(pruned)observeRoots();
 }
-function changes(records:MutationRecord[]){const additions=new Set<Element>(),rekeyed=new Set<Element>();let removed=false;for(const r of records){if(r.target instanceof Document&&r.target.documentElement)additions.add(r.target.documentElement);if(r.target instanceof ShadowRoot&&emojiRoots.has(r.target))mountEmoji(r.target);const e=r.target instanceof Element?r.target:r.target.parentElement;if(!e)continue;const hint=e.closest<HTMLElement>('[data-nya-i18n]');if(hint){protectOwnUI(hint);hint.querySelectorAll(foreignTranslation).forEach(n=>n.remove());continue}if(e.closest(own))continue;if(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length&&[...r.addedNodes,...r.removedNodes].every(n=>n instanceof Element&&n.matches(own)))continue;if(r.type==='characterData'&&texts.get(r.target as Text)?.rendered===(r.target as Text).data)continue;if(r.type==='attributes'&&attributes.get(e)?.get(r.attributeName)?.rendered===e.getAttribute(r.attributeName))continue;
+function changes(records:MutationRecord[]){const additions=new Set<Element>(),rekeyed=new Set<Element>();let removed=false;for(const r of records){if(r.target instanceof Document&&r.target.documentElement)additions.add(r.target.documentElement);if(r.target instanceof ShadowRoot&&emojiRoots.has(r.target))mountEmoji(r.target);const e=r.target instanceof Element?r.target:r.target.parentElement;if(!e||inHallMedia(e))continue;const hint=e.closest<HTMLElement>('[data-nya-i18n]');if(hint){protectOwnUI(hint);hint.querySelectorAll(foreignTranslation).forEach(n=>n.remove());continue}if(e.closest(own))continue;if(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length&&[...r.addedNodes,...r.removedNodes].every(n=>n instanceof Element&&n.matches(own)))continue;if(r.type==='characterData'&&texts.get(r.target as Text)?.rendered===(r.target as Text).data)continue;if(r.type==='attributes'&&attributes.get(e)?.get(r.attributeName)?.rendered===e.getAttribute(r.attributeName))continue;
  if(foreignText(e)){const controlled=e.closest('[data-nya-localized],[data-nya-native-system-region]');if(controlled){cleanNativeForeignUI(controlled);if(controlled.hasAttribute('data-nya-native-system-region'))controlled.querySelectorAll(foreignTranslation).forEach(n=>n.remove())}continue}for(const i of owners(e))queue(i);if(r.type==='attributes'&&treeObservation.attributeFilter.includes(r.attributeName)){rekeyed.add(e);if(instances.has(e))removed=true}if(r.type==='childList'){
   if(r.removedNodes.length)removed=true;
   for(const n of r.addedNodes)if(n instanceof Element&&!n.matches(own))additions.add(n);
  }
  }
  for(const e of rekeyed)if(e.isConnected&&!additions.has(e)){
+  if(inOverviewHall(e)){mountHall(e);continue;}
   if(e.matches(roots))for(const adapter of activeAdapters)if(e.matches(adapter.roots))mount(e,adapter);
   const parent=relationalRoots&&e.parentElement?.closest(relationalRoots);
   if(parent)for(const adapter of relationalAdapters)if(parent.matches(adapter.roots))mount(parent,adapter);
@@ -265,10 +283,11 @@ function bindRouteLifecycle(signal:AbortSignal){
  window.addEventListener('pageshow',event=>{if(event.persisted)sync()},{signal});
 }
 /** Known component lifecycle -> declared UI slot/state -> shipped resource. No runtime discovery of text. */
+function refreshChallengeBrand(){syncChallengeBrand(language==='zh'&&/^zh(?:-|$)/i.test(pack.manifest.locale),translated('challenge.brand.local')??undefined,translated('challenge.brand.alt')??undefined)}
 export function localize(mode:string){
 const value=mode==='original'?'en':mode==='localized'?'zh':mode;
 if(started&&language!==value)releaseRendering();
-const key=location.pathname+location.search,routeChanged=route!==key,changed=language!==value||routeChanged;language=value;refreshPackStyles();route=key;if(started&&routeChanged&&document.documentElement)discover(document.documentElement);if(document.documentElement)document.documentElement.dataset.nyaLanguage=value;if(!started){started=true;lifecycle=new AbortController();bindPairLifecycle(lifecycle.signal);observer=new MutationObserver(changes);observer.observe(document,treeObservation);bindRouteLifecycle(lifecycle.signal);if(document.documentElement)discover(document.documentElement);document.addEventListener('nya-native-ui-ready',()=>{for(const list of instances.values())for(const i of list)queue(i)},{signal:lifecycle.signal});document.addEventListener('nya-native-field-bound',event=>{const field=event.composedPath()[0];if(field instanceof Element)for(const i of owners(field))if(i.adapter.editor||i.adapter.id==='vsona-gallery-editor')discoverEditors(i.root,i.adapter)},{signal:lifecycle.signal});document.addEventListener('input',event=>{const e=event.composedPath()[0];if(e instanceof Element)for(const i of owners(e))queue(i)},{capture:true,signal:lifecycle.signal})}if(changed)for(const list of instances.values())for(const i of list)queue(i);syncSelects();refreshPairs()}
+const key=location.pathname+location.search,routeChanged=route!==key,changed=language!==value||routeChanged;language=value;refreshPackStyles();refreshChallengeBrand();route=key;if(started&&routeChanged&&document.documentElement)discover(document.documentElement);if(document.documentElement)document.documentElement.dataset.nyaLanguage=value;if(!started){started=true;lifecycle=new AbortController();bindPairLifecycle(lifecycle.signal);observer=new MutationObserver(changes);observer.observe(document,treeObservation);bindRouteLifecycle(lifecycle.signal);if(document.documentElement)discover(document.documentElement);document.addEventListener('nya-native-ui-ready',()=>{for(const list of instances.values())for(const i of list)queue(i)},{signal:lifecycle.signal});document.addEventListener('nya-native-field-bound',event=>{const field=event.composedPath()[0];if(field instanceof Element)for(const i of owners(field))if(i.adapter.editor||i.adapter.id==='vsona-gallery-editor')discoverEditors(i.root,i.adapter)},{signal:lifecycle.signal});document.addEventListener('input',event=>{const e=event.composedPath()[0];if(e instanceof Element)for(const i of owners(e))queue(i)},{capture:true,signal:lifecycle.signal})}if(changed)for(const list of instances.values())for(const i of list)queue(i);syncSelects();refreshPairs()}
 function releaseRendering(){
  for(const [node] of texts)releaseText(node);
  for(const [element,names] of attributes)for(const name of names.keys())releaseAttribute(element,name);
@@ -299,10 +318,11 @@ export function inspectResource(element:Element){
  }
  return null;
 }
-export const bilingualCSS=selectCSS+pairCSS+nativeLayoutCSS+vsonaGalleryCSS;
+export const bilingualCSS=challengeTypographyCSS+selectCSS+pairCSS+nativeLayoutCSS+vsonaGalleryCSS+homeSoldCountCSS;
 
 /** Called by WXT when this content-script instance becomes invalid. */
 export function disposeLocale(){
+ syncChallengeBrand(false);
  started=false;lifecycle?.abort();observer?.disconnect();pending.clear();queued=false;
  for(const n of [...texts.keys()])releaseText(n);
  for(const [e,names]of attributes)for(const name of [...names.keys()])releaseAttribute(e,name);

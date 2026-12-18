@@ -59,6 +59,14 @@ function checklistFamily(e:Element){
 function modalPayment(e:Element){const modal=e.closest('[class*="CommissionModal__Container"]');for(const badge of modal?.querySelectorAll('.commissionSideColumn .infoTextGroup [class*="Badge__Container"]')||[]){const status=prop(badge,'paymentStatus');if(typeof status==='string')return status}return null}
 /** Roles are selected by registered component slots. Native enum values/flags select states, never translated captions. */
 export function semanticState(e:Element,role:string,source:string,index?:number):MessageDescriptor|null{
+ if(role==='native-snackbar-showcase-already-liked'){
+  const original=source.trim();
+  return original==='Showcase already liked'?bind('portfolio.showcaseCard.alreadyLiked',original):null;
+ }
+ if(role==='profile-follow-preferences-heading'){
+  const original=source.trim(),name=/^Notify me every time (.+)\.\.\.$/u.exec(original)?.[1];
+  return name?.trim()?bind('profile.followPreferences.heading',original,{name}):null;
+ }
  if(role==='commission-editor-phase'){
   // Workflow phases are editable. Match complete stock choice sets in the
   // native phase picker, including its portal, and leave custom sets alone.
@@ -1004,6 +1012,12 @@ export function semanticState(e:Element,role:string,source:string,index?:number)
  if(role==='bundle-metadata'){
   if(e.closest('.topRightDiscountBadge,.inlineDiscountBadge')){const value=prop(e,'discount')?.percentage??prop(e,'percentage'),m=source.match(/^(\d+(?:\.\d+)?)% off$/);const percent=typeof value==='number'?value:m?.[1];return percent!==undefined?bind('shop.bundle.discount',undefined,{percent}):null}
   const raw=hostProps(e)?.children;if(Array.isArray(raw)&&typeof raw[0]==='number'&&raw[1]===' items'&&[...e.childNodes].filter(n=>n.nodeType!==Node.COMMENT_NODE&&!(n instanceof Element&&n.hasAttribute('data-nya-i18n'))).indexOf(e.childNodes[index])===1)return {...bind('shop.bundle.itemUnit',' items',{count:raw[0]}),bilingualId:'shop.bundle.count'};return null;
+ }
+ if(role==='saved-list-metadata'){
+  const m=/^(Public|Private)\s*•\s*Last updated ([A-Za-z]{3} \d{1,2}(?: \d{4})?)$/.exec(source.trim());
+  if(!m)return null;
+  const decoded=dateMessage(m[2].replace(/ (\d{4})$/,', $1'));
+  return bind(m[1]==='Public'?'savedList.updatedPublic':'savedList.updatedPrivate',source,decoded?.values??{date:m[2]});
  }
  if(role==='showcase-publication'&&e instanceof HTMLOptionElement){
   if(e.value==='true')return bind('showcase.publication.draft','Draft');

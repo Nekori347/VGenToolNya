@@ -1,6 +1,6 @@
 import {hostFiber,hostProps} from './locale/react-source';
 import {notificationStoreOf} from './notification-badge';
-import {earlyChatReview,observeEarlyChatReview} from './client-review-chat';
+import {earlyChatReview,nativeChatReviewRoles,observeEarlyChatReview} from './client-review-chat';
 import {clientRating,toneFor,readNegativeReviews,nativeClientReviewReader,type ClientRating,type NegativeReview} from './client-review-data';
 
 type Labels={summary?:string;heading:string;loading:string;error:string;empty:string;noText:string};
@@ -8,7 +8,7 @@ type Config={enabled:boolean;labels:Labels};
 const order='[class*="ClientReviewsPreview__Container"],.vg__sc-26fd569c-0',side='[class*="ChatModalInfoPanelUserDetails__Container"]',header='[class*="ChatModalHeader__Container"]',modal='[class*="ChatModal__Container"]';
 const orderCard=':is([class*="CommissionModal__Container"],.vg__sc-4c2cde4-1) .userInfoGroup:has(> .userDetailsContainer)';
 const rootsSelector=[order,orderCard,side,header].join(',');
-type Item={rating:ClientRating;kind:'order'|'right'|'header'|'rate'};
+type Item={rating:ClientRating;kind:'order'|'right'|'header'|'rate';isCurrent?:()=>boolean};
 const attr='data-nya-client-rating';
 export const clientRatingCSS=`
 [data-nya-client-tone="yellow"]{--nya-rating:#b78310;@media(prefers-color-scheme:dark){--nya-rating:#edc954}}
@@ -69,9 +69,9 @@ export function installClientReviewSignals(doc:Document,reader=nativeClientRevie
  function close(){openSeq++;cancelHide();active=null;popup?.remove();popup=null}
  function resetCache(){cache.clear();accountEpoch++;close()}
  function clear(el:HTMLElement){if(el.getAttribute(attr)==='header'){el.style.removeProperty('--nya-client-line-x');el.style.removeProperty('--nya-client-line-w')}el.removeAttribute(attr);el.removeAttribute('data-nya-client-tone');el.removeAttribute('data-nya-client-dark');if(addedFocus.delete(el)&&el.getAttribute('tabindex')==='0')el.removeAttribute('tabindex')}
- function attach(el:HTMLElement,rating:ClientRating,kind:Item['kind'],next:Map<HTMLElement,Item>){if(!el||!rating||next.has(el)||!toneFor(rating.percent))return;
+ function attach(el:HTMLElement,rating:ClientRating,kind:Item['kind'],next:Map<HTMLElement,Item>,isCurrent?:()=>boolean){if(!el||!rating||next.has(el)||!toneFor(rating.percent))return;
   if(rating.percent===100)el.toggleAttribute('data-nya-client-dark',darkSurface(el));else el.removeAttribute('data-nya-client-dark');
-  next.set(el,{rating,kind});if(el.getAttribute(attr)!==kind)el.setAttribute(attr,kind);
+  next.set(el,{rating,kind,isCurrent});if(el.getAttribute(attr)!==kind)el.setAttribute(attr,kind);
   if(el.dataset.nyaClientTone!==toneFor(rating.percent))el.dataset.nyaClientTone=toneFor(rating.percent);
   if(kind==='rate'&&el.tabIndex<0&&!el.hasAttribute('tabindex')){el.tabIndex=0;addedFocus.add(el)}
  }
@@ -79,7 +79,11 @@ export function installClientReviewSignals(doc:Document,reader=nativeClientRevie
   frame=0;if(!config?.enabled)return;
   const roots=[...doc.querySelectorAll<HTMLElement>(rootsSelector)];
   let candidate=roots.map(root=>notificationStoreOf(root)).find(Boolean);
-  if(candidate!==store){unsub?.();store=candidate;unsub=store?.subscribe(schedule);resetCache()}
+  if(candidate!==store){unsub?.();store=candidate;unsub=store?.subscribe(()=>{
+   const nativeAccount=store?.getState()?.session?.userID||'';
+   if(account!==nativeAccount){resetCache();account=nativeAccount}
+   schedule();
+  });resetCache()}
   const state=store?.getState(),who=state?.session?.userID||'';
   if(who!==account){resetCache();account=who}
   const next=new Map<HTMLElement,Item>(),watch=new Set<HTMLElement>();
@@ -95,8 +99,13 @@ export function installClientReviewSignals(doc:Document,reader=nativeClientRevie
     const data=state?.commission,r=clientRating(data?.clientUser);
     const rate=node.querySelector<HTMLElement>('.clientReviewStats'),card=node.closest<HTMLElement>('.userInfoGroup');
     const owner=orderOwner(node);
-    if(!r||!card||!owner||owner.clientUserID!==r.id||owner.totalReviews!==r.count||owner.percentThumbsUp!==r.percent||r.id!==data?.body?.clientUserID||nativePercent(rate?.querySelector('.clientReviewsPercent'))!==r.percent)continue;
-    attach(card,r,'order',next);attach(rate,r,'rate',next);continue;
+    if(!r||!card||!owner||data.isModalOpen!==true||!data.body?.commissionID||node.closest('[aria-hidden=true],[hidden],[inert]')||owner.clientUserID!==r.id||owner.totalReviews!==r.count||owner.percentThumbsUp!==r.percent||r.id!==data?.body?.clientUserID||nativePercent(rate?.querySelector('.clientReviewsPercent'))!==r.percent)continue;
+    const orderID=data.body.commissionID;
+    attach(card,r,'order',next);attach(rate,r,'rate',next,()=>{
+     const current=store?.getState()?.commission,p=orderOwner(node);
+     return node.isConnected&&current?.isModalOpen===true&&current.body?.commissionID===orderID&&current.body.clientUserID===r.id&&
+      p?.clientUserID===r.id&&p?.totalReviews===r.count&&p?.percentThumbsUp===r.percent;
+    });continue;
    }
    const window=node.closest(modal);if(!window)continue;
    const head=window.querySelector<HTMLElement>(header);
@@ -113,9 +122,9 @@ export function installClientReviewSignals(doc:Document,reader=nativeClientRevie
    const rightProps=right&&ancestor(right,p=>p&&'hideClientReviews' in p&&p?.user?.userID===r.id);
    if(rightProps?.hideClientReviews===true||(!members.length&&!rightProps))continue;
    const percent=rightProps&&right&&[...right.querySelectorAll<HTMLElement>('.reviewPercent')].find(x=>nativePercent(x)===r.percent);
-   if(!percent){
+   if(!percent&&rightProps?.hideClientReviews!==false){
     // With the aside collapsed, apply exactly the native customer-review visibility predicate.
-    const roles=early?.roles??reader()?.basic,viewer=state?.session?.moderation?.role,other=early?.role??nativeUser?.moderation?.role;
+    const roles=early?.roles??nativeChatReviewRoles(),viewer=state?.session?.moderation?.role,other=early?.role??nativeUser?.moderation?.role;
     if(!roles||typeof viewer!=='string'||typeof other!=='string'||(!roles(viewer,'BASIC')&&roles(other,'BASIC')))continue;
    }
    if(node===head){
@@ -136,7 +145,12 @@ export function installClientReviewSignals(doc:Document,reader=nativeClientRevie
     if(ready)watch.add(lane);
     // A zero-height native aside can briefly exist before it reserves room for its line.
     if(percent||ready&&lane.clientWidth>20&&lane.clientHeight>=12)attach(lane,r,'right',next);
-    if(percent)attach(percent.closest('.reviewStats'),r,'rate',next);
+    if(percent)attach(percent.closest('.reviewStats'),r,'rate',next,()=>{
+     const current=store?.getState()?.chat;
+     const props=right&&ancestor(right,p=>p&&'hideClientReviews' in p&&p?.user?.userID===r.id);
+     return !!(right?.isConnected&&current?.isModalOpen!==false&&channelMatches(current?.selectedChannel,channel)&&
+      props?.hideClientReviews===false&&nativePercent(percent)===r.percent);
+    });
    }
   }
   for(const el of marks.keys())if(!next.has(el))clear(el);
@@ -150,9 +164,12 @@ export function installClientReviewSignals(doc:Document,reader=nativeClientRevie
  async function show(anchor:HTMLElement){
   if(!config?.enabled||marks.get(anchor)?.kind!=='rate')return;
   cancelHide();if(active===anchor)return;
-  close();const seq=openSeq,epoch=accountEpoch,who=account,r=marks.get(anchor).rating;active=anchor;
-  const key=[who,r.id,r.count,r.percent].join('/'),valid=()=>config?.enabled&&epoch===accountEpoch&&account===who&&store?.getState()?.session?.userID===who&&[...marks.values()].some(x=>x.rating.id===r.id);
-  const native=reader();if(!native)return;
+  close();
+  const seq=openSeq,epoch=accountEpoch,who=account,item=marks.get(anchor),r=item.rating;
+  const key=[who,r.id,r.count,r.percent].join('/'),valid=()=>!!(config?.enabled&&epoch===accountEpoch&&account===who&&
+   store?.getState()?.session?.userID===who&&item.isCurrent?.());
+  const native=reader();if(!native||!valid())return;
+  active=anchor;
   let rec=cache.get(key);
   if(!rec||Date.now()-rec.at>5*60e3){
    const task=readNegativeReviews(r,native,valid);rec={at:Date.now(),task};cache.set(key,rec);

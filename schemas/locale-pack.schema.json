@@ -979,6 +979,126 @@
     "layout": {
       "type": "object",
       "properties": {
+        "add-to-saved-list.heading": {
+          "description": "add-to-saved-list · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "add-to-saved-list.action": {
+          "description": "add-to-saved-list · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "add-to-saved-list.plain": {
+          "description": "add-to-saved-list · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "add-to-saved-list.description": {
+          "description": "add-to-saved-list · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "edit-saved-list.heading": {
+          "description": "edit-saved-list · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "edit-saved-list.action": {
+          "description": "edit-saved-list · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "edit-saved-list.description": {
+          "description": "edit-saved-list · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "edit-saved-list.field": {
+          "description": "edit-saved-list · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "edit-saved-list.plain": {
+          "description": "edit-saved-list · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "saved-list-delete-confirm.heading": {
+          "description": "saved-list-delete-confirm · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "saved-list-delete-confirm.description": {
+          "description": "saved-list-delete-confirm · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "saved-list-delete-confirm.action": {
+          "description": "saved-list-delete-confirm · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-saved-privacy.field": {
+          "description": "profile-saved-privacy · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-saved-privacy.plain": {
+          "description": "profile-saved-privacy · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-saved-list-grid.plain": {
+          "description": "profile-saved-list-grid · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-saved-list-grid.description": {
+          "description": "profile-saved-list-grid · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-saved-list-grid.heading": {
+          "description": "profile-saved-list-grid · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "saved-list-account-preview.heading": {
+          "description": "saved-list-account-preview · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "saved-list-account-preview.description": {
+          "description": "saved-list-account-preview · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "saved-list-account-preview.action": {
+          "description": "saved-list-account-preview · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-header.action": {
+          "description": "service-list-detail-header · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-header.status": {
+          "description": "service-list-detail-header · status",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-not-found.heading": {
+          "description": "service-list-detail-not-found · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-not-found.description": {
+          "description": "service-list-detail-not-found · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-not-found.action": {
+          "description": "service-list-detail-not-found · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-preview.heading": {
+          "description": "service-list-detail-preview · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-preview.action": {
+          "description": "service-list-detail-preview · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-preview.plain": {
+          "description": "service-list-detail-preview · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-gallery.action": {
+          "description": "service-list-detail-gallery · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "service-list-detail-gallery.plain": {
+          "description": "service-list-detail-gallery · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
         "service-inline-alert.description": {
           "description": "service-inline-alert · description",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
@@ -1443,6 +1563,342 @@
           "description": "creator-service-folder-labels · navigation",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
+        "home-catalogue-strip.navigation": {
+          "description": "home-catalogue-strip · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "home-catalogue-strip.plain": {
+          "description": "home-catalogue-strip · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-catalogue-hover.navigation": {
+          "description": "public-catalogue-hover · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-catalogue-hover.action": {
+          "description": "public-catalogue-hover · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-heading.heading": {
+          "description": "public-commission-heading · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-controls.action": {
+          "description": "public-commission-controls · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-controls.navigation": {
+          "description": "public-commission-controls · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-sort-options.menu": {
+          "description": "public-commission-sort-options · menu",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-category-filter.description": {
+          "description": "public-commission-category-filter · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-category-filter.field": {
+          "description": "public-commission-category-filter · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-category-filter.action": {
+          "description": "public-commission-category-filter · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-header-search.plain": {
+          "description": "public-commission-header-search · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-loading.plain": {
+          "description": "public-commission-loading · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-licenses.heading": {
+          "description": "public-commission-licenses · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-licenses.field": {
+          "description": "public-commission-licenses · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-licenses.action": {
+          "description": "public-commission-licenses · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-service-filters.modal-title": {
+          "description": "public-commission-service-filters · modal-title",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-service-filters.action": {
+          "description": "public-commission-service-filters · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-service-filters.field": {
+          "description": "public-commission-service-filters · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-artist-filters.modal-title": {
+          "description": "public-commission-artist-filters · modal-title",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-artist-filters.action": {
+          "description": "public-commission-artist-filters · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-commission-artist-filters.field": {
+          "description": "public-commission-artist-filters · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-return.navigation": {
+          "description": "public-challenge-detail-return · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-actions.plain": {
+          "description": "public-challenge-detail-actions · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-hero.compactBadge": {
+          "description": "public-challenge-detail-hero · compactBadge",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-hero.heading": {
+          "description": "public-challenge-detail-hero · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-hero.plain": {
+          "description": "public-challenge-detail-hero · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-eligibility.plain": {
+          "description": "public-challenge-detail-eligibility · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-rules-title.heading": {
+          "description": "public-challenge-detail-rules-title · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-rules.plain": {
+          "description": "public-challenge-detail-rules · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-rules.navigation": {
+          "description": "public-challenge-detail-rules · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-categories.navigation": {
+          "description": "public-challenge-detail-categories · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-sort.navigation": {
+          "description": "public-challenge-detail-sort · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-ballots.heading": {
+          "description": "public-challenge-detail-ballots · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-ballots.description": {
+          "description": "public-challenge-detail-ballots · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-results.heading": {
+          "description": "public-challenge-detail-results · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-results.description": {
+          "description": "public-challenge-detail-results · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-detail-search.plain": {
+          "description": "public-challenge-detail-search · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-copy.plain": {
+          "description": "public-challenge-submit-copy · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-copy.description": {
+          "description": "public-challenge-submit-copy · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-copy.navigation": {
+          "description": "public-challenge-submit-copy · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-copy.field": {
+          "description": "public-challenge-submit-copy · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-copy.action": {
+          "description": "public-challenge-submit-copy · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-head.modal-title": {
+          "description": "public-challenge-submit-head · modal-title",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-name.heading": {
+          "description": "public-challenge-submit-name · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-name.description": {
+          "description": "public-challenge-submit-name · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-rules-title.heading": {
+          "description": "public-challenge-submit-rules-title · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-popout.plain": {
+          "description": "public-challenge-submit-popout · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-popout.field": {
+          "description": "public-challenge-submit-popout · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-sensitive.field": {
+          "description": "public-challenge-submit-sensitive · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-sensitive.description": {
+          "description": "public-challenge-submit-sensitive · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-sensitive-options.heading": {
+          "description": "public-challenge-submit-sensitive-options · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-sensitive-options.field": {
+          "description": "public-challenge-submit-sensitive-options · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-sensitive-options.description": {
+          "description": "public-challenge-submit-sensitive-options · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-sensitive-options.navigation": {
+          "description": "public-challenge-submit-sensitive-options · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-errors.plain": {
+          "description": "public-challenge-submit-errors · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-submit-confirm.plain": {
+          "description": "public-challenge-submit-confirm · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-viewer-detail.description": {
+          "description": "public-challenge-viewer-detail · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-viewer-detail.heading": {
+          "description": "public-challenge-viewer-detail · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-viewer-mobile-details.heading": {
+          "description": "public-challenge-viewer-mobile-details · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-viewer-menu.action": {
+          "description": "public-challenge-viewer-menu · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-hero.heading": {
+          "description": "public-challenge-hero · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-hero.description": {
+          "description": "public-challenge-hero · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-hero.plain": {
+          "description": "public-challenge-hero · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-current.plain": {
+          "description": "public-challenge-current · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-current.heading": {
+          "description": "public-challenge-current · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-current.action": {
+          "description": "public-challenge-current · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-sticky.action": {
+          "description": "public-challenge-sticky · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-list.heading": {
+          "description": "public-challenge-list · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-list.description": {
+          "description": "public-challenge-list · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-more.action": {
+          "description": "public-challenge-more · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-row.plain": {
+          "description": "public-challenge-row · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-row.heading": {
+          "description": "public-challenge-row · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-status.compactBadge": {
+          "description": "public-challenge-status · compactBadge",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-hall.heading": {
+          "description": "public-challenge-hall · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-hall.plain": {
+          "description": "public-challenge-hall · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-hall-filter.navigation": {
+          "description": "public-challenge-hall-filter · navigation",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-hall-caption.compactBadge": {
+          "description": "public-challenge-hall-caption · compactBadge",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-hall-caption.plain": {
+          "description": "public-challenge-hall-caption · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-hall-empty.description": {
+          "description": "public-challenge-hall-empty · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "public-challenge-search.plain": {
+          "description": "public-challenge-search · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "showcase-boost-details.field": {
+          "description": "showcase-boost-details · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "showcase-boost-details.description": {
+          "description": "showcase-boost-details · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "showcase-boost-details.action": {
+          "description": "showcase-boost-details · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
         "showcase-editor-publication-controls.action": {
           "description": "showcase-editor-publication-controls · action",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
@@ -1507,6 +1963,10 @@
           "description": "home-availability-menu · plain",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
+        "public-discovery-signup.plain": {
+          "description": "public-discovery-signup · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
         "home-header-actions.plain": {
           "description": "home-header-actions · plain",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
@@ -1519,10 +1979,6 @@
           "description": "home-feed-navigation · navigation",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
-        "home-catalogue-strip.navigation": {
-          "description": "home-catalogue-strip · navigation",
-          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
-        },
         "public-service-status-badge.compactBadge": {
           "description": "public-service-status-badge · compactBadge",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
@@ -1533,14 +1989,6 @@
         },
         "discovery-feed-slider-state.plain": {
           "description": "discovery-feed-slider-state · plain",
-          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
-        },
-        "add-to-saved-list.plain": {
-          "description": "add-to-saved-list · plain",
-          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
-        },
-        "edit-saved-list.plain": {
-          "description": "edit-saved-list · plain",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
         "home-native-content-preferences.plain": {
@@ -2657,6 +3105,38 @@
         },
         "native-visibility-tooltip.plain": {
           "description": "native-visibility-tooltip · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "portfolio-bulk-dialog.field": {
+          "description": "portfolio-bulk-dialog · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "portfolio-bulk-dialog.description": {
+          "description": "portfolio-bulk-dialog · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "portfolio-bulk-dialog.action": {
+          "description": "portfolio-bulk-dialog · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "portfolio-bulk-dialog.heading": {
+          "description": "portfolio-bulk-dialog · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "portfolio-bulk-dialog.status": {
+          "description": "portfolio-bulk-dialog · status",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "portfolio-bulk-dialog.plain": {
+          "description": "portfolio-bulk-dialog · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "portfolio-bulk-taxonomy.field": {
+          "description": "portfolio-bulk-taxonomy · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "portfolio-bulk-taxonomy.action": {
+          "description": "portfolio-bulk-taxonomy · action",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
         "portfolio-bulk-toolbar.plain": {

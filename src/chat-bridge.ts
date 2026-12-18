@@ -88,10 +88,9 @@ export function createChatBridge(read:ReadGate){
  function capabilities(){
   const context=sync();
   if(!context.client||typeof context.redux?.dispatch!=='function')return null;
-  const open=module(274426,true)?.f;
   const base=module(490641,true)?.f;
   const alternate=module(880683)?.U?.DISABLE_DEFAULT_CHAT_FILTERING_FOR_USERS;
-  if(typeof open!=='function'||typeof base!=='function'||!Array.isArray(alternate))return null;
+  if(typeof base!=='function'||!Array.isArray(alternate))return null;
   const {account,state}=context;
   const profile=state.session.moderation||state.session.user?.moderation||state.session;
   const hasRole=module(111406,true)?.f;
@@ -101,7 +100,7 @@ export function createChatBridge(read:ReadGate){
   if(isAlternate)available.push('unread');
   if(profile.role&&typeof hasRole==='function'&&hasRole(profile.role,'BASIC'))available.push('clients');
   available.push('requests','archived');
-  return {...context,open,base,isAlternate,available};
+  return {...context,base,isAlternate,available};
  }
  function view(channel:any,account:string,archived:boolean,eventMessage?:any,failed=false,membership=channel.state?.membership):Conversation|null{
   const cid=channelCid(channel), contact=peer(channel,account);
@@ -239,6 +238,10 @@ export function createChatBridge(read:ReadGate){
   async open(value:any){
    const ctx=capabilities();
    if(!ctx||value?.account!==ctx.account||typeof value.cid!=='string'||!/^[-\w]+:[-\w!]+$/.test(value.cid)||value.cid.length>255)return false;
+   // Listing and searching only need the native query capability. Opening a
+   // conversation still requires the established native opener in this build.
+   const open=module(274426,true)?.f;
+   if(typeof open!=='function')return false;
    let channel=channels.get(value.cid);
    if(!channel){
     const query=ctx.base(ctx.account);
@@ -247,12 +250,12 @@ export function createChatBridge(read:ReadGate){
     channel=result.find((item:any)=>item.cid===value.cid);
    }
    if(!channel||channel.getClient?.()!==ctx.client||sync().client!==ctx.client||!peer(channel,ctx.account))return false;
-   channel.data.isArchived=!!channel.state.membership?.archived_at;
    const current=ctx.redux.getState()?.chat;
    const contact=peer(channel,ctx.account);
    if(value.fromList===true&&(!drawerWatch||drawerWatch.id!==value.watchId))return false;
+   channel.data.isArchived=!!channel.state.membership?.archived_at;
    // The native command updates Redux before its independent chat-data requests finish.
-   const command=ctx.open({userID:ctx.account,channel,dispatch:ctx.redux.dispatch,isMinimized:false,isChatDataPreloaded:current?.chatData?.user?.userID===contact.id});
+   const command=open({userID:ctx.account,channel,dispatch:ctx.redux.dispatch,isMinimized:false,isChatDataPreloaded:current?.chatData?.user?.userID===contact.id});
    if(value.fromList===true){
     const state=drawerState(ctx.redux.getState());
     return state.isModalOpen===true&&state.isMinimized===false&&state.cid===value.cid;

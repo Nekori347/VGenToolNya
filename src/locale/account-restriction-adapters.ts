@@ -48,7 +48,7 @@ export const accountRestrictionAdapters:Adapter[]=[
     id:'native-error-snackbar',
     roots:'.notistack-MuiContent-error[role="alert"] > [id="notistack-snackbar"]',
     source:'Native Notistack service messages; only exact status and validation templates.',
-    slots:[{selector:':scope',state:'native-service-error',layout:'action'}],
+    slots:[{selector:':scope',state:'native-service-error',layout:'action'},{selector:':scope',state:'native-snackbar-showcase-already-liked',layout:'plain'}],
   },
   {
     id:'commission-account-restriction-banner',

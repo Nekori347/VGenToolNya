@@ -1,17 +1,36 @@
+import {challengeAdapters} from './challenge-adapters';
+import {savedListAdapters} from './saved-list-adapters';
 import type {LayoutPolicy} from './layout';
 import {accountRestrictionAdapters} from './account-restriction-adapters';
 import {commissionEditorAdapters} from './commission-editor-adapters';
 import {vsonaAdapters} from './vsona-adapters';
 import {creatorServiceAdapters} from './creator-service-adapters';
+import {publicCatalogueAdapters} from './public-catalogue-adapters';
 export type Slot={selector:string;componentId?:string;messageId?:string;state?:string;expected?:string;layout:LayoutPolicy;attributes?:string[];bilingualAttribute?:'append';ordinal?:number;select?:boolean;nativePlaceholder?:boolean};
 export type Adapter={id:string;roots:string;source:string;slots:Slot[];exclude?:string;editor?:boolean;signature?:{selector:string;expected:string}};
 /** Semantic identity comes from the component and declared slot. English is an optional drift assertion. */
 export const emojiPickerAdapter:Adapter={"id":"emoji-picker","roots":"#root[data-emoji-set]","source":"Emoji Mart native picker shadow shell.","slots":[{"selector":".search input","messageId":"emoji.search","expected":"Search","layout":"plain","attributes":["placeholder"]},{"selector":".preview-placeholder","messageId":"emoji.pick","expected":"Pick an emoji…","layout":"plain"},{"selector":".preview-title","messageId":"emoji.noResultsTitle","expected":"Oh no!","layout":"plain"},{"selector":".preview-subtitle","messageId":"emoji.noResults","expected":"That emoji couldn’t be found","layout":"plain"},{"selector":".category > .sticky","messageId":"emoji.frequent","expected":"Frequently used","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.frequent","expected":"Frequently used","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.people","expected":"Smileys & People","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.people","expected":"Smileys & People","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.nature","expected":"Animals & Nature","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.nature","expected":"Animals & Nature","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.foods","expected":"Food & Drink","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.foods","expected":"Food & Drink","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.activity","expected":"Activity","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.activity","expected":"Activity","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.places","expected":"Travel & Places","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.places","expected":"Travel & Places","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.objects","expected":"Objects","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.objects","expected":"Objects","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.symbols","expected":"Symbols","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.symbols","expected":"Symbols","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.flags","expected":"Flags","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.flags","expected":"Flags","layout":"plain","attributes":["aria-label"]},{"selector":".category > .sticky","messageId":"emoji.results","expected":"Search Results","layout":"plain"},{"selector":"button[role=\"tab\"]","messageId":"emoji.results","expected":"Search Results","layout":"plain","attributes":["aria-label"]}]};
 export const adapters:Adapter[]=[
+  ...savedListAdapters,
   ...accountRestrictionAdapters,
   ...commissionEditorAdapters,
   ...vsonaAdapters,
   ...creatorServiceAdapters,
+  ...publicCatalogueAdapters,
+  ...challengeAdapters,
+  {
+    id:'showcase-boost-details',
+    roots:':is([class*="ShowcaseModal__Container"],.vg__sc-ab8eb32f-0) .serviceSideColumn > :is([class*="BoostDetails__Container"],.vg__sc-1df09ec1-0)',
+    source:'Verified showcase BoostDetails (1uitfax367x64) and native HowBoostingWorksAccordion; fixed UI only.',
+    slots:[
+      {selector:'[class*="BoostDetails__ToggleContainer"] > div:first-child > :is(p,span),.vg__sc-1df09ec1-1 > div:first-child > :is(p,span)',messageId:'showcase.boost.frame',expected:'Enable frame decorations',layout:'field'},
+      {selector:'[class*="BoostDetails__ToggleContainer"] > div:first-child > :is(p,span),.vg__sc-1df09ec1-1 > div:first-child > :is(p,span)',messageId:'showcase.boost.gifted',expected:'Gifted by your client',layout:'description'},
+      {selector:'.howBoostingWorksAccordionHeader :is(p,span)',messageId:'feedback26.boost.2',expected:'How boosting works',layout:'action'},
+      {selector:'[class*="HowBoostingWorksAccordion__AccordionContentText"],.vg__sc-af7f2300-1',messageId:'feedback26.boost.3',expected:'When a client boosts a commission, you get extra spending money and your Verified Portfolio Showcase gets visually boosted!',layout:'description'},
+      {selector:'[class*="HowBoostingWorksAccordion__AccordionContentText"],.vg__sc-af7f2300-1',messageId:'feedback26.boost.4',expected:'This means your showcase will be extra eye-catching with an animated Verified badge and a special Boost frame, chosen by your client.',layout:'description'},
+      {selector:'[class*="HowBoostingWorksAccordion__AccordionContentText"],.vg__sc-af7f2300-1',messageId:'feedback26.boost.5',expected:'These boosts will accompany your showcase everywhere on VGen to show others how much your client loved your work.',layout:'description'},
+    ],
+  },
   {"id":"showcase-editor-publication-controls","roots":"[class*=\"ShowcaseModal__Container\"] .showcaseControls,.vg__sc-ab8eb32f-0 .showcaseControls","source":"Native ShowcaseModal 1uitfax367x64: primary action branches on isDraft.","slots":[{"selector":"button .text","messageId":"product.editor.saveDraft","expected":"Save draft","layout":"action"},{"selector":"button .text","messageId":"showcase.publication.publish","expected":"Publish","layout":"action"}]},
   {"id":"showcase-editor-verified-controls","roots":"[class*=\"ShowcaseModal__Container\"],.vg__sc-ab8eb32f-0","source":"Native ShowcaseModal 1uitfax367x64 verified-only components; showcase titles/descriptions remain authored.","slots":[{"selector":".verifiedExplainerBar .commissionMarker .descriptors > .title,.verifiedExplainerBar .commissionMarker .descriptors > .title > span","messageId":"showcase.verified.banner","expected":"This is a verified portfolio showcase","layout":"plain"},{"selector":".verifiedExplainerBar button .text","messageId":"showcase.verified.explainer","expected":"What does this mean?","layout":"action"},{"selector":".verifiedWarnings button.submitButton .text","messageId":"showcase.verified.updateMedia","expected":"Update verified media","layout":"action"},{"selector":".serviceSideColumn .verifiedBadgeContainer .text","messageId":"portfolio.showcaseCard.commissionBadge","expected":"Commission","layout":"compactBadge"}]},
   {"id":"commission-add-final-delivery-files","roots":"[class*=\"AddMoreFilesModal__Container\"],.vg__sc-4a449a54-0","source":"Native AddMoreFilesModal 0qjt5ffe_pjzd and ReferenceUploader 421909: fixed captions, shared file/link message IDs.","slots":[{"selector":".mainModalContent > h2","messageId":"commission.delivery.addFiles.title","expected":"Add new Final Delivery","layout":"modal-title"},{"selector":".mainModalContent > .subHeading","messageId":"commission.delivery.addFiles.help","expected":"Upload any files or links that you'd like to submit as part of this commission’s Final Delivery. Once submitted, your client will be notified via email. Note that submissions cannot be undone.","layout":"description"},{"selector":".lowerControls button.confirmButton .text","messageId":"feedback.submit","expected":"Submit","layout":"action"},{"selector":".lowerControls .cancelLink > p","messageId":"actions.cancel","expected":"Cancel","layout":"action"},{"selector":":is([class*=\"ReferenceUploader__Container\"],.vg__sc-c85d3850-0) button.uploadButton .text","messageId":"editor.media.upload","expected":"Upload file","layout":"action"},{"selector":":is([class*=\"ReferenceUploader__Container\"],.vg__sc-c85d3850-0) button.addButton .text","messageId":"editor.media.link","expected":"Add link","layout":"action"}]},
@@ -20,10 +39,10 @@ export const adapters:Adapter[]=[
   {"id":"home-artist-banner","roots":"[class*=\"pages__Container-vg__sc-a41c5ca2-2\"] [class*=\"LegacyArtistDirectoryCTABanner__BannerContainer\"]","source":"VGen public homepage: observed native component and slot, limited to the route shell.","slots":[{"selector":":is(.mobileText,.desktopText) > span","messageId":"home.thanks","expected":"Thank you for supporting human artists+","layout":"action"},{"selector":":is(.mobileButton,.desktopButton) .text","messageId":"home.artists","expected":"All artists+","layout":"action"}]},
   {"id":"home-feed-filters","roots":"[class*=\"pages__Container-vg__sc-a41c5ca2-2\"] .filtersPrefixes","source":"VGen public homepage: observed native component and slot, limited to the route shell.","slots":[{"selector":".menuController .text","messageId":"home.availability","expected":"Availability","layout":"action"},{"selector":"label[class*=\"TextToggle\"] .title","messageId":"home.filterAll","expected":"All","layout":"navigation"},{"selector":"label[class*=\"TextToggle\"] .title","messageId":"home.filterCommissions","expected":"Commissions","layout":"navigation"},{"selector":"label[class*=\"TextToggle\"] .title","messageId":"home.filterVerified","expected":"Verified","layout":"navigation"},{"selector":"label[class*=\"TextToggle\"] .title","messageId":"home.filterEveryone","expected":"Everyone","layout":"navigation"},{"selector":"label[class*=\"TextToggle\"] .title","messageId":"home.Random","expected":"Random","layout":"navigation"},{"selector":"label[class*=\"TextToggle\"] .title","messageId":"home.Latest","expected":"Latest","layout":"navigation"}]},
   {"id":"home-availability-menu","roots":"[class*=\"ChecklistPicker__MenuScreen\"]","source":"Native homepage Availability portal, anchored by its unique Status of related service group heading.","slots":[{"selector":".menuLabel","layout":"plain","state":"home-availability-menu"},{"selector":".menuCheckboxLabel","layout":"plain","state":"home-availability-menu"},{"selector":".menuCheckboxLabel","layout":"plain","state":"home-availability-menu"},{"selector":".menuCheckboxLabel","layout":"plain","state":"home-availability-menu"}]},
+  {"id":"public-discovery-signup","source":"Native anonymous discovery navbar registration button","roots":"header[class*=\"DiscoveryNavbar__Header\"],header[class*=\"ProfileNavbar__Header\"],[class*=\"DiscoveryNavbarActions__Container\"]","slots":[{"selector":"button > .centerContent > .text","messageId":"home.nav.signup","expected":"Sign up","layout":"plain"}]},
   {"id":"home-header-actions","source":"Public homepage header actions and short search slot","roots":"[class*=\"pages__Container-vg__sc-a41c5ca2-2\"] [class*=\"Navbar__Container\"],[class*=\"pages__Container-vg__sc-a41c5ca2-2\"] .headerContent","slots":[{"selector":"a.forArtistsButton .text","messageId":"home.nav.artist","expected":"I'm an artist+","layout":"plain"},{"selector":"button.hideOnMobile .text","messageId":"home.nav.signup","expected":"Sign up","layout":"plain"},{"selector":"input.searchBar","messageId":"home.nav.search","expected":"Search","layout":"plain","attributes":["placeholder"]}]},
   {"id":"home-card-metadata","source":"VGen shared product card owns sales/discount labels; titles, prices and artist contents untouched","roots":"[class*=\"ProductListing__Container\"]","slots":[{"selector":".salesCountAndReviews > .salesCount","state":"home-product-sold","layout":"compactBadge"},{"selector":".productPriceContainer > p","state":"home-product-discount","layout":"compactBadge"}]},
   {"id":"home-feed-navigation","roots":"[class*=\"pages__Container-vg__sc-a41c5ca2-2\"] [class*=\"Tabs__TabListContainer\"],[class*=\"pages__Container-vg__sc-a41c5ca2-2\"] .fakeMobileTabs,[class*=\"pages__Container-vg__sc-a41c5ca2-2\"] [class*=\"DiscoveryScreen__Container\"] .content:has(> .filtersPrefixes)","source":"VGen public homepage: observed native component and slot, limited to the route shell.","slots":[{"selector":".tabTitle,[class*=\"MainContent__ForYouTabTitle\"] > span,.text","messageId":"home.ForYou","expected":"For you","layout":"navigation"},{"selector":".tabTitle,[class*=\"MainContent__ForYouTabTitle\"] > span,.text","messageId":"home.Following","expected":"Following","layout":"navigation"},{"selector":".tabTitle,[class*=\"MainContent__ForYouTabTitle\"] > span,.text","messageId":"home.Trending","expected":"Trending","layout":"navigation"},{"selector":".tabTitle,[class*=\"MainContent__ForYouTabTitle\"] > span,.text","messageId":"home.Random","expected":"Random","layout":"navigation"},{"selector":".tabTitle,[class*=\"MainContent__ForYouTabTitle\"] > span,.text","messageId":"home.Latest","expected":"Latest","layout":"navigation"}]},
-  {"id":"home-catalogue-strip","roots":"[class*=\"pages__Container-vg__sc-a41c5ca2-2\"] [class*=\"CatalogueSelectorOld__Container\"]","source":"VGen public homepage: observed native component and slot, limited to the route shell.","slots":[{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/illustrations\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.illustrations","expected":"Illustrations","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/2d-avatars\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.2d-avatars","expected":"2D Avatars","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/3d-models\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.3d-models","expected":"3D Models","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/emotes-badges\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.emotes-badges","expected":"Emotes + Badges","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/stream-assets\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.stream-assets","expected":"Stream Assets","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/branding-graphics\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.branding-graphics","expected":"Branding + Graphics","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/animation-videos\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.animation-videos","expected":"Animation + Videos","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/music-audio\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.music-audio","expected":"Music + Audio","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/original-designs\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.original-designs","expected":"Original Designs","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/graphic-templates\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.graphic-templates","expected":"Graphic Templates","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/brushes-bases\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.brushes-bases","expected":"Brushes + Bases","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/educational\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.educational","expected":"Educational","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"] .badgeWithOrb > p","messageId":"home.category.graphics","expected":"Graphics + Assets","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/video-assets\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.video-assets","expected":"Video Assets","layout":"navigation"},{"selector":"a[class*=\"CatalogueItemDisplay__StyledLink\"][href$=\"/games\"] :is(.orbText,.badgeWithOrb > p)","messageId":"home.category.games","expected":"Games","layout":"navigation"}]},
   {id:'public-service-status-badge',roots:'[class*="ServiceGridCard__ServiceStatusBadgeContainer"] > [class*="Badge__Container"] > .text,[class*="Showcase__Container"] .topLeftBadges .statusBadge[class*="Badge__Container"] > .text,[class*="FilterScrollTabsSection__Container"] .sectionTitle > .statusBadge[class*="Badge__Container"] > .text',source:'Native public services, discovery/portfolio artwork and commission category share the availability enum; only the badge text slot belongs to the platform.',slots:[
     {selector:':scope',state:'public-service-status-badge',layout:'compactBadge'}
   ]},
@@ -32,21 +51,6 @@ export const adapters:Adapter[]=[
   ]},
   {id:'discovery-feed-slider-state',roots:'[class*="CustomizeForYouFeedSlider__LabelContainer"]',source:'Native preference slider own dynamic descriptor (Default / See more / See less); configured source is a different sibling.',slots:[
     {selector:'.descriptionLine > p:last-child',state:'discovery-feed-slider-state',layout:'plain'},
-  ]},
-  {id:'add-to-saved-list',roots:'.ReactModal__Content:has([class*="AddToServiceListModal__ContentContainer"])',source:'0of-1u78jlxe2 same AddToServiceListModal for service and product. Title/actions are distinct from authored list names.',slots:[
-    {selector:'[class*="ModalHeader"] .center > p.bold',messageId:'savedList.add.title',expected:'Save to list',layout:'plain'},
-    {selector:'[class*="ModalHeader"] .right button .text',messageId:'actions.create',expected:'New',layout:'plain'},
-    {selector:'[class*="AddToServiceListModal__ActionContainer"] button .text',messageId:'actions.done',expected:'Done',layout:'plain'},
-    {selector:'[class*="AddToServiceListModalItem__VisibilityContainer"] > p',messageId:'profile.collections.public',expected:'Public',layout:'plain'},
-    {selector:'[class*="AddToServiceListModalItem__VisibilityContainer"] > p',messageId:'profile.followList.privateCompact',expected:'Private',layout:'plain'},
-  ]},
-  {id:'edit-saved-list',roots:'.ReactModal__Content:has([class*="SaveServiceListModal__ModalContentContainer"])',source:'0of-1u78jlxe2 native saved-list create/edit form. Only fixed labels, never list values.',slots:[
-    {selector:'[class*="ModalHeader"] .center > p.bold',messageId:'savedList.create.title',expected:'Create new list',layout:'plain'},
-    {selector:'[class*="ModalHeader"] .center > p.bold',messageId:'savedList.edit.title',expected:'Edit list',layout:'plain'},
-    {selector:'[class*="SaveServiceListModal__FormFieldsContainer"] [class*="FieldLabel__Container"] :is(.labelLine,.labelText)',messageId:'savedList.name',expected:'List name',layout:'plain'},
-    {selector:'[class*="SaveServiceListModal__FormFieldsContainer"] [class*="FieldLabel__Container"] :is(.labelLine,.labelText)',messageId:'savedList.visibility',expected:'List visibility',layout:'plain'},
-    {selector:'[class*="SaveServiceListModal__FormFieldsContainer"] [class*="RadioButton__Container"] .title',messageId:'profile.collections.public',expected:'Public',layout:'plain'},
-    {selector:'[class*="SaveServiceListModal__FormFieldsContainer"] [class*="RadioButton__Container"] .title',messageId:'profile.followList.privateCompact',expected:'Private',layout:'plain'},
   ]},
   {"id":"home-native-content-preferences","roots":"[class*=\"ContentPreferencesModal__StyledModalBase\"]","source":"Native modal 19jfyw_2u9pyl and 1p3ihlj5kmi8x, sections can be absent independently. Category labels and descriptions are fixed native taxonomy module 706875.","slots":[{"selector":"[class*=\"ContentPreferencesModal__StyledModalHeader\"] .center p","messageId":"home.prefs.title","expected":"Content preferences","layout":"plain"},{"selector":"[class*=\"ContentPreferencesModal__StyledModalHeader\"] .text","messageId":"home.prefs.reset","expected":"Reset","layout":"plain"},{"selector":".matureContentHeader p","messageId":"home.prefs.mature","expected":"Mature Content","layout":"plain"},{"selector":".matureContentHeader p","messageId":"home.prefs.sensitivities","expected":"Sensitivities","layout":"plain"},{"selector":".taggingInfoLink span","messageId":"home.prefs.help","expected":"What do these mean?","layout":"plain"},{"selector":".matureInfoNote,.matureInfoNote p,.matureInfoNote span","messageId":"home.prefs.note","expected":"My Requests in hidden categories will appear blurred, not hidden","layout":"plain"},{"selector":".matureTextToggle .title","messageId":"home.prefs.blur","expected":"Blur","layout":"plain"},{"selector":".matureTextToggle .title","messageId":"home.prefs.unblur","expected":"Unblur","layout":"plain"},{"selector":"[class*=\"ContentPreferencesModal__ButtonContainer\"] .text","messageId":"home.prefs.apply","expected":"Apply","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.revealing","expected":"Revealing clothes","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.artisticNudity","expected":"Artistic nudity","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.nonSexual","expected":"Non-sexual","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.suggestive","expected":"Sexually suggestive (18+)","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.sexual","expected":"Sexual nudity (18+)","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.violence","expected":"Gore / heavy violence (18+)","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.flashing","expected":"Flashing / epilepsy warning","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.blood","expected":"Blood","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.other","expected":"Other","layout":"plain"},{"selector":".matureContentList .matureToggleLabel > :is(p,span)","messageId":"home.prefs.category.artistDefined","expected":"As defined by individual artists","layout":"plain"}]},
   {"id":"home-native-personalize-feed","roots":".ReactModal__Content:has([class*=\"CustomizeForYouFeedModal__SlidersContainer\"])","source":"Native 1_7deisv8osf4 and 1cnvqs-d3ha7l modal slider roles and button slots.","slots":[{"selector":"[class*=\"ModalHeader\"] .center p","messageId":"home.personalize.title","expected":"Personalize your feed","layout":"plain"},{"selector":"[class*=\"ModalHeader\"] .text","messageId":"home.prefs.reset","expected":"Reset","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedModal__Footer\"] .text","messageId":"home.personalize.save","expected":"Save","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedModal__SlidersContainer\"] span","messageId":"home.personalize.delay","expected":"For you feed may take a few minutes to update","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] p,[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] span","messageId":"home.personalize.recommended","expected":"Recommended","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] p,[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] span","messageId":"home.personalize.likes","expected":"Your likes and search","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] p,[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] span","messageId":"home.Following","expected":"Following","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] p,[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] span","messageId":"home.personalize.followed","expected":"People you follow","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] p,[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] span","messageId":"home.personalize.network","expected":"Network","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] p,[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] span","messageId":"home.personalize.networkHelp","expected":"Your following’s following","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] p,[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] span","messageId":"home.Trending","expected":"Trending","layout":"plain"},{"selector":"[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] p,[class*=\"CustomizeForYouFeedSlider__LabelContainer\"] span","messageId":"home.personalize.day","expected":"Popular in last 24 hours","layout":"plain"}]},
@@ -307,6 +311,8 @@ export const adapters:Adapter[]=[
   {selector:'p.noteLabel',messageId:'commission.privateNote',expected:'Note to self',layout:'plain'},
   {selector:'.inputContainer > input.formField',messageId:'invites.note.recipientPlaceholder',expected:'Track who you sent this to',layout:'plain',attributes:['placeholder']},
  ]},
+ {"id":"profile-follow-preferences","roots":"[class*=\"FollowPreferencesModal__Container\"],.vg__sc-915ee925-0","source":"Native profile follower-preference dialog (44uyd5lse4uao); component-local fixed labels and name template only.","slots":[{"selector":"h2.modalHeading","state":"profile-follow-preferences-heading","layout":"modal-title"},{"selector":".mainModalContent :is(div,span,p,label,h3,h4)","messageId":"profile.followPreferences.commissions","expected":"Opens commissions or waitlist","layout":"field"},{"selector":".mainModalContent .productListedOption :is(div,span,p,label,h3,h4),.mainModalContent .productListedOption","messageId":"profile.followPreferences.products","expected":"Lists new product","layout":"field"},{"selector":".updateButton,.updateButton .text","messageId":"profile.followPreferences.update","expected":"Update","layout":"action"},{"selector":".unfollowButton,.unfollowButton .text","messageId":"profile.follow.unfollow","expected":"Unfollow","layout":"action"}]},
+ {"id":"profile-follower-preferences","roots":"[class*=\"FollowerPreferences__InnerContainer\"],.vg__sc-e090013d-9","source":"Native newer public-profile follower preferences (15k22zd0-vc1q); no authored or account display names touched.","slots":[{"selector":":is([class*=\"FollowerPreferences__FollowOptions\"],.vg__sc-e090013d-2) :is(div,span,p,label)","messageId":"profile.followPreferences.services","expected":"Opens services or waitlist","layout":"field"},{"selector":":is([class*=\"FollowerPreferences__FollowOptions\"],.vg__sc-e090013d-2) :is(div,span,p,label)","messageId":"profile.followPreferences.productsPlural","expected":"Lists new products","layout":"field"},{"selector":":is([class*=\"FollowerPreferences__SwitchContainer\"],.vg__sc-e090013d-5) :is(div,span,p,label)","messageId":"profile.followPreferences.notifications","expected":"Notifications","layout":"field"},{"selector":":is([class*=\"FollowerPreferences__UnfollowButton\"],.vg__sc-e090013d-3),:is([class*=\"FollowerPreferences__UnfollowButton\"],.vg__sc-e090013d-3) :is(span,.text)","messageId":"profile.follow.unfollow","expected":"Unfollow","layout":"action"}]},
  {id:'native-snackbar',roots:'.notistack-MuiContent-success[role="alert"] > [id="notistack-snackbar"]',source:'Notistack native success message slot; known fixed messages from NotificationNavMenu and CreatorSidebar, never values copied by users.',slots:[
   {selector:':scope',messageId:'navigation.profileLinkCopied',expected:'Profile link copied to clipboard!',layout:'action',componentId:'native-profile-copy-notice.action'},
   {selector:':scope',messageId:'notification.markAllReadSuccess',expected:'All notifications successfully marked as read',layout:'action',componentId:'native-profile-copy-notice.action'},
@@ -352,7 +358,7 @@ export const adapters:Adapter[]=[
 {"id": "discount-empty-and-mobile", "roots": "[class*=\"discounts__Container\"]", "source": "D discounts MiMo DOM native scope; 42h4_0en19vra table/empty; 3dlq9_renfux- editor and AddServicesModal; 053fiu6w7vtav shared AddDiscountsSection/Modal. Fixed system slots only, user discount names/values excluded.", "slots": [{"selector": "[class*=\"CreatorDashboardPlaceholder__Container\"] >div >p", "messageId": "discount.empty", "expected": "No discounts yet... but let’s change that!", "layout": "description"}, {"selector": "[class*=\"CreatorDashboardPlaceholder__Container\"] button .text", "messageId": "discount.create", "expected": "New discount", "layout": "action"}, {"selector": ".mobileNavbar h1", "messageId": "navigation.creator.discounts", "expected": "Discounts", "layout": "heading"}, {"selector": ".mobileNavbar button .text", "messageId": "discount.create", "expected": "Add", "layout": "action"}]},
 {"id": "commission-completed-detail-actions", "roots": "[class*=\"CommissionModal__Container\"]", "source": "A completed-detail MiMo dom-43/60/62; 27otli562eqil COMMISSION_MODAL native tabs; 1bxb-o0s9nqyp completed actions; 1j1w0qrhspd8n reviewFor/isClient/otherDisplayName system review template. User review/private note bodies excluded.", "slots": [{"selector":".modalHeaderControls button .text","messageId":"feedback.leaveReview","expected":"Leave a review","layout":"action"}, {"selector": ".serviceInputColumn [role=\"tab\"] .tabTitle", "messageId": "commission.detail.details", "expected": "Details", "layout": "navigation"}, {"selector": ".serviceInputColumn [role=\"tab\"] .tabTitle", "messageId": "commission.detail.delivery", "expected": "Final delivery", "layout": "navigation"}, {"selector": ".serviceInputColumn [role=\"tab\"] .tabTitle", "messageId": "commission.detail.review", "expected": "Review", "layout": "navigation"}, {"selector": ".sideControlButtons button .text", "messageId": "commission.detail.archive", "expected": "Archive", "layout": "action"}, {"selector": ".sideControlButtons button .text", "messageId": "commission.detail.archived", "expected": "Archived", "layout": "action"}, {"selector": ".modalHeaderControls button .text", "messageId": "commission.detail.showcase", "expected": "Edit verified showcase", "layout": "action"}, {"selector": ".downloadAllButton .text", "messageId": "commission.detail.download", "expected": "Download all files", "layout": "action"}, {"selector": "[class*=\"FinalDeliveryScreen__Container\"] .submitButton .text", "messageId": "commission.detail.addDelivery", "expected": "Add new", "layout": "action"}]},
 {"id": "commission-finished-review-system", "roots": "[class*=\"ReviewScreen__Container\"],.vg__sc-95584d9d-0,.vg__sc-95584d9d-1", "source": "A completed-detail MiMo dom-43/60/62; 27otli562eqil COMMISSION_MODAL native tabs; 1bxb-o0s9nqyp completed actions; 1j1w0qrhspd8n reviewFor/isClient/otherDisplayName system review template. User review/private note bodies excluded.", "slots": [{"selector": ".reviewGroupTitle", "state": "commission-review-heading", "layout": "heading"}, {"selector": ".reviewGroupSubtitle", "state": "commission-review-subtitle", "layout": "description"}, {"selector": ".anonymizeSwitchGroup .anonymizeSwitchGroupLabel", "messageId": "commission.review.anonymizePublic", "expected": "Anonymize public review", "layout": "field"}, {"selector": ".anonymizeSwitchGroup .anonymizeSwitchGroupLabel", "messageId": "commission.review.anonymizeSemi", "expected": "Anonymize semi-public review", "layout": "field"}, {"selector": ".wouldRecommend", "messageId": "clientReviews.recommend", "expected": "Recommend", "layout": "plain"}, {"selector": ".ratingGroup >p", "state": "client-review-month", "layout": "plain"}, {"selector": ".sectionHeader", "messageId": "commission.review.difficulties", "expected": "Difficulties:", "layout": "field"}, {"selector": ".privateNote .information", "messageId": "commission.review.private", "expected": "Private note", "layout": "field"}, {"selector": ".tagsListItem:not(.difficulty) .tagName", "state": "commission-review-notable", "layout": "compactBadge"}]},
-{"id": "character-relation-filter", "roots": "[class*=\"ProfileCharactersTab__StyledCharacterRelationFilterTextToggle\"]", "source": "C image-128/dom-129: fixed Owner/Creator/Curator relation filters, native selected Latest sort caption. 0fnz49ywxfuae td styled relation control; same generic SortDropdown structure, no filter values changed.", "slots": [{"selector": ".option .title", "messageId": "character.relation.owner", "expected": "Owner", "layout": "navigation"}, {"selector": ".option .title", "messageId": "character.relation.creator", "expected": "Creator", "layout": "navigation"}, {"selector": ".option .title", "messageId": "character.relation.curator", "expected": "Curator", "layout": "navigation"}]},
+{"id":"character-relation-filter","roots":"[class*=\"ProfileCharactersTab__StyledCharacterRelationFilterTextToggle\"],.vg__sc-57074fb7-1,.relationshipFilterToggle:is([class*=\"TextToggle__Container\"],.vg__sc-e852f56c-0),[class*=\"CharactersScreenSortModal__Container\"],.vg__sc-e6f78df7-0","source":"Native character-relation choices in profile header, public CharactersScreen TextToggle and mobile CharactersScreenSortModal (15k22zd0-vc1q / 01-nl2mpq4q12). Translate stock labels only; native radio values and owner content are untouched.","slots":[{"selector":".option:has(>input[type=\"radio\"][value=\"Owner\"]) >div >p.title,.menuRadioButton:has(input[type=\"radio\"][value=\"Owner\"])","messageId":"character.relation.owner","expected":"Owner","layout":"navigation"},{"selector":".option:has(>input[type=\"radio\"][value=\"Creator\"]) >div >p.title,.menuRadioButton:has(input[type=\"radio\"][value=\"Creator\"])","messageId":"character.relation.creator","expected":"Creator","layout":"navigation"},{"selector":".option:has(>input[type=\"radio\"][value=\"Curator\"]) >div >p.title,.menuRadioButton:has(input[type=\"radio\"][value=\"Curator\"])","messageId":"character.relation.curator","expected":"Curator","layout":"navigation"}]},
 {"id": "native-chronological-sort", "roots": "[class*=\"SortDropdown__SortDowndownValueText\"],[class*=\"SortDropdown__OptionText\"]", "source": "C e883 dom-36/39; 07tla6-gnbqfe SortDropdown value/options and option React key; 0fnz49ywxfuae canonical latest/oldest choices. Preserve values and handlers, includes portal options.", "slots": [{"selector": ":scope", "state": "native-chronological-sort", "layout": "navigation"}]},
 {"id": "service-addon-standard-licenses", "roots": "[class*=\"ServiceModal__Container\"] .addOnsSummaryAccordionContent [class*=\"LineItemCard__Container\"]", "source": "B image-102; 2mhr_xrjb9147.js uses LineItemCard labels, 29-yh7048jx_n.js module443511 key is questionIndex q-licenseIndex. Resolve original requestForm field, not label text; additional/custom/choice names stay user content.", "slots": [{"selector": ".lineItem >div:first-child >[class*=\"Text__StyledSpan\"]:last-child", "state": "service-addon-standard-license", "layout": "field"}]},
 {"id": "category-empty-title", "roots": "[class*=\"CategoryModal__Container\"]", "source": "C a18 image-34; 045xjlzsoczpn CategoryModal name || isEditing Edit folder || New folder fallback. Nonempty user folder name preserved.", "slots": [{"selector": ".categoryName", "state": "category-empty-title", "layout": "modal-title"}]},
@@ -373,6 +379,288 @@ export const adapters:Adapter[]=[
 {"id": "product-delete-confirm", "roots": "[class*=\"ConfirmModalContent__Container\"]", "source": "C product dom-58/image-62 and 0m7o4dsp1bp9z native deletion subHeading/confirmation props; opening only, no delete action invoked", "slots": [{"selector": "h2", "state": "product-delete-title", "layout": "modal-title"}, {"selector": ".subHeading", "state": "product-delete-description", "layout": "description"}, {"selector": ".lowerControls button .text", "state": "product-delete-confirm", "layout": "action"}, {"selector": ".lowerControls button .text", "state": "product-delete-cancel", "layout": "action"}]},
 {"id": "product-pricing-help", "roots": "[class*=\"ProductPricingTypeInfoModal__Container\"]", "source": "C product source 0m7o4dsp1bp9z i6: native bool state initialized by initialHasVariants owns simple/advanced two info cards; tabs are local view only", "slots": [{"selector": ".modalTitle", "messageId": "product.pricingHelp.title", "expected": "Price your product with ease", "layout": "modal-title"}, {"selector": ".option:has(input[value=\"false\"]) .title", "messageId": "product.editor.toggle.false", "expected": "Simple", "layout": "navigation"}, {"selector": ".option:has(input[value=\"true\"]) .title", "messageId": "product.editor.toggle.true", "expected": "Advanced", "layout": "navigation"}, {"selector": ".infoContainer >:first-child", "state": "product-pricing-help-title", "layout": "field"}, {"selector": ".infoContainer >:nth-child(2)", "state": "product-pricing-help-body", "layout": "description"}]},
   {id:'native-visibility-tooltip',roots:'[class*="VisibilityIconButton__StyledVisibilityIconButton"]',source:'C ManageTags DOM; 0heiyexf2l7f2.js native isVisible controls default Hide/Show title; explicit caller titles preserved',slots:[{selector:':scope',state:'native-visibility-tooltip',attributes:['title'],bilingualAttribute:'append',layout:'plain'}]},
+  {
+    "id": "portfolio-bulk-dialog",
+    "roots": ":is([class*=\"ModalBase__StyledReactModal\"],.vg__sc-cf8b5bd2-0,.ReactModal__Content):has(:is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1))",
+    "source": "Native 11wdx3e-2gui8 BulkEditShowcasesModal and shared status, tag, discovery, VSONA, sensitive-content forms. Fixed UI only; no submitted values, tag names, character titles, input values or callbacks.",
+    "slots": [
+      {
+        "selector": ":is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"InputFieldAutocomplete__Container\"],.vg__sc-23b5b92f-0) :is([class*=\"FieldLabel__Container\"],.vg__sc-f50eea68-0) .labelLine, :is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"InputFieldAutocomplete__Container\"],.vg__sc-23b5b92f-0) :is([class*=\"FieldLabel__Container\"],.vg__sc-f50eea68-0) .labelLine > :not(.tipText)",
+        "messageId": "showcase.tags.label",
+        "expected": "Search tags",
+        "layout": "field"
+      },
+      {
+        "selector": ":is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"InputFieldAutocomplete__Container\"],.vg__sc-23b5b92f-0) :is([class*=\"FieldLabel__Container\"],.vg__sc-f50eea68-0) .labelLine > .tipText",
+        "messageId": "vsona.galleryEditor.maxTags",
+        "expected": "Max 20",
+        "layout": "description"
+      },
+      {
+        "selector": ":is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"TagSearch__StringSuggesterContainer\"],.vg__sc-26c3c287-2) .suggestedText:not(.comma)",
+        "messageId": "service.tags.suggested",
+        "expected": "Suggested",
+        "layout": "description"
+      },
+      {
+        "selector": ":is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"BulkEditShowcaseTagsModal__ShowcaseItemContainer\"],.vg__sc-125ade44-1) > :is(p,span)",
+        "messageId": "portfolio.bulk.dialog.noIndividualTags",
+        "expected": "No unique individual showcase tags",
+        "layout": "description"
+      },
+      {
+        "selector": ":is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"BulkEditShowcaseTagsModal__ShowcaseItemContainer\"],.vg__sc-125ade44-1) > :is(p,span)",
+        "messageId": "portfolio.bulk.dialog.noTags",
+        "expected": "No showcase tags currently",
+        "layout": "description"
+      },
+      {
+        "selector": "[class*=\"BaseBulkEditShowcasesModal__FooterContainer\"] button .text,.vg__sc-6475ca63-2 button .text",
+        "messageId": "portfolio.bulk.dialog.apply",
+        "expected": "Apply to all",
+        "layout": "action"
+      },
+      {
+        "selector": "[class*=\"ModalHeader__Header\"] .center > p.bold,.vg__sc-cc0b1ec-0 .center > p.bold",
+        "messageId": "portfolio.bulk.dialog.search",
+        "expected": "Edit search tags",
+        "layout": "heading"
+      },
+      {
+        "selector": "[class*=\"ModalHeader__Header\"] .center > p.bold,.vg__sc-cc0b1ec-0 .center > p.bold",
+        "messageId": "portfolio.bulk.dialog.characters",
+        "expected": "Tag VSONA",
+        "layout": "heading"
+      },
+      {
+        "selector": "[class*=\"ModalHeader__Header\"] .center > p.bold,.vg__sc-cc0b1ec-0 .center > p.bold",
+        "messageId": "portfolio.bulk.dialog.sensitive",
+        "expected": "Tag sensitive content",
+        "layout": "heading"
+      },
+      {
+        "selector": ":is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"FieldLabel__Container\"],.vg__sc-f50eea68-0) .labelLine",
+        "messageId": "portfolio.bulk.dialog.sharedTags",
+        "expected": "Shared tags across showcases",
+        "layout": "field"
+      },
+      {
+        "selector": ":is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"FieldLabel__Container\"],.vg__sc-f50eea68-0) .labelLine",
+        "messageId": "portfolio.bulk.dialog.individualTags",
+        "expected": "Specific individual showcase tags",
+        "layout": "field"
+      },
+      {
+        "selector": "[class*=\"Alert__Container\"] .message",
+        "messageId": "portfolio.bulk.dialog.discoveryHelp",
+        "expected": "Tagging correctly make it easier for showcases to be found on VGen",
+        "layout": "description"
+      },
+      {
+        "selector": "[class*=\"BulkEditShowcaseDiscoveryTagsModal__ShowcaseOptionHeader\"] > div > span:first-child,.vg__sc-21f08bd5-3 > div > span:first-child",
+        "messageId": "portfolio.bulk.dialog.currentTags",
+        "expected": "Current tag(s):",
+        "layout": "status"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseDiscoveryTagsModal__ShowcaseOptionHeader\"],.vg__sc-21f08bd5-3) .tipText",
+        "messageId": "portfolio.bulk.dialog.chooseMultiple",
+        "expected": "Choose all that apply",
+        "layout": "description"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseDiscoveryTagsModal__ShowcaseOptionHeader\"],.vg__sc-21f08bd5-3) .tipText",
+        "messageId": "portfolio.bulk.dialog.chooseOne",
+        "expected": "Choose 1",
+        "layout": "description"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseDiscoveryTagsModal__ShowcaseOptionHeader\"],.vg__sc-21f08bd5-3) .tipText",
+        "messageId": "portfolio.bulk.dialog.requiredMultiple",
+        "expected": "*Required, Choose all that apply",
+        "layout": "description"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseDiscoveryTagsModal__ShowcaseOptionHeader\"],.vg__sc-21f08bd5-3) .tipText",
+        "messageId": "portfolio.bulk.dialog.requiredOne",
+        "expected": "*Required, Choose 1",
+        "layout": "description"
+      },
+      {
+        "selector": ":is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"FieldLabel__Container\"],.vg__sc-f50eea68-0) .labelLine",
+        "messageId": "portfolio.bulk.dialog.currentCharacters",
+        "expected": "Current tagged VSONAs",
+        "layout": "field"
+      },
+      {
+        "selector": "[class*=\"TextToggle__\"] :is(label,button) :is(.text,span)",
+        "messageId": "portfolio.bulk.dialog.myVsona",
+        "expected": "My VSONA",
+        "layout": "action"
+      },
+      {
+        "selector": "[class*=\"TextToggle__\"] :is(label,button) :is(.text,span)",
+        "messageId": "portfolio.bulk.dialog.byUrl",
+        "expected": "Add by URL",
+        "layout": "action"
+      },
+      {
+        "selector": "[class*=\"TagMyCharacter__StyledEmptyState\"] :is(p,span,.description)",
+        "messageId": "portfolio.bulk.dialog.characterEmptyHelp",
+        "expected": "When you create character profiles, they’ll show up here",
+        "layout": "description"
+      },
+      {
+        "selector": ":is([class*=\"BaseBulkEditShowcasesModal__Container\"],.vg__sc-6475ca63-1) :is([class*=\"FieldLabel__Container\"],.vg__sc-f50eea68-0) .labelLine",
+        "messageId": "portfolio.bulk.dialog.sensitivityHelp",
+        "expected": "Choose all options that apply to the selected showcases",
+        "layout": "description"
+      },
+      {
+        "selector": "[class*=\"BulkEditShowcaseContentWarningsModal__OtherLabelInputField\"] input,.vg__sc-3d62d4c4-2 input",
+        "messageId": "portfolio.bulk.dialog.otherLabel",
+        "expected": "Optional label (phobias, etc)",
+        "layout": "plain",
+        "attributes": [
+          "placeholder"
+        ]
+      },
+      {
+        "selector": "[class*=\"BaseBulkEditShowcasesModal__Container\"] :is(p,span),.vg__sc-6475ca63-1 :is(p,span)",
+        "messageId": "portfolio.bulk.dialog.ageHelp",
+        "expected": "Users under 18 years old are not allowed to create mature content on VGen",
+        "layout": "description"
+      },
+      {
+        "selector": "[class*=\"BulkEditShowcaseContentWarningsModal__HelpGuideText\"] a > span,.vg__sc-3d62d4c4-3 a > span",
+        "messageId": "portfolio.bulk.dialog.sensitiveGuide",
+        "expected": "How to tag Sensitive Content on VGen",
+        "layout": "action"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseContentWarningsModal__StyledCheckbox\"],.vg__sc-3d62d4c4-4) :is([class*=\"Text__StyledSpan\"],span)",
+        "messageId": "portfolio.bulk.dialog.nonSexual",
+        "expected": "(non-sexual)",
+        "layout": "description"
+      },
+      {
+        "selector": "[class*=\"ModalHeader__Header\"] .center > p.bold,.vg__sc-cc0b1ec-0 .center > p.bold",
+        "messageId": "portfolio.bulk.status",
+        "expected": "Change status",
+        "layout": "heading"
+      },
+      {
+        "selector": "[class*=\"ModalHeader__Header\"] .center > p.bold,.vg__sc-cc0b1ec-0 .center > p.bold",
+        "messageId": "portfolio.bulk.discovery",
+        "expected": "Edit discovery tags",
+        "layout": "heading"
+      },
+      {
+        "selector": ".sectionLabel",
+        "messageId": "settings.content.mature",
+        "expected": "Mature content",
+        "layout": "field"
+      },
+      {
+        "selector": ".sectionLabel",
+        "messageId": "settings.content.sensitive",
+        "expected": "Sensitivities",
+        "layout": "field"
+      },
+      {
+        "selector": "[class*=\"TagMyCharacter__StyledEmptyState\"] :is(p,span,.title)",
+        "messageId": "notification.empty.title",
+        "expected": "Nothing here yet",
+        "layout": "heading"
+      },
+      {
+        "selector": "[class*=\"InputFieldAutocomplete__Container\"] input,.vg__sc-23b5b92f-0 input",
+        "messageId": "showcase.tags.placeholder",
+        "expected": "Add tags...",
+        "layout": "plain",
+        "attributes": [
+          "placeholder"
+        ]
+      },
+      {
+        "selector": ".suggestedStringContainer:first-child > .suggestedText",
+        "messageId": "vsona.owner.suggested",
+        "expected": "Suggested",
+        "layout": "plain"
+      },
+      {
+        "selector": ".draftSelect select",
+        "state": "showcase-publication",
+        "layout": "field",
+        "select": true
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseContentWarningsModal__StyledCheckbox\"],.vg__sc-3d62d4c4-4) :is([class*=\"Text__StyledSpan\"],span)",
+        "messageId": "home.prefs.category.revealing",
+        "expected": "Revealing clothes",
+        "layout": "field"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseContentWarningsModal__StyledCheckbox\"],.vg__sc-3d62d4c4-4) :is([class*=\"Text__StyledSpan\"],span)",
+        "messageId": "home.prefs.category.artisticNudity",
+        "expected": "Artistic nudity",
+        "layout": "field"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseContentWarningsModal__StyledCheckbox\"],.vg__sc-3d62d4c4-4) :is([class*=\"Text__StyledSpan\"],span)",
+        "messageId": "home.prefs.category.suggestive",
+        "expected": "Sexually suggestive (18+)",
+        "layout": "field"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseContentWarningsModal__StyledCheckbox\"],.vg__sc-3d62d4c4-4) :is([class*=\"Text__StyledSpan\"],span)",
+        "messageId": "home.prefs.category.sexual",
+        "expected": "Sexual nudity (18+)",
+        "layout": "field"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseContentWarningsModal__StyledCheckbox\"],.vg__sc-3d62d4c4-4) :is([class*=\"Text__StyledSpan\"],span)",
+        "messageId": "home.prefs.category.violence",
+        "expected": "Gore / heavy violence (18+)",
+        "layout": "field"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseContentWarningsModal__StyledCheckbox\"],.vg__sc-3d62d4c4-4) :is([class*=\"Text__StyledSpan\"],span)",
+        "messageId": "home.prefs.category.flashing",
+        "expected": "Flashing / epilepsy warning",
+        "layout": "field"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseContentWarningsModal__StyledCheckbox\"],.vg__sc-3d62d4c4-4) :is([class*=\"Text__StyledSpan\"],span)",
+        "messageId": "home.prefs.category.blood",
+        "expected": "Blood",
+        "layout": "field"
+      },
+      {
+        "selector": ":is([class*=\"BulkEditShowcaseContentWarningsModal__StyledCheckbox\"],.vg__sc-3d62d4c4-4) :is([class*=\"Text__StyledSpan\"],span)",
+        "messageId": "home.prefs.category.other",
+        "expected": "Other",
+        "layout": "field"
+      }
+    ]
+  },
+  {
+    "id": "portfolio-bulk-taxonomy",
+    "roots": "[class*=\"BulkEditShowcaseDiscoveryTagsModal__ShowcaseOptionContainer\"],.vg__sc-21f08bd5-2",
+    "source": "11wdx3e-2gui8 option/variant taxonomy; same semantic ID mapping as single-showcase editor.",
+    "slots": [
+      {
+        "selector": "[class*=\"BulkEditShowcaseDiscoveryTagsModal__ShowcaseOptionHeader\"] .labelLine,.vg__sc-21f08bd5-3 .labelLine",
+        "state": "showcase-discovery-group",
+        "layout": "field"
+      },
+      {
+        "selector": "[class*=\"RadioButton__Container\"] .title > span,[class*=\"Checkbox__Container\"] .label > span",
+        "state": "showcase-discovery-variant",
+        "layout": "action"
+      }
+    ]
+  },
 {"id": "portfolio-bulk-toolbar", "roots": "[class*=\"SelectShowcasesDesktopControls__Container\"]", "source": "C dom-61/source-62/63 2-f540z: desktop six fixed actions and native selected count. No selection is changed.", "slots": [{"selector": ":scope >[class*=\"Text__StyledSpan\"]", "state": "showcase-selection-count", "layout": "plain"}, {"selector": ".actionButtons button .text", "messageId": "portfolio.bulk.all", "expected": "Select all", "layout": "action", "ordinal": 0}, {"selector": ".actionButtons button .text", "messageId": "portfolio.bulk.status", "expected": "Change status", "layout": "action", "ordinal": 1}, {"selector": ".actionButtons button .text", "messageId": "portfolio.bulk.tags", "expected": "Edit tags", "layout": "action", "ordinal": 2}, {"selector": ".actionButtons button .text", "messageId": "portfolio.bulk.discovery", "expected": "Edit discovery tags", "layout": "action", "ordinal": 3}, {"selector": ".actionButtons button .text", "messageId": "portfolio.bulk.characters", "expected": "Edit characters", "layout": "action", "ordinal": 4}, {"selector": ".actionButtons button .text", "messageId": "portfolio.bulk.sensitive", "expected": "Mark as sensitive", "layout": "action", "ordinal": 5}, {"selector": ".actionButtons button .text", "messageId": "portfolio.bulk.none", "expected": "Deselect all", "layout": "action", "ordinal": 0}]},
 {"id": "portfolio-featured-all", "roots": "[class*=\"ShowcasesScreenHeader__Container\"]", "source": "C source-120 07shjv: first featured tag is platform All; all later user tags and count node retained", "slots": [{"selector": ".featuredTags >button:first-child .featuredTagsText >[class*=\"Text__StyledSpan\"]:first-child", "messageId": "portfolio.featured.all", "expected": "All", "layout": "navigation"}]},
 {"id": "public-review-system", "roots": "[class*=\"Review__Container\"]", "source": "C dom-79/source-82/83: Review fixed purchase captions, highlights/difficulties and native review.notables enum labels; reviewText/name stay user content", "exclude": ".reviewText,.responseText", "slots": [{"selector": ".reviewerDetails .subText", "messageId": "reviews.verified", "expected": "Verified purchase", "layout": "plain"}, {"selector": ".reviewerDetails .subText >span:first-child", "messageId": "reviews.verifiedFrom", "expected": "Verified purchase from", "layout": "plain"}, {"selector": ".reviewerDetails .subText .pursia", "messageId": "reviews.bundle", "expected": "bundle", "layout": "plain"}, {"selector": ".notableExpandableHeading", "messageId": "reviews.highlights", "expected": "Highlights", "layout": "field"}, {"selector": ".notableExpandableHeading", "messageId": "reviews.difficulties", "expected": "Difficulties", "layout": "field"}, {"selector": ".notableExpandableHeading", "messageId": "reviews.notable", "expected": "Notable", "layout": "field"}, {"selector": ".displayName", "state": "review-anonymous", "layout": "plain"}, {"selector": ".notable .tagName", "state": "review-notable-label", "layout": "compactBadge"}]},

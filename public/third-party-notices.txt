@@ -1,6 +1,11 @@
 VGenToolNya original source code: Copyright (c) 2026 Nekori_Net, licensed under WTFPL v2. See LICENSE-VGenToolNya.txt.
 
 Tabler Icons (MIT) — LICENSE-Tabler.txt
+IconPark Outline translation icon — Copyright 2019-present Bytedance Inc. (Apache-2.0). Source: https://github.com/bytedance/IconPark. Geometry adapted to the extension’s 24-unit view box and current text color. See LICENSE-IconPark.txt.
 Sarasa Gothic, Rajdhani and JetBrains Mono (SIL Open Font License) — see the corresponding notices in fonts/.
 FormatJS — LICENSE-FormatJS.txt
 Bilibili, VGen and GitHub site icons identify links to their services. Each mark belongs to its respective owner and is not covered by the project license. The bundled author's public avatar is used with the author's permission.
+
+Nya Challenge Round SC Bold: subset of LXGW 975 Yuan SC Bold (26.06.20) by LXGW and contributors. SIL Open Font License 1.1; see fonts/NyaChallengeRoundSC-OFL.txt. Source: https://github.com/lxgw/975Yuan
+
+Nya Help Sans SC: coverage subset of Sarasa UI SC 1.0.42 by Belleve Invis and contributors. SIL Open Font License 1.1; see fonts/Sarasa-OFL.txt. Source: https://github.com/be5invis/Sarasa-Gothic/releases/tag/v1.0.42

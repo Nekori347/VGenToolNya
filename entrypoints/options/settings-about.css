@@ -37,3 +37,6 @@
 .sf-release-install .sf-note,.sf-release-install-status{margin:0}
 .sf-release-install-status:empty{display:none}
 .sf-release-install progress{max-inline-size:100%;inline-size:min(300px,100%);accent-color:var(--sf-accent)}
+.sf-release-runtime-results{display:grid;gap:4px}
+.sf-release-runtime-results p{margin:0}
+.sf-release-install>button{justify-self:start}

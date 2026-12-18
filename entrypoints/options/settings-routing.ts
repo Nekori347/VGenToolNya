@@ -20,6 +20,7 @@ export const settingsSections={
  chat:{icon:'chat',tabs:['list','conversation','input','communication']},
  translation:{icon:'language-conversion',tabs:['regions','preferences','cache']},
  notices:{icon:'bell',tabs:[]},
+ browse:{icon:'world',tabs:[]},
  currency:{icon:'coins',tabs:[]},
  orders:{icon:'clipboard-order',tabs:orderBusinessTabs},
  ai:{icon:'sparkles',tabs:['models','prompts']},

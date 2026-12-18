@@ -42,6 +42,9 @@ const icons: Record<string,string> = {
   "undo": undoGeometry,
   "redo": "<g transform='translate(24 0) scale(-1 1)'>"+undoGeometry+"</g>",
   "language-conversion": "<path d='M20 15a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2v5l5-5zM7 7h10m-2-2 2 2-2 2M17 11H7m2-2-2 2 2 2'/>",
+  // IconPark Outline “translation”, Copyright 2019-present Bytedance Inc.
+  // Apache-2.0; adapted only by scaling 48 to 24 units and inheriting color.
+  "content-translation": "<g transform='scale(0.5)' fill='none' stroke='currentColor' stroke-linecap='round' stroke-linejoin='round' stroke-width='4'><path d='m17 32l2.188-5M31 32l-2.187-5m-9.625 0L24 16l4.813 11m-9.625 0h9.625'/><path d='M43.2 20c-1.853-9.129-9.924-16-19.6-16S5.853 10.871 4 20l6-2M4 28c1.853 9.129 9.924 16 19.6 16s17.747-6.871 19.6-16L38 30'/></g>",
   "copy-translation": "<path d='M8 17H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10M10 6h6l4 4v9a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm6 0v4h4m-9 3h6m-1.5-1.5 1.5 1.5-1.5 1.5M17 17h-6m1.5-1.5L11 17l1.5 1.5'/>",
   "sparkles": "<path d='M11 3l1.7 5.3L18 10l-5.3 1.7L11 17l-1.7-5.3L4 10l5.3-1.7L11 3zm8 11 1 2.5 2.5 1L20 18.6l-1 2.4-1-2.4-2.5-1.1 2.5-1L19 14z'/>",
   "clipboard-order": "<path d='M8 6H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2M8 4h2a2 2 0 0 1 4 0h2v4H8zM8 13h8m-8 4h5'/>",

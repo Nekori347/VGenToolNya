@@ -55,7 +55,7 @@ export const statsStyle=`
 
 // This is an absolute child of the actual media box, not the card/title or
 // the virtualizer. Pointer events pass directly through to VGen.
-export function displayPortfolioMetrics(tile:HTMLElement,value:Metrics,labels:StatLabels,isPublic=false){
+export function displayPortfolioMetrics(tile:HTMLElement,value:Metrics,labels:StatLabels,isPublic=false,staticBox?:HTMLElement){
  const pill=protectOwnUI(document.createElement('span'));
  if(isPublic)pill.dataset.nyaPublicStats='';
  pill.dataset.nya='';pill.dataset.nyaPortfolioStats='';
@@ -64,6 +64,7 @@ export function displayPortfolioMetrics(tile:HTMLElement,value:Metrics,labels:St
  for(const [icon,n] of [[eye,value.views],[heart,value.likes]] as const){
   const part=document.createElement('span');part.innerHTML=icon;part.append(localizedCompactCount(n,labels.locale,labels.number));pill.append(part);
  }
+ if(staticBox){pill.dataset.nyaHomeFeedStats='';staticBox.append(pill);return ()=>pill.remove()}
  const size=new ResizeObserver(entries=>{
   for(const {target,contentRect} of entries)if(target===pill.parentElement){
    pill.toggleAttribute('data-small',contentRect.width<170);

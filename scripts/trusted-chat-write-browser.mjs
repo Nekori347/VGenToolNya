@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import os from 'node:os';
 import fs from 'node:fs/promises';
 import {chromium} from 'playwright';
 const extension=path.resolve(process.argv[2]),out=process.env.VGEN_VISUAL_DIR;
 const id='bcnlejchifdbkmmbfgehcdoibdcmbnni',url='https://vgen.co/fixture-native-membership';
+const shape=process.env.VGEN_CHAT_SHAPE||'control';
+assert.ok(['control','opener-renumber','archive-absent'].includes(shape),'Unknown native input shape');
 const manifest=JSON.parse(await fs.readFile(path.join(extension,'manifest.json'),'utf8'));
 assert.ok(manifest.permissions.includes('scripting'),'Use the isolated permission prototype');
 const fixture=`<!doctype html><meta charset="utf-8"><style>
@@ -11,13 +14,15 @@ const fixture=`<!doctype html><meta charset="utf-8"><style>
  header{margin:16px 20px;display:flex;justify-content:flex-end}button{font:inherit}
  </style><div class="str-chat__channel" hidden></div><header><div class="ChatLauncher__OuterContainer-fixture"><button aria-label="Open messages" style="width:48px;height:42px"><svg class="chatIcon" width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7"/></svg></button></div></header><script>
  const subscribers=new Set(),reduxSubs=new Set(),changes=[],deductions=[];
- let opens=0,queries=0;const subscriberErrors=[];const account='sample-owner',now=Date.now();
+ let opens=0,queries=0,readAttempts=0;const subscriberErrors=[];const account='sample-owner',now=Date.now();
  const self={user_id:account,user:{id:account,username:'fixture-owner'}};
  const state={session:{userID:account,moderation:{role:'BASIC'}},chat:{isModalOpen:false,isMinimized:false}};
  const client={userID:account,_hasConnectionID:()=>true,on:(type,fn)=>{const callback=typeof type==='function'?type:event=>{if(event.type===type)fn(event)};subscribers.add(callback);return {unsubscribe:()=>subscribers.delete(callback)}},
   queryChannels:async(query)=>{queries++;return Object.values(client.activeChannels).filter(ch=>{
    if(query.cid&&!query.cid.$in.includes(ch.cid))return false;
    if(query.members&&!query.members.$in.includes(account))return false;
+   const name=query['member.user.name']?.$autocomplete;
+   if(name&&!Object.values(ch.state.members).some(m=>m.user.name?.toLowerCase().includes(name.toLowerCase())))return false;
    if(typeof query.pinned==='boolean'&&!!ch.state.membership.pinned_at!==query.pinned)return false;
    if(typeof query.archived==='boolean'&&!!ch.state.membership.archived_at!==query.archived)return false;
    return true
@@ -41,6 +46,7 @@ const fixture=`<!doctype html><meta charset="utf-8"><style>
   const message={id:'message-'+id,type:'regular',text:'Fictional ' + name + ' message',created_at:new Date(now).toISOString(),user:other.user};
   const membership={user_id:account,pinned_at:null,archived_at:null};
   const c={cid,id,type:'messaging',data:{last_message_at:new Date(now).toISOString()},getClient:()=>client,
+   async markRead(){readAttempts++;throw Error('The fixture must not mark any conversation read')},
    state:{membership,members:{[account]:self,[id]:other},messages:[message],latestMessages:[message],unreadCount:2}};
   const change=async(action,key,flag,options)=>{
    if(options?.user_id!==account)throw Error('Expected explicit membership actor');
@@ -67,13 +73,23 @@ const fixture=`<!doctype html><meta charset="utf-8"><style>
   client.activeChannels[cid]=c;return c;
  }
  channel('first','First example');channel('second','Second example');
- window.fixtureState=()=>({opens,changes,deductions,queries,subscriberErrors,channels:Object.fromEntries(Object.entries(client.activeChannels).map(([cid,c])=>[cid,c.state.membership]))});
+ window.fixtureState=()=>({opens,changes,deductions,queries,readAttempts,subscriberErrors,channels:Object.fromEntries(Object.entries(client.activeChannels).map(([cid,c])=>[cid,c.state.membership]))});
  </script>`;
-const c=await chromium.launchPersistentContext('',{headless:true,executablePath:process.env.VGEN_TEST_CHROME||chromium.executablePath(),
- viewport:{width:1120,height:760},args:['--disable-extensions-except='+extension,'--load-extension='+extension]});
+const source=shape==='archive-absent'?fixture.replace(',p:data=>({type:',',ignored:data=>({type:'):
+ shape==='opener-renumber'?fixture.replace('[274426,{f:open}]','[274427,{f:open}]'):fixture;
+if(shape!=='control')assert.notEqual(source,fixture,'Expected exactly the intended native fixture variant');
+const temp=await fs.realpath(os.tmpdir());
+const testProfile=await fs.mkdtemp(path.join(temp,'vgen-chat-compat-'));
+let c,networkWrites=0;
 const wait=async(fn,reason)=>{for(let i=0;i<130;i++){const v=await fn();if(v)return v;await new Promise(r=>setTimeout(r,50));}throw Error('Timed out '+reason)};
 try{
- await c.route(/^https?:/,r=>r.request().url()===url?r.fulfill({contentType:'text/html; charset=utf-8',body:fixture}):r.abort());
+ c=await chromium.launchPersistentContext(testProfile,{headless:true,executablePath:process.env.VGEN_TEST_CHROME||chromium.executablePath(),
+  viewport:{width:1120,height:760},args:['--host-resolver-rules=MAP * ~NOTFOUND','--disable-background-networking','--disable-sync',
+   '--disable-extensions-except='+extension,'--load-extension='+extension]});
+ await c.route(/^https?:/,r=>{
+  if(!['GET','HEAD'].includes(r.request().method()))networkWrites++;
+  return r.request().url()===url?r.fulfill({contentType:'text/html; charset=utf-8',body:source}):r.abort();
+ });
  const worker=c.serviceWorkers().find(w=>w.url().includes(id))??await c.waitForEvent('serviceworker');
  await worker.evaluate(()=>{
   globalThis.callEvidence=[];
@@ -106,13 +122,48 @@ try{
  const state=()=>page.evaluate(()=>window.fixtureState());
  const operations=async n=>wait(async()=>{const v=await state();return v.changes.length===n?v:null},'native action '+n);
  await page.getByRole('button',{name:'Open messages'}).click();
- await wait(()=>drawer(function(){return this.querySelectorAll('.conversation[data-cid]').length===2}),'initial drawer');
+ await wait(()=>drawer(function(){return this.querySelectorAll('.conversation[data-cid]').length===2}),'initial drawer has both conversations ('+shape+')');
+ if(shape==='opener-renumber'){
+  const before=await state();
+  await click('input[type="search"]');
+  await page.keyboard.type('First example');
+  await wait(()=>drawer(function(){
+   return this.querySelectorAll('.conversation[data-cid]').length===1&&!!this.querySelector('.conversation[data-cid="messaging:first"]');
+  }),'native query returned matching conversation despite missing opener');
+  await click('.conversation[data-cid="messaging:first"] .conversation-open');
+  await wait(()=>drawer(function(){
+   return [...this.querySelectorAll('[role="status"]')].some(n=>n.checkVisibility()&&n.textContent.includes('Could not open this conversation'));
+  }),'visible native opener failure without dropping the list');
+  const after=await state();
+  assert(after.queries>before.queries,'Search used the native read API');
+  assert.equal(after.opens,0,'An unverified opener must not run');
+  assert.equal(after.readAttempts,0,'Opening failure must not issue an SDK read receipt');
+  assert.deepEqual(after.changes,[],'No membership writes');
+  assert.deepEqual(after.deductions,[],'No unread changes');
+  assert.equal(networkWrites,0,'No HTTP state changes');
+  assert.equal(await worker.evaluate(()=>globalThis.callEvidence.length),0,'No worker state changes');
+  if(out){await fs.mkdir(out,{recursive:true});await page.screenshot({path:path.join(out,'chat-opener-renumber.png')})}
+  console.log(JSON.stringify({shape,initialRows:2,searchRows:1,queries:after.queries,opens:after.opens,readAttempts:after.readAttempts,networkWrites}));
+  process.exitCode=0;
+ }else{
  await drawer(function(){globalThis.fixtureUI=[];this.addEventListener('click',event=>{const hit=event.composedPath().find(node=>node instanceof HTMLElement&&node.matches('button'));globalThis.fixtureUI.push({trusted:event.isTrusted,label:hit?.getAttribute('aria-label'),text:hit?.textContent,classes:hit?.className})},true);return true});
  const first='.conversation[data-cid="messaging:first"] .nya-chat-icon';
  await click(first);await click('.nya-chat-menu-item','Pin conversation');
  await operations(1).catch(async error=>{console.error('Initial native fixture action',await state(),await worker.evaluate(()=>globalThis.callEvidence),await page.evaluate(()=>globalThis.fixtureUI));throw error});
  await click(first);await click('.nya-chat-menu-item','Unpin conversation');
  await operations(2);
+ if(shape==='archive-absent'){
+  await click(first);
+  const archiveOption=await drawer(function(){return [...this.querySelectorAll('button')].some(x=>x.checkVisibility()&&x.textContent.trim()==='Archive')});
+  const after=await state();
+  assert.equal(archiveOption,false);
+  assert.deepEqual(after.changes.map(([,action])=>action),['pin','unpin']);
+  assert.equal(after.opens,0);
+  assert.equal(after.readAttempts,0);
+  assert.deepEqual(after.deductions,[]);
+  assert.equal(networkWrites,0);
+  console.log(JSON.stringify({shape,initialRows:2,queries:after.queries,operations:['pin','unpin'],archiveOption,readAttempts:after.readAttempts,networkWrites}));
+ }else{
  await click(first);await click('.nya-chat-menu-item','Archive');
  await click('dialog[open] button','Archive');
  await operations(3);
@@ -132,4 +183,10 @@ try{
  assert.deepEqual(result.deductions.map(row=>row['messaging:first']),[2,0],JSON.stringify(await worker.evaluate(()=>globalThis.callEvidence)));
  if(out){await fs.mkdir(out,{recursive:true});await page.screenshot({path:path.join(out,'trusted-native-drawer.png')})}
  console.log('PASS original drawer with Chrome worker executeScript, exact membership id, pin/unpin/archive/unarchive, native unread deductions, no conversation opened.');
-}finally{await c.close()}
+ }
+ }
+}finally{
+ await c?.close();
+ if(path.dirname(testProfile)===temp&&path.basename(testProfile).startsWith('vgen-chat-compat-'))
+  await fs.rm(testProfile,{recursive:true,force:true,maxRetries:4});
+}

@@ -5,7 +5,14 @@ import {el,mount,rpc,theme} from './ui';
 
 const heading='[class*="CreatorPageHeading__Heading"]';
 // One shared contour: left eye and pupil, right heart lobe and point.
-const mark='<svg width="26" height="23" viewBox="0 0 28 24" fill="none" aria-hidden="true"><path d="M13.4 5.4C8.2 5.4 4.6 8 1.6 12c3 4 6.6 6.6 11.8 6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path fill="currentColor" d="M13.4 8a4 4 0 0 0 0 8V8ZM15 6.7C19.6-1.4 30.7 5 25 12.3L15 22Z"/></svg>';
+export const portfolioStatMark='<svg width="26" height="23" viewBox="0 0 28 24" fill="none" aria-hidden="true"><path d="M13.4 5.4C8.2 5.4 4.6 8 1.6 12c3 4 6.6 6.6 11.8 6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path fill="currentColor" d="M13.4 8a4 4 0 0 0 0 8V8ZM15 6.7C19.6-1.4 30.7 5 25 12.3L15 22Z"/></svg>';
+export function portfolioStatsControl(root:Node){
+ const button=el('button','',root) as HTMLButtonElement;
+ button.type='button';button.setAttribute('role','switch');button.innerHTML=portfolioStatMark;
+ const label=el('span','',button) as HTMLElement;
+ el('i','',button).setAttribute('aria-hidden','true');
+ return {button,label};
+}
 export function portfolioStatsSwitch(config:()=>Config){
  let host:HTMLElement,control:HTMLButtonElement,label:HTMLElement;
  function refresh(){
@@ -77,8 +84,7 @@ export function portfolioStatsSwitch(config:()=>Config){
    :host([data-nya-public-stats-switch]) button svg{width:22px;height:19px}
    @media(max-width:800px){button span{display:none}button{padding-inline:2px}}
   `,widget.root);
-  control=el('button','',widget.root);control.type='button';control.setAttribute('role','switch');
-  control.innerHTML=mark;label=el('span','',control);el('i','',control).setAttribute('aria-hidden','true');
+  ({button:control,label}=portfolioStatsControl(widget.root));
   control.onclick=async e=>{
    if(!e.isTrusted||control.disabled||!host.isConnected||!(activeTab?publicSurface()?.tab===activeTab:/^\/creator\/portfolio\/?$/.test(location.pathname)))return;
    const clicked=control;clicked.disabled=true;

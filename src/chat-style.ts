@@ -1,5 +1,12 @@
 import {nativeAccent} from './native-accent';
 export const chatCSS = `
+/* Keep native action hints above the message that owns them, its reactions,
+   and adjacent messages without changing native hover/focus or tooltip visuals. */
+:is(.str-chat__message,.str-chat__message-simple):has(.str-chat__message-options :is(button:hover,button:focus-visible,[role="tooltip"]:hover)){z-index:5}
+.str-chat__message-options:has(:is(button:hover,button:focus-visible)){z-index:6!important}
+.str-chat__message-options :is([role="tooltip"],[class*="Tooltip__"]):not(:has(button)){z-index:7!important}
+.str-chat__message-options > :has(> button:is(:hover,:focus-visible)){z-index:7!important}
+
 .str-chat__message-bubble:has(>.vgen-nya-read-marker){position:relative!important;overflow:visible!important}
 .vgen-nya-read-marker{position:absolute;right:-8px;z-index:2;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:transparent;color:color-mix(in srgb,${nativeAccent.vivid} 43%,var(--theme-BLACK,${nativeAccent.ink}));font:bold 16px/20px system-ui;cursor:pointer}
 .vgen-nya-read-marker[data-direction="incoming"]{bottom:-8px}

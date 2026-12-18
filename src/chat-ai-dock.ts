@@ -1,4 +1,5 @@
 import {setIcon} from './icons';
+import {anchoredTooltip} from './tooltip';
 import {ownMarker} from './ai-translation-surfaces';
 import {foreignTranslation,protectOwnUI,protectSurface} from './locale/isolation';
 import {applyUITypography,ui,uiTypography,uiPackSignature} from './locale/ui-language';
@@ -26,6 +27,7 @@ type Session={
  request?:{turn:Turn;controller:AbortController};
  translation?:{version:Version;controller:AbortController;automatic:boolean};
 };
+type QuoteControl={button:HTMLButtonElement;anchor:HTMLElement;reaction:HTMLButtonElement;group:HTMLElement;tip:ReturnType<typeof anchoredTooltip>};
 type NativeLayout={group:HTMLElement;main:HTMLElement;aside:HTMLElement;modal:HTMLElement};
 type Choice={native:HTMLTextAreaElement;expected:string;text:string};
 type Selected={turn:Turn;version:Version;text:string};
@@ -179,7 +181,8 @@ function measureQuote(button:HTMLButtonElement,reaction:HTMLButtonElement){
   return value>=16&&value<=56?value:26;
  };
  const w=dimension('width'),h=dimension('height'),shape=icon?.getBoundingClientRect();
- const preferred=(shape?.width||0)||(icon?parseFloat(getComputedStyle(icon).width):0)||16;
+ const iconStyle=icon?getComputedStyle(icon):null;
+ const preferred=(shape?.width||0)||(iconStyle?parseFloat(iconStyle.width):0)||16;
  button.style.setProperty('--nya-quote-width',w+'px');
  button.style.setProperty('--nya-quote-height',h+'px');
  button.style.setProperty('--nya-quote-icon',Math.min(w,h,26,preferred)+'px');
@@ -226,7 +229,8 @@ function trimLocal(state:Session,expireTurns=false){
 const visibleCost=(state:Session,exclude?:Turn)=>state.turns.reduce((total,turn)=>total+questionCost(turn)+(turn===exclude?0:versionCost(active(turn))),0);
 export function createChatAiDock(deps:ChatAiDockDeps){
  const sessions=new Map<string,Session>();
- const quoteButtons=new Map<HTMLElement,{button:HTMLButtonElement;anchor:HTMLElement;reaction:HTMLButtonElement}>();
+ const quoteButtons=new Map<HTMLElement,QuoteControl>();
+ let widthModal:HTMLElement|null=null,widthViewport=-1;
  let layout:NativeLayout|null=null,identity:ChatAiIdentity|null=null,session:Session|null=null,panel:ReturnType<typeof mount>|null=null;
  let choice:Choice|null=null,selection:Selected|null=null,status:Label|null=null,clearing=false,disposed=false,scopeEpoch=0,frame=0,turnId=0;
  let wasAutoBack=false,paintedLocale='',layoutStyle:HTMLStyleElement|undefined;
@@ -264,9 +268,49 @@ export function createChatAiDock(deps:ChatAiDockDeps){
   const available=Math.max(106,group.clientHeight-(desired==='side'?100:210));
   panel.host.style.setProperty('--chat-ai-max-height',String(available)+'px');
  }
- const sizes=new ResizeObserver(resize);
+ const sizes=new ResizeObserver(()=>{resize();fitQuotes()});
+ function clearQuoteWidth(){
+  widthModal?.removeAttribute('data-nya-chat-ai-widened');widthModal?.style.removeProperty('--nya-chat-enhanced-width');widthModal=null;widthViewport=-1;
+ }
+ function widenChat(modal:HTMLElement){
+  const viewport=document.documentElement.clientWidth;
+  if(modal===widthModal&&viewport===widthViewport)return;
+  clearQuoteWidth();widthModal=modal;widthViewport=viewport;
+  const base=modal.offsetWidth;
+  const next=Math.min(base+36,viewport-24);
+  if(base>0&&next>base){modal.style.setProperty('--nya-chat-enhanced-width',next+'px');modal.dataset.nyaChatAiWidened=''}
+ }
+ function fitQuotes(only?:HTMLElement){
+  if(!layout)return;
+  const chatBounds=layout.main.getBoundingClientRect();
+  for(const {group,button} of quoteButtons.values()){
+   if(only&&group!==only)continue;
+   const box=group.getBoundingClientRect();
+   if(!box.width||box.bottom<chatBounds.top||box.top>chatBounds.bottom)continue;
+   let left=4,right=document.documentElement.clientWidth-4;
+   for(let parent=group.parentElement;parent;parent=parent.parentElement){
+    const styles=getComputedStyle(parent);
+    if(parent===layout.main||parent===layout.modal||/^(auto|scroll|hidden|clip)$/.test(styles.overflowX)){
+     const rect=parent.getBoundingClientRect();
+     left=Math.max(left,rect.left+parent.clientLeft+2);right=Math.min(right,rect.left+parent.clientLeft+parent.clientWidth-2);
+    }
+    if(parent===layout.modal)break;
+   }
+   const quote=button.getBoundingClientRect();
+   if(!quote.width||right<=left)continue;
+   const prior=parseFloat(group.style.getPropertyValue('--nya-quote-pull'))||0;
+   const xMin=Math.min(box.left,quote.left)-prior,xMax=Math.max(box.right,quote.right)-prior;
+   const shift=xMax-xMin<=right-left?Math.max(left-xMin,Math.min(0,right-xMax)):0;
+   const value=Math.round(shift)+'px';
+   if(group.style.getPropertyValue('--nya-quote-pull')!==value)group.style.setProperty('--nya-quote-pull',value);
+  }
+ }
+ function removeQuote(item:QuoteControl){
+  item.group.style.removeProperty('--nya-quote-pull');item.tip.dispose();item.button.remove();
+ }
  function detach(){
-  for(const {button} of quoteButtons.values())button.remove();
+  clearQuoteWidth();
+  for(const item of quoteButtons.values())removeQuote(item);
   quoteButtons.clear();sizes.disconnect();panel?.host.remove();panel=null;selection=null;
   if(layout){
    layout.group.removeAttribute('data-nya-chat-ai-layout');layout.group.style.removeProperty('--nya-chat-ai-rail');
@@ -278,8 +322,8 @@ export function createChatAiDock(deps:ChatAiDockDeps){
  function syncQuotes(){
   if(!layout||!session)return;
   const state=session;
-  for(const [row,{button,anchor,reaction}] of quoteButtons)if(!layout.main.contains(row)||!row.contains(button)||!row.contains(anchor)||!anchor.contains(reaction)||!reaction.matches(reactionSel)){
-   button.remove();quoteButtons.delete(row);
+  for(const [row,item] of quoteButtons)if(!layout.main.contains(row)||!row.contains(item.button)||!row.contains(item.anchor)||!item.anchor.contains(item.reaction)||!item.reaction.matches(reactionSel)){
+   removeQuote(item);quoteButtons.delete(row);
   }
   for(const group of layout.main.querySelectorAll<HTMLElement>(actionSel)){
    const row=group.closest<HTMLElement>(rowSel);
@@ -292,15 +336,20 @@ export function createChatAiDock(deps:ChatAiDockDeps){
    const button=sparkle(()=>{void quote(row)});
    button.dataset.nyaChatAiQuote='';protectOwnUI(button);
    measureQuote(button,reaction);
-   button.addEventListener('pointerenter',()=>measureQuote(button,reaction));
-   button.addEventListener('focus',()=>measureQuote(button,reaction));
-   quoteButtons.set(row,{button,anchor,reaction});
+   button.removeAttribute('title');
+   const tip=anchoredTooltip(button,document.body,'chat-action');
+   tip.set(tr('quote'));
+   const onTip=()=>{measureQuote(button,reaction);for(const item of quoteButtons.values())if(item.button!==button)item.tip.hide();fitQuotes(group)};
+   button.addEventListener('pointerenter',onTip);
+   button.addEventListener('focus',onTip);
+   quoteButtons.set(row,{button,anchor,reaction,group,tip});
   }
   for(const [row,{button,anchor}] of quoteButtons){
    placeQuote(button,anchor,row);
    const id=originalId(row),selected=!!id&&state.quotes.some(q=>q.id===id);
    const value=String(selected);if(button.getAttribute('aria-pressed')!==value)button.setAttribute('aria-pressed',value);
   }
+  if(quoteButtons.size){widenChat(layout.modal);fitQuotes()}else clearQuoteWidth();
  }
 
  async function quote(row:HTMLElement){

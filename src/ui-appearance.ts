@@ -1,3 +1,17 @@
+export const sarasaUIFamily='"Nya Sarasa UI SC","Microsoft YaHei",system-ui,sans-serif';
+export const sarasaFontFaces=(url:(name:string)=>string)=>`
+ @font-face{font-family:"Nya Sarasa UI SC";src:url("${url('SarasaUiSC-Regular')}") format("woff2");font-weight:100 549;font-display:swap}
+ @font-face{font-family:"Nya Sarasa UI SC";src:url("${url('SarasaUiSC-SemiBold')}") format("woff2");font-weight:550 699;font-display:swap}
+ @font-face{font-family:"Nya Sarasa UI SC";src:url("${url('SarasaUiSC-Bold')}") format("woff2");font-weight:700 900;font-display:swap}
+`;
+
+// Keep the existing UI font first; public Help prose uses the same upstream font
+// with a common Simplified Chinese coverage face when the base subset has no glyph.
+export const helpSarasaFamily='"Nya Sarasa UI SC","Nya Help Sans SC","Microsoft YaHei",system-ui,sans-serif';
+export const helpSarasaFontFaces=(url:(name:string)=>string)=>sarasaFontFaces(url)
+ +[['Regular','100 549'],['SemiBold','550 699'],['Bold','700 900']].map(([name,weight])=>
+  '@font-face{font-family:"Nya Help Sans SC";src:url("'+url('NyaHelpSansSC-'+name)+'") format("woff2");font-weight:'+weight+';font-display:swap}').join('');
+
 export const softframeUI = `
  :host{font-family:var(--nya-ui-font,"Nya Sarasa UI SC","Microsoft YaHei",system-ui,sans-serif);font-size:calc(12px * var(--nya-ui-scale,1));line-height:var(--nya-ui-line-height,1.4)}
  button,input,textarea,select{font-family:inherit}
@@ -17,9 +31,7 @@ export function installUIFonts(){
  style.dataset.nya='';
  const url=(name:string)=>chrome.runtime.getURL('fonts/'+name+'.woff2');
  style.textContent=`
- @font-face{font-family:"Nya Sarasa UI SC";src:url("${url('SarasaUiSC-Regular')}") format("woff2");font-weight:100 549;font-display:swap}
- @font-face{font-family:"Nya Sarasa UI SC";src:url("${url('SarasaUiSC-SemiBold')}") format("woff2");font-weight:550 699;font-display:swap}
- @font-face{font-family:"Nya Sarasa UI SC";src:url("${url('SarasaUiSC-Bold')}") format("woff2");font-weight:700 900;font-display:swap}
+ ${sarasaFontFaces(url)}
  @font-face{font-family:"Nya Rajdhani";src:url("${url('Rajdhani-SemiBold')}") format("woff2");font-weight:600;font-display:swap}
  @font-face{font-family:"Nya JetBrains Mono";src:url("${url('JetBrainsMono-Regular')}") format("woff2");font-weight:400;font-display:swap}
  `;

@@ -27,9 +27,10 @@ function arrange(pair:Pair){const {parent:p,node,hint,component}=pair;if(!p.isCo
  // two inline labels instead of stacking a second row inside its 28px height.
  const snackbar=component==='native-snackbar'||component==='native-error-snackbar';
  const workflowBadge=component==='workflow-publication'&&compact;
+ const challengeBadge=component==='public-challenge-status'&&compact;
  if(workflowBadge){available=control.parentElement?.clientWidth||available;write(pair,control,'width','max-content');write(pair,control,'max-inline-size','100%')}
  const stackOnly=['heading','description','field','modal-title','notification','informationCard'].includes(kind);let inline=!stackOnly&&required<=available;
- if(pair.options?.displayMode==='inline')inline=true;
+ if(pair.options?.displayMode==='inline'||challengeBadge)inline=true;
  if(pair.options?.displayMode==='stacked')inline=false;
  hint.style.display=oldDisplay;styleSecondary(hint,p);hint.style.fontSize=secondary+'px';hint.style.lineHeight='1.3';hint.style.fontWeight='400';hint.style.whiteSpace=inline?'nowrap':'normal';hint.style.flexShrink=inline?'0':'1';hint.style.gridColumn='';hint.style.gridRow='';hint.style.flexBasis='';
  const fields=!!p.querySelector('input,textarea,select,[contenteditable]'),peers=[...p.children].some(e=>e!==hint&&!e.hasAttribute('data-nya-i18n'));
@@ -38,9 +39,9 @@ function arrange(pair:Pair){const {parent:p,node,hint,component}=pair;if(!p.isCo
   if(!peers){write(pair,p,'display',native.display==='block'||p.matches('h1,h2,h3,p')?'flex':'inline-flex');write(pair,p,'flex-direction',inline?'row':'column');write(pair,p,'align-items',inline?'baseline':alignment);write(pair,p,'gap',(inline?gap:font*.1)+'px')}
   else{write(pair,p,'display','flex');write(pair,p,'flex-wrap','wrap');write(pair,p,'align-items','center');write(pair,p,'gap',(inline?gap:font*.1)+'px');hint.style.flexBasis=inline?'auto':'100%'}
  }
- if(inline&&!fields&&!peers&&p.scrollWidth>p.clientWidth+1&&pair.options?.displayMode!=='inline'){inline=false;hint.style.whiteSpace='normal';hint.style.flexShrink='1';write(pair,p,'flex-direction','column');write(pair,p,'align-items',alignment);write(pair,p,'gap',font*.1+'px')}
+ if(inline&&!challengeBadge&&!fields&&!peers&&p.scrollWidth>p.clientWidth+1&&pair.options?.displayMode!=='inline'){inline=false;hint.style.whiteSpace='normal';hint.style.flexShrink='1';write(pair,p,'flex-direction','column');write(pair,p,'align-items',alignment);write(pair,p,'gap',font*.1+'px')}
  const modal=p.closest<HTMLElement>('[class*="ModalHeader"] .center');if(modal){const header=modal.parentElement,sides=[...header.children].filter(e=>e!==modal).reduce((n,e)=>n+(e as HTMLElement).offsetWidth,0);write(pair,p,'max-inline-size',Math.max(font*3,header.clientWidth-sides-2*parseFloat(getComputedStyle(header).paddingLeft||'0'))+'px');write(pair,p,'margin-inline','auto');write(pair,p,'align-items','center')}
- if(!inline&&control.matches('button,[role=menuitem],[class*="Badge__Container"]')){const height=p.scrollHeight+parseFloat(cs.paddingTop||'0')+parseFloat(cs.paddingBottom||'0');if(height>control.clientHeight){write(pair,control,'height','auto');write(pair,control,'min-height',Math.ceil(height)+'px')}}
+ if(!inline&&!challengeBadge&&control.matches('button,[role=menuitem],[class*="Badge__Container"]')){const height=p.scrollHeight+parseFloat(cs.paddingTop||'0')+parseFloat(cs.paddingBottom||'0');if(height>control.clientHeight){write(pair,control,'height','auto');write(pair,control,'min-height',Math.ceil(height)+'px')}}
  const filter=p.closest<HTMLElement>('[class*="NotificationNavMenu"] .filterMenuLink');if(filter){hint.style.whiteSpace='nowrap';hint.style.overflowWrap='normal';const fs=getComputedStyle(filter);write(pair,filter,'flex-shrink','0');write(pair,filter,'min-inline-size',Math.ceil(Math.max(primaryWidth,measure(hint.textContent,`${secondary}px ${native.fontFamily}`))+parseFloat(fs.paddingLeft||'0')+parseFloat(fs.paddingRight||'0'))+'px')}
  const privacy=p.closest<HTMLElement>('[class*="FollowListModal__Container"] .privateText');if(privacy){inline=false;write(pair,privacy,'display','flex');write(pair,privacy,'align-items','flex-start');write(pair,privacy,'gap',font*.25+'px');write(pair,p,'display','inline-flex');write(pair,p,'flex-direction','column');write(pair,p,'align-items','flex-start');write(pair,p,'inline-size','max-content');write(pair,p,'white-space','nowrap');hint.style.gridColumn='';hint.style.gridRow='';hint.style.flexBasis='auto';hint.style.whiteSpace='nowrap'}
  // Native InfoNote is a paragraph with a direct SVG and text, rather than a label

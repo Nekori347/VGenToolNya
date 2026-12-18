@@ -9,7 +9,9 @@ const destination=path.resolve(process.argv[3]||'release-build');
 const project=JSON.parse(await fs.readFile('package.json','utf8'));
 const identity=JSON.parse(await fs.readFile('extension-identity.json','utf8'));
 const fixed=new Set(['manifest.json','build-info.json','options.html','background-'+project.config.manifestBuild+'.js',
- 'content-scripts/native.js','content-scripts/content.js','content-scripts/vsona.js',
+ 'content-scripts/native.js','content-scripts/content.js','content-scripts/vsona.js','content-scripts/block-list.js','content-scripts/help-center.js',
+ 'fonts/NyaChallengeRoundSC-Bold.woff2','fonts/NyaChallengeRoundSC-OFL.txt',
+ 'fonts/NyaHelpSansSC-Bold.woff2','fonts/NyaHelpSansSC-Regular.woff2','fonts/NyaHelpSansSC-SemiBold.woff2','LICENSE-IconPark.txt',
  'LICENSE-Tabler.txt','LICENSE-FormatJS.txt','LICENSE-VGenToolNya.txt','third-party-notices.txt',
  'fonts/JetBrainsMono-OFL.txt','fonts/JetBrainsMono-Regular.woff2','fonts/Rajdhani-OFL.txt','fonts/Rajdhani-SemiBold.woff2',
  'fonts/Sarasa-OFL.txt','fonts/SarasaUiSC-Bold.woff2','fonts/SarasaUiSC-Regular.woff2','fonts/SarasaUiSC-SemiBold.woff2',

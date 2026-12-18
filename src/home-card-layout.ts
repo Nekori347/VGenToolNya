@@ -78,6 +78,13 @@ function scopedStyle(doc:Document,css:string){
  const node=doc.createElement('style');node.dataset.nya='';node.textContent=css;doc.head.append(node);
  return ()=>node.remove();
 }
+// The two native catalogue ribbons are z=2200/2000, above the messages
+// drawer's page layer. Keep their relative order and their hover cards inside
+// the existing preview wrapper, only while the replacement drawer is open.
+export const homeDrawerLayerCSS=`
+ body:has(> [data-nya-messages-drawer]:not([hidden]))
+ [class*="pages__Container-vg__sc-a41c5ca2-2"] [class*="HeroContent__HeroContainer"] [class*="MobileTabs__Wrapper"]{isolation:isolate}
+`;
 export const mountHomeFeedCardFlow=(doc:Document)=>scopedStyle(doc,flowCSS);
 export function observeHomeFeedCard(tile:HTMLElement,nativeHeight:number,update:(total:number)=>void){
  let prior=-1;
@@ -96,7 +103,7 @@ export function observeHomeFeedCard(tile:HTMLElement,nativeHeight:number,update:
 
 /** Audited curated homepage preview cards flow naturally; they are not virtual Masonry slots. */
 export function mountHomepagePreviewCardFlow(doc:Document){
- const disposeCSS=scopedStyle(doc,flowCSS), activeCards=new Map<HTMLElement,()=>void>(),pending=new Set<HTMLElement>();
+ const disposeCSS=scopedStyle(doc,flowCSS+homeDrawerLayerCSS), activeCards=new Map<HTMLElement,()=>void>(),pending=new Set<HTMLElement>();
  let frame=0;
  function change(){
   frame=0;

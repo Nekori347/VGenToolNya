@@ -36,7 +36,8 @@ export function mountReleaseUpdate(parent:HTMLElement){
   installer.sync(state);
   last=state;area.hidden=!state.supported;
   auto.input.checked=state.auto;
-  let label=state.state==='failed'?tr('failed'):state.available?tr('available',{version:state.available.tag.slice(1)}):state.state==='current'?tr('current'):'';
+  const label=state.state==='available'&&state.available?tr('available',{version:state.available.tag.slice(1)}):
+   state.state==='unsupported'?'':tr(state.state);
   summary.textContent=label;summary.toggleAttribute('data-failed',state.state==='failed');
   if(state.checkedAt)summary.title=tr('last',{date:uiDate(state.checkedAt)});
   else summary.removeAttribute('title');
@@ -61,7 +62,7 @@ export function mountReleaseUpdate(parent:HTMLElement){
   busy=true;++epoch;auto.input.disabled=true;check.disabled=true;
   try{render(await rpc('release-update-auto',{enabled:auto.input.checked}))}
   catch{if(last)render(last);summary.textContent=tr('failed')}
-  finally{busy=false;check.disabled=false;auto.input.disabled=false}
+  finally{busy=false;check.disabled=false;auto.input.disabled=false;void read()}
  };
  parent.addEventListener('nya-release-update-show',()=>void read());
  void read();

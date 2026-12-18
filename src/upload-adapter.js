@@ -1,7 +1,8 @@
+import {workModalSelector as MODAL_SELECTOR} from './work-scan-surface';
 import {checkedTags,discoveryFromKeys,discoveryKeys,normalizeSchema} from './work-presets';
 import {safeWorkDocument} from './work-safe-link';
 const initiallyCollapsedDisclosures = new WeakSet();
-const MODAL_SELECTOR = '.ReactModal__Content[role="dialog"], .ReactModal__Content, [role="dialog"][aria-modal="true"], [role="dialog"]';
+
 const TAG_INPUT_SELECTOR = 'input[placeholder*="tag" i], input[placeholder*="标签"], input[aria-label*="tag" i], input[aria-label*="标签"]';
 const TITLE_INPUT_SELECTOR = 'input[placeholder*="showcase" i], input[data-nya-original="New Showcase"], input[aria-label*="title" i], input[placeholder*="标题"]';
 const DESCRIPTION_EDITOR_SELECTOR = '.descriptionEditor, [data-slate-editor="true"], [data-slate-editor], [contenteditable="true"]';

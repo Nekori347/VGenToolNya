@@ -10,7 +10,7 @@ const {id}=JSON.parse(await fs.readFile('extension-identity.json','utf8'));
 const catalog=(await import('../locales/zh-CN.json',{with:{type:'json'}})).default.messages;
 const word=id=>catalog['extension.'+id];
 const routes=['general','general/packs','chat/list','chat/conversation','chat/input','chat/communication',
- 'translation/regions','translation/preferences','translation/cache','notices','currency','orders/customers',
+ 'translation/regions','translation/preferences','translation/cache','notices','browse','currency','orders/customers',
  'orders/scope','orders/delivery','orders/review','orders/private','ai/models','ai/prompts','portfolio/browse','portfolio/publish',
  'clients','data/manage','data/diagnostics','about',
  ...['scope','delivery','review','private'].flatMap(kind=>['presets','points','prompt'].map(part=>'orders/'+kind+'/'+part)),
@@ -79,7 +79,7 @@ try{
  for(const route of routes){try{report.routes[route]=await inventory(route)}catch(error){console.error('Route failed:',route);throw error}}
  report.proof.routeCount=routes.length;
  report.proof.navigationIcons=await page.locator('#sf-categories a').evaluateAll(nodes=>nodes.map(a=>({href:a.getAttribute('href'),name:a.getAttribute('aria-label'),decorative:a.querySelector('svg')?.getAttribute('aria-hidden'),width:a.querySelector('svg')?.getAttribute('width')})));
- assert.equal(report.proof.navigationIcons.length,11);assert(report.proof.navigationIcons.every(n=>n.name&&n.decorative==='true'&&n.width==='16'));
+ assert.equal(report.proof.navigationIcons.length,12);assert(report.proof.navigationIcons.every(n=>n.name&&n.decorative==='true'&&n.width==='16'));
  assert.equal(Object.keys(report.routes).length,routes.length);
  assert(report.routes['chat/list'].text.includes(word('options57.group.messageDrawer')));
  assert(report.routes.notices.text.includes(word('options57.group.drawer')));
@@ -97,6 +97,16 @@ try{
  await nav('chat/list');await page.getByRole('link',{name:new RegExp(word('options57.item.manageRecords'))}).click();
  await wait(()=>page.locator('#message-records:focus').count());
  assert.equal(new URL(page.url()).hash,'#data/manage/records');
+ await nav('browse');
+ const browse=key=>page.getByRole('radiogroup',{name:word('options57.item.'+key),exact:true});
+ assert.equal(await browse('browseCardInfo').locator('[aria-checked="true"]').getAttribute('data-value'),'always');
+ assert.equal(await browse('browseServiceOpen').locator('[aria-checked="true"]').getAttribute('data-value'),'native');
+ await browse('browseCardInfo').locator('[data-value=hover]').click();
+ await browse('browseProductOpen').locator('[data-value=background]').click();
+ await wait(async()=>{const cfg=await rpc(other,'load');return cfg.browseCardInfo==='hover'&&cfg.browseProductOpen==='background'&&cfg.browseServiceOpen==='native'});
+ await page.reload();await browse('browseCardInfo').waitFor();
+ assert.equal(await browse('browseCardInfo').locator('[aria-checked="true"]').getAttribute('data-value'),'hover');
+ await shot(page,'07-zh-light-browsing');
  await nav('notices');const folds=await get(sw('foldNotificationLikes'));
  await set(sw('notificationDrawer'),false);await wait(async()=>await sw('foldNotificationLikes').isDisabled());
  assert(await sw('foldNotificationLikes').isChecked()===folds.checked);

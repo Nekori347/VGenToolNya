@@ -127,7 +127,7 @@ export function createAiTranslationSurfaces(deps:AiTranslationDeps,doc:Document=
   if(m.surface==='chat'&&!m.job&&!m.current){
    const caption=m.button.textContent||label('translate');
    m.button.title=caption;m.button.setAttribute('aria-label',caption);m.button.classList.add('icon');
-   m.button.replaceChildren(createActionIcon(doc,'language-conversion'));
+   m.button.replaceChildren(createActionIcon(doc,'content-translation'));
   }else{
    m.button.classList.remove('icon');m.button.removeAttribute('title');m.button.removeAttribute('aria-label');
   }

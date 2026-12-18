@@ -1,10 +1,12 @@
 import {defineContentScript} from 'wxt/utils/define-content-script';
 import {chatLauncher} from '../src/chat-launcher';
+import {registerReleasePageVersion} from '../src/release-runtime-status';
 
 export default defineContentScript({
  matches:['https://vgen.co/*'],
  runAt:'document_start',
  async main(ctx){
+  registerReleasePageVersion(ctx);
   let open:(trigger:HTMLElement)=>boolean;
   let replay=false;
   ctx.addEventListener(window,'click',event=>{

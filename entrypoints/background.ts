@@ -1,3 +1,5 @@
+import {detailKind,publicBrowsePath} from '../src/browse-contract';
+import {helpCenterOrigin,helpCenterPublicRoute} from '../src/help-center-routes';
 import {chatAiStorageKey,isCommunicationMessage,registerCommunicationBackground} from '../src/ai-communication';
 import {aiStorageKeys} from '../src/ai-settings-store';
 import {applyAiConfigBackup,exportAiConfigBackup} from '../src/ai-config-backup';
@@ -9,10 +11,11 @@ import {startFieldDownload,fieldDownloadStatus,watchAttachmentFilenames} from '.
 import {importWorkPresetBackup} from '../src/work-preset-backup';
 import {normalizeSchema} from '../src/work-presets';
 import {buildInfo} from '../src/build-info';
+import {currentReleaseRuntimeStatus,releaseRuntimeStatusMessage} from '../src/release-runtime-status';
 import {applyImportedFeatures,createUserBackup,featureEdits,inspectUserBackup,migrateUserSettings,persistUserSettings,readUserData,restoreUserBackup,settingsPatch,splitUserData,trustedImportedSettings,userKeys,userDataSchema,withoutFeatureEdits} from '../src/user-data';
 import {importData} from '../src/migration';
 import {snapshotRow} from '../src/conversation-preview';
-import {activePack,builtinPacks,browserLocalePackId,defaultPackId,initialLocalePackId,inspectPack,customChineseId,migrateLocalePreferences,type LocalePreferences} from '../src/locale/packs';
+import {activePack,displayModes,builtinPacks,browserLocalePackId,defaultPackId,initialLocalePackId,inspectPack,customChineseId,migrateLocalePreferences,type LocalePreferences} from '../src/locale/packs';
 import {vsonaLayoutIds,vsonaMessageIds} from '../src/locale/vsona-adapters';
 import {defineBackground} from 'wxt/utils/define-background';
 import {chatCacheLimit,configWithDefaults,defaults} from '../src/core';
@@ -57,6 +60,22 @@ export default defineBackground(()=>{
  chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   if(sender.id!==chrome.runtime.id||isAiMessage(msg?.type)||isCommunicationMessage(msg?.type)||isReleaseUpdateMessage(msg?.type)||isTrustedNativeWrite(msg?.type))return;
+  if(msg?.type===releaseRuntimeStatusMessage){
+   if(sender.url?.split(/[?#]/,1)[0]!==chrome.runtime.getURL('options.html')||sender.frameId!==0||typeof msg.includePages!=='boolean')return;
+   ready.then(()=>currentReleaseRuntimeStatus(msg.includePages)).then(value=>reply({ok:true,value}),()=>reply({ok:false}));
+   return true;
+  }
+  if(msg?.type==='browse-open'){
+   const kind=detailKind(msg.url);
+   if(!kind||sender.frameId!==0||sender.tab?.id==null||!sender.url?.startsWith('https://vgen.co/')||!publicBrowsePath(new URL(sender.url).pathname))return;
+   chrome.storage.local.get('userSettings').then(({userSettings})=>{
+    const mode=userSettings?.[kind==='service'?'browseServiceOpen':'browseProductOpen'];
+    if(mode!=='foreground'&&mode!=='background')throw Error('Native browsing');
+    return chrome.tabs.create({url:msg.url,openerTabId:sender.tab.id,windowId:sender.tab.windowId,active:mode==='foreground'});
+   }).then(()=>reply({ok:true}),()=>reply({ok:false}));
+   return true;
+  }
+
   const downloadCommand=typeof msg?.type==='string'&&msg.type.startsWith('attachment-download-');
   if(downloadCommand){
    const tabId=sender.tab?.id;
@@ -87,6 +106,28 @@ export default defineBackground(()=>{
     }};
    }
    if(msg.type==='vsona-locale')throw Error('Unsupported VSona origin');
+   const helpCommand=typeof msg?.type==='string'&&msg.type.startsWith('help-center-');
+   if(sender.url?.startsWith(helpCenterOrigin+'/')||helpCommand){
+    if(!helpCommand||sender.frameId!==0||sender.tab?.id==null||!sender.url||!helpCenterPublicRoute(sender.url))throw Error('Unsupported help center command');
+    const keys=Object.keys(msg);
+    if(msg.type==='help-center-options'&&keys.length===1){await chrome.runtime.openOptionsPage();return true;}
+    if(msg.type==='help-center-display-mode'&&keys.length===2&&keys.includes('displayMode')&&displayModes.includes(msg.displayMode)){
+     const write=writes.then(async()=>{
+      const {userSettings}=await chrome.storage.local.get<{userSettings?:Record<string,unknown>}>('userSettings');
+      await chrome.storage.local.set({userSettings:{...userSettings,displayMode:msg.displayMode}});
+      await publish(await load());
+     });
+     writes=write.then(()=>{},()=>{});
+     await write;
+    }else if(msg.type!=='help-center-locale'||keys.length!==1)throw Error('Unsupported help center command');
+    const {userSettings}=await chrome.storage.local.get<{userSettings?:Partial<LocalePreferences>}>('userSettings');
+    const {displayMode,activeLocalePack}=userSettings??{};
+    const select=typeof activeLocalePack==='string'?activeLocalePack:browserLocalePackId();
+    const resources=Object.hasOwn(builtinPacks,select)?undefined:(await chrome.storage.local.get<{userResources?:{localePacks?:LocalePreferences['localePacks']}}>('userResources')).userResources;
+    const config=migrateLocalePreferences({displayMode,activeLocalePack:select,localePacks:resources?.localePacks});
+    const manifest=activePack(config).manifest;
+    return {displayMode:config.displayMode,locale:manifest.locale};
+   }
    if(msg.type==='load')return load();
    if(msg.type==='display-exchange-rates')return exchangeRates.get();
    if(msg.type==='chat-storage'){
@@ -191,8 +232,7 @@ export default defineBackground(()=>{
      }
      if(msg.type==='data-import-legacy'){
       const envelope=JSON.parse(msg.text), contents=envelope?.payload||envelope;
-      const hasPresets=['presets','groups','copyPresets','discoveryPresets','globalPresets','vgen-tag-presets-v1','vgen-copy-presets-v1','vgen-discovery-presets-v1','vgen-global-presets-v1'].some(key=>Object.hasOwn(contents||{},key));
-      next=await importData(msg.overwrite&&hasPresets?{...current,presets:[]}:current,msg.text);
+      next=await importData(current,msg.text,msg.overwrite===true);
       // Explicit legacy imports may contain settings in several formats; values
       // altered by that import are kept, unrelated inherited values remain inherited.
       const changed=Object.fromEntries(Object.keys(defaults).filter(key=>typeof defaults[key]==='boolean'&&next[key]!==current[key]).map(key=>[key,next[key]]));

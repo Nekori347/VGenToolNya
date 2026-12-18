@@ -5,6 +5,7 @@ import {ui} from '../../src/locale/ui-language';
 import {el} from '../../src/ui';
 import css from './settings-about.css?inline';
 import {mountReleaseUpdate} from './settings-release-update';
+import {mountReleaseRuntimeDiagnostics} from './settings-release-runtime';
 
 const project='https://github.com/Nekori347/VGenToolNya';
 const id='Nekori_Net';
@@ -53,9 +54,12 @@ export function mountAboutSettings(host:HTMLElement){
  const version=el('p',manifest.version_name||buildLabel||manifest.version,headings);version.className='sf-about-version';
  el('p',tr('description'),information).className='sf-about-description';
  mountReleaseUpdate(information);
+ const diagnostics=mountReleaseRuntimeDiagnostics(information);
+ let openedDiagnostics=false;
  host.addEventListener('nya-release-update-show',()=>{
   information.dispatchEvent(new Event('nya-release-update-show'));
   void refreshAvatar();
+  if(!openedDiagnostics){openedDiagnostics=true;void diagnostics.refresh();}
  });
  const repository=external(information,project);repository.className='sf-about-link sf-about-repository';
  labelIcon(repository,'archive',tr('repository'));repository.append(createActionIcon(document,'external'));

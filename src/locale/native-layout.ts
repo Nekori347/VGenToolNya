@@ -27,6 +27,11 @@ const nativeChatPreview='[class*="ChatChannelListPreview__Container"]';
 
 /** Only inspected component slots are adjusted; document/root geometry is untouched. */
 export const nativeLayoutCSS=`
+/* Boost shadows and icons intentionally bleed beyond their own card. When the
+   upload helper makes the sticky sidebar a scrollport, reserve only that card's
+   paint area inside the clip; keep the native frame, toggle and scroll behavior. */
+:is([class*="ShowcaseModal__Container"],.vg__sc-ab8eb32f-0) .serviceSideColumn[data-nya-upload-sidebar-scroll] > :is([class*="BoostDetails__Container"],.vg__sc-1df09ec1-0){margin-inline:max(.625em,.625rem);margin-block:.5rem}
+
 /* The native right slot has a 30% basis and the action labels are hidden below
    VGen's MD breakpoint. Above it, reserve label geometry without changing that breakpoint. */
 :is([data-nya-language="zh"],[data-nya-language="bilingual"]) :is(.vg__sc-4c2cde4-1,[class*="CommissionModal__Container"]) > :is(.vg__sc-cc0b1ec-0,[class*="ModalHeader__Header"]) > .right:has(> .modalHeaderControls){flex-basis:auto;min-inline-size:max-content}

@@ -1,12 +1,13 @@
 
 import identity from '../../extension-identity.json';
 import {createReleaseInstaller,type InstallJournal} from '../../src/release-install-fs';
-import {autoPrepareSignedUpdate,getAutoPrepareProgress,getCurrentReleaseProof,getPreparedUpdate,grantReleaseDownloadAccess,hasReleaseDownloadAccess,hasReleaseTrustRoot,prepareSignedUpdate,releaseAutoDownloadKey,releaseRecords,updaterInstalled,validatePrepared} from '../../src/release-install-stage';
+import {autoPrepareSignedUpdate,getAutoPrepareProgress,getCurrentReleaseProof,getPreparedUpdate,grantReleaseDownloadAccess,hasReleaseDownloadAccess,hasReleaseTrustRoot,prepareSignedUpdate,recordManualUpdateRequired,releaseAutoDownloadKey,releaseRecords,updaterInstalled,validatePrepared} from '../../src/release-install-stage';
 import type {ReleaseStatus} from '../../src/release-update-worker';
 import {el} from '../../src/ui';
 import {ui,uiNumber} from '../../src/locale/ui-language';
 import {labelIcon} from '../../src/icons';
 import {appendSettingsSwitch} from './settings-switch';
+import {readReleaseRuntimeStatus} from '../../src/release-runtime-status';
 
 const tr=(k:string,v:Record<string,string>={})=>ui('releaseInstall.'+k,v);
 type Grant='granted'|'prompt'|'denied';
@@ -28,6 +29,7 @@ const localIssue=(e:unknown)=>{
  if(c==='current-proof')return 'manualRequired';
  if(c==='update-install-file-missing'||c==='update-install-file-mismatch'||c==='update-install-not-loaded-directory'||c==='update-install-identity-mismatch'||c==='update-install-version-mismatch')return 'wrongDirectory';
  if(c==='update-install-permission-required')return 'reconnectRequired';
+ if(c==='update-install-worker-unavailable')return 'workerNotReady';
  if(c==='update-install-conflicts-with-existing-file'||c==='update-install-unexpected-change')return 'localConflict';
  if(c==='update-install-in-progress'||c==='update-install-recovery-pending')return 'finishRecovery';
  return ['untrusted-release','asset-source','asset-size','asset-metadata'].includes(c)?'verificationFailed':'failed';
@@ -74,7 +76,7 @@ export function mountReleaseInstaller(parent:HTMLElement){
  const status=el('p','',area);status.className='sf-release-status sf-release-install-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  const progress=el('progress','',area) as HTMLProgressElement;
  progress.hidden=true;progress.setAttribute('aria-label',tr('heading'));
- let latest:ReleaseStatus|undefined,dir:InstallerDir|undefined,authorized=false,access=false,busy=false,recovery:Recovery|null=null,epoch=0,actionFeedback=false;
+ let latest:ReleaseStatus|undefined,dir:InstallerDir|undefined,authorized=false,access=false,busy=false,manualRequired=false,recovery:Recovery|null=null,epoch=0,actionFeedback=false;
  const message=(key:string,values:Record<string,string>={})=>{status.textContent=tr(key,values)};
  const feedback=(key:string,values:Record<string,string>={})=>{actionFeedback=true;message(key,values)};
  const step=(key:string,done?:number,total?:number)=>{
@@ -86,6 +88,16 @@ export function mountReleaseInstaller(parent:HTMLElement){
   saveJournal:v=>releaseRecords.set('journal',v),
   probe:checkLoadedProbe,
   expectedExtensionId:identity.id,
+  verifyRuntime:async expected=>{
+   try{
+    const {manifestVersion,workerVersion}=await readReleaseRuntimeStatus();
+    return manifestVersion===expected&&workerVersion===expected;
+   }catch{return false}
+  },
+  commitInstallation:()=>releaseRecords.write([
+   ['receipt',{kind:'installed',version:updaterInstalled().version} satisfies Receipt],
+   ['prepared',undefined],['journal',undefined],['auto-progress',undefined],
+  ]),
   progress:(name,done,total)=>step(name,total>0?done:undefined,total>0?total:undefined)
  });
  function paint(){
@@ -96,10 +108,10 @@ export function mountReleaseInstaller(parent:HTMLElement){
   labelIcon(select,'folder',tr(dir?'chooseAgain':'selectDirectory'));
   connect.hidden=!dir||authorized;connect.disabled=busy;
   info.textContent=tr(!dir?'noDirectory':authorized?'directoryReady':'reconnectRequired');
-  install.hidden=!latest?.available||!!recovery;
+  install.hidden=!latest?.available||!!recovery||manualRequired;
   install.disabled=busy||!authorized||!access;
   retry.disabled=busy||!access;
-  if(!latest?.available||recovery||!auto.input.checked)retry.hidden=true;
+  if(!latest?.available||recovery||manualRequired||!auto.input.checked)retry.hidden=true;
   restore.hidden=!recovery;restore.disabled=busy||!authorized;
   reload.hidden=recovery?.phase!=='installed';reload.disabled=busy||!authorized;
   grant.disabled=busy;
@@ -119,18 +131,18 @@ export function mountReleaseInstaller(parent:HTMLElement){
      busy=true;paint();
      try{
       if(stored&&await deploy.complete(stored,installed.manifestVersion)){
-       await releaseRecords.set('receipt',{kind:'installed',version:installed.version} satisfies Receipt);
-       await releaseRecords.set('prepared',undefined);
        recovery=null;message('updated',{version:installed.version});
       }
-     }catch{message('finishRecovery')}
+     }catch(e){message(errCode(e)==='update-install-worker-unavailable'?'workerNotReady':'finishRecovery')}
      finally{busy=false;paint()}
     }else message(recovery.phase==='installed'?'reloadPending':'finishRecovery');
    }else if(latest?.available){
     const [source,download]=await Promise.all([getPreparedUpdate(latest.available),getAutoPrepareProgress(latest.available)]);
     if(guard!==epoch||busy)return;
-    retry.hidden=!!source||download?.state!=='failed'||!access;
-    if(!actionFeedback){if(source)message('prepared');else if(download)message(download.state==='downloading'?'downloading':'autoDownloadFailed');else status.textContent='';}
+    manualRequired=download?.state==='manual-required';paint();
+    retry.hidden=manualRequired||!!source||download?.state!=='failed'||!access;
+    if(manualRequired)message('manualRequired');
+    else if(!actionFeedback){if(source)message('prepared');else if(download)message(download.state==='downloading'?'downloading':'autoDownloadFailed');else status.textContent='';}
    }else{
     const r=await releaseRecords.get<Receipt>('receipt');
     if(guard===epoch&&r&&!actionFeedback)message(r.kind==='installed'?'updated':'restored',{version:r.version});
@@ -184,7 +196,7 @@ export function mountReleaseInstaller(parent:HTMLElement){
  };
  install.onclick=async event=>{
   const target=latest?.available,directory=dir;
-  if(!allowEvent(event)||busy||!directory||!target||recovery||!authorized||!access)return;
+  if(!allowEvent(event)||busy||!directory||!target||recovery||manualRequired||!authorized||!access)return;
   setBusy(true);
   try{
    const current=await getCurrentReleaseProof();
@@ -198,7 +210,12 @@ export function mountReleaseInstaller(parent:HTMLElement){
     return;
    }
    feedback(result.status==='rolled-back'?'rolledBack':'finishRecovery');
-  }catch(e){feedback(localIssue(e))}
+  }catch(e){
+   if(errCode(e)==='manual-required-release'){
+    manualRequired=true;await recordManualUpdateRequired(target).catch(()=>{});
+   }
+   feedback(localIssue(e));
+  }
   finally{setBusy(false);void refresh()}
  };
  restore.onclick=async event=>{
@@ -208,8 +225,9 @@ export function mountReleaseInstaller(parent:HTMLElement){
    const r=await deploy.restore(dir,updaterInstalled().manifestVersion);
    await releaseRecords.set('receipt',{kind:'restored',version:r.version} satisfies Receipt);
    await releaseRecords.set('prepared',undefined);
-   message('restored',{version:r.version});
-   if(updaterInstalled().manifestVersion!==r.version)chrome.runtime.reload();
+   if(updaterInstalled().manifestVersion!==r.version){
+    message('restoreReloadPending',{version:r.version});chrome.runtime.reload();
+   }else message('restored',{version:r.version});
   }catch(e){feedback(localIssue(e))}
   finally{setBusy(false);void refresh()}
  };
@@ -224,5 +242,5 @@ export function mountReleaseInstaller(parent:HTMLElement){
   }catch(e){feedback(localIssue(e))}
   finally{setBusy(false)}
  };
- return {sync(state:ReleaseStatus){if(latest?.available?.tag!==state.available?.tag)actionFeedback=false;latest=state;paint();if(!busy)void refresh()},refresh};
+ return {sync(state:ReleaseStatus){if(latest?.available?.tag!==state.available?.tag||latest?.available?.sha256!==state.available?.sha256){actionFeedback=false;manualRequired=false;}latest=state;paint();if(!busy)void refresh()},refresh};
 }
