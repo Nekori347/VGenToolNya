@@ -6,7 +6,7 @@
 
 VGenToolNya 是一款面向 VGen 的 Chrome 浏览器增强扩展，提供内嵌式界面本地化、内容翻译、聊天与通知增强、AI 沟通辅助、货币换算、委托辅助及作品集管理等功能，支持按个人使用习惯进行配置。
 
-本项目采用 Vibe Coding 方式开发，由画师本人主导产品设计、功能规划与实际体验验收，借助 AI 完成技术研究、代码编写、功能实现、调试维护及项目文档编写等工作。
+本项目采用 Vibe Coding 方式开发。
 
 **[⬇ 下载公开稳定版](https://github.com/Nekori347/VGenToolNya/releases/latest)** · [安装](#guide-install) · [升级](#guide-upgrade) · [使用说明](#guide-use) · [反馈与建议](https://github.com/Nekori347/VGenToolNya/issues) · [English](README.en.md)
 
