@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';import {build} from 'esbuild';import {chromium} from 'playwright';
 const b=await build({stdin:{resolveDir:process.cwd(),contents:`import {fillNativeText} from './src/native-textarea';import {createQuickPhrases} from './src/chat-quick-phrases';import {installClientReviewSignals} from './src/client-review-signals';Object.assign(window,{fillNativeText,createQuickPhrases,installClientReviewSignals});`},bundle:true,write:false,format:'iife',define:{'import.meta.env.DEV':'false'},logLevel:'silent'});
-const browser=await chromium.launch({executablePath:process.env.VGEN_TEST_CHROME||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',headless:true,args:['--disable-background-networking','--disable-component-update']});
+const browser=await chromium.launch({executablePath:process.env.VGEN_TEST_CHROME,headless:true,args:['--disable-background-networking','--disable-component-update']});
 const out={scope:'Stage2 candidate production components, Chromium pointer/focus, synthetic provisioned page, no requests to VGen or AI.'};
 try{
 const ctx=await browser.newContext();await ctx.route(/^https?:/,r=>r.abort());const p=await ctx.newPage();p.setDefaultTimeout(4000);

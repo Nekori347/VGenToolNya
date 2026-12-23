@@ -7,8 +7,8 @@ import {setIcon,labelIcon} from './icons';
 import {menuItem} from './chat-controls';
 import {clientSizeEditor,type ClientManagerOptions} from './settings-client-preview';
 
-import {clientHandle,retargetClient,withClientNote,unverifyConflict,verifiedClient,resolvedClient,visibleClientNote,sameClientTarget} from './client-binding';
-import {profileSlug,remoteImage,PROFILE_CACHE_MS} from './client-profile';
+import {clientHandle,retargetClient,withClientNote,currentClientIdentity,failedProfileRefresh,profileOutcome,shouldRefreshProfile,unverifyConflict,replacementObserved,resolvedClient,visibleClientNote,sameClientTarget} from './client-binding';
+import {profileSlug,remoteImage} from './client-profile';
 export {profileSlug,remoteImage,refreshProfile,PROFILE_CACHE_MS} from './client-profile';
 export function reorder<T>(items:T[],from:number,to:number){if(from<0||to<0||from>=items.length||to>=items.length)return items;const next=[...items];next.splice(to,0,next.splice(from,1)[0]);return next}
 
@@ -48,7 +48,7 @@ export function clientManager(parent:Node,cfg:Config,save:()=>Promise<void>,refr
  const toolbar=el('div','',body);
  labelIcon(button(toolbar,'',()=>{editing='';initialHandle=handle.value='';initialNote=note.value='';add.textContent=uiLabel('添加');title.textContent=uiLabel('添加用户');dialog.showModal();handle.focus()}),'add',uiLabel('添加用户'));
  if(currentProfile||location.origin==='https://vgen.co')labelIcon(button(form,'',async()=>{handle.value=profileSlug(currentProfile?await currentProfile():location.href)}),'add',uiLabel('填入当前主页'));
- if(refresh)labelIcon(button(toolbar,'',async()=>{const targets=[...cfg.clients];const all=await Promise.allSettled(targets.map(c=>refresh(c)));const result=new Map(targets.map((c,i)=>[c.id,{before:c,item:all[i]}]));cfg.clients=cfg.clients.map(c=>{const entry=result.get(c.id);return entry?.item.status==='fulfilled'?resolvedClient(c,entry.before,entry.item.value)??c:c});await save();render()}),'refresh',uiLabel('刷新全部资料'));
+ if(refresh)labelIcon(button(toolbar,'',async()=>{const targets=[...cfg.clients];const all=await Promise.allSettled(targets.map(c=>refresh(c)));const result=new Map(targets.map((c,i)=>[c.id,{before:c,item:all[i]}]));cfg.clients=cfg.clients.map(c=>{const entry=result.get(c.id);return !entry?c:entry.item.status==='fulfilled'?profileOutcome(c,entry.before,entry.item.value):failedProfileRefresh(c,entry.before,entry.item.reason)});await save();render()}),'refresh',uiLabel('刷新全部资料'));
  const list=el('div','',body);list.className='vgt-manage-list';
  const sizeEditor=clientSizeEditor(options.sizes||body,cfg,save,options);
  const render=()=>{sizeEditor();if(inlineDraft?.dirty())return;list.replaceChildren();if(!cfg.clients.length)el('div',uiLabel('还没有常用访问用户'),list).className='vgt-empty-manage';cfg.clients.forEach((client,index)=>{
@@ -98,7 +98,17 @@ export function clientManager(parent:Node,cfg:Config,save:()=>Promise<void>,refr
   const userActions=uiLabel('用户操作');
   const trigger=el('button','',row);setIcon(trigger,'more',userActions);const menu=anchoredPopover(trigger,row,userActions);trigger.onclick=()=>menu.open();const actions=menu.panel;setIcon(button(actions,'',()=>{editing=client.id;editingTarget={...client};initialHandle=handle.value=client.username||client.handle;initialNote=note.value=client.note||'';add.textContent=uiLabel('保存修改');title.textContent=uiLabel('编辑用户');dialog.showModal();handle.focus()}),'edit',uiLabel('编辑用户'));
   for(const [icon,to]of [['up',index-1],['down',index+1]]as [string,number][])setIcon(button(actions,'',async()=>{cfg.clients=reorder(cfg.clients,index,to);await save();render()}),icon,icon==='up'?uiLabel('上移'):uiLabel('下移'));
-  if(refresh)setIcon(button(actions,'',async()=>{const updated=await refresh(client);const live=cfg.clients.find(c=>c.id===client.id);if(!sameClientTarget(live,client))throw Error(access('chat.identity'));let row=resolvedClient(live,client,updated);if(!row&&live.userID&&live.userID!==updated.userID&&confirm(ui('clients.rebind',{handle:live.username||live.handle})))row=resolvedClient(live,client,updated,true);if(!row)throw Error(access('chat.identity'));cfg.clients=cfg.clients.map(c=>c.id===client.id?row:c);await save();render()}),'refresh',uiLabel('刷新资料'));
+  if(refresh)setIcon(button(actions,'',async()=>{const current=()=>cfg.clients.find(c=>c.id===client.id);
+   const commit=async(row:any)=>{cfg.clients=cfg.clients.map(c=>c.id===client.id?row:c);await save();render()};
+   let updated:any;try{updated=await refresh(client)}catch(error){const live=current();if(sameClientTarget(live,client)){const failed=failedProfileRefresh(live,client,error);if(failed!==live)await commit(failed)}throw error}
+   const live=current();if(!sameClientTarget(live,client))throw Error(access('chat.identity'));
+   const resolved=resolvedClient(live,client,updated);if(resolved){await commit(resolved);return}
+   const revoked=unverifyConflict(live,client,updated);
+   if(revoked)await commit(revoked); // Persist disbelief before asking; dismissing never resurrects the old proof.
+   const candidate=revoked||live,now=current();
+   if(!sameClientTarget(now,candidate)||!replacementObserved(now,updated))throw Error(access('chat.identity'));
+   if(!confirm(ui('clients.rebind',{handle:now.username||now.handle})))return;
+   const replacement=resolvedClient(current(),candidate,updated,true);if(!replacement)throw Error(access('chat.identity'));await commit(replacement)}),'refresh',uiLabel('刷新资料'));
   labelIcon(button(actions,'',async()=>{if(!confirm(uiLabel('从常用访问中移除此用户？')))return;cfg.clients=cfg.clients.filter(c=>c.id!==client.id);await save();render()}),'delete',uiLabel('删除'));
  })};
  render();return Object.assign(render,{dirty,commit:async()=>{if(inlineDraft?.dirty())await inlineDraft.finish(true);if(dialog.open&&(handle.value!==initialHandle||note.value!==initialNote))await commit()}});
@@ -158,7 +168,7 @@ export class ClientsPanel{
   if(panel)panel.dataset.theme=this.host.hasAttribute('data-dark')?'dark':'light';
   if(this.root.querySelector('.vgt-quick-add:popover-open,.vgt-access-menu:popover-open'))return;
   const signature=JSON.stringify([this.cfg.clients,this.cfg.clientsSettings,uiLabel('常用访问'),innerHeight]);if(signature===this.signature)return;this.signature=signature;this.render();
-  if(this.cfg.clients.some(c=>verifiedClient(c)&&Date.now()-(c.profileFetchedAt||0)>=PROFILE_CACHE_MS))void this.refresh(false);
+  if(this.cfg.clients.some(c=>shouldRefreshProfile(c)))void this.refresh(false);
  }
  private async actor(){try{return String((await this.bridge('communication-context',{value:{identityOnly:true}}))?.account||'')}catch{return ''}}
  async refresh(force:boolean){
@@ -167,7 +177,7 @@ export class ClientsPanel{
    const actor=await this.actor();if(!actor)return;
    const results=new Map<string,{before:any;value?:any;error?:string}>();
    for(const c of [...this.cfg.clients]){
-    if(!force&&(!verifiedClient(c)||Date.now()-(c.profileFetchedAt||0)<PROFILE_CACHE_MS))continue;
+    if(!force&&!shouldRefreshProfile(c))continue;
     if(!this.host?.isConnected||!this.cfg.modules.clients||await this.actor()!==actor)return;
     try{results.set(c.id,{before:c,value:await this.bridge('profile',{value:{username:c.username||c.handle}})})}
     catch(e){results.set(c.id,{before:c,error:String(e.message||e)})}
@@ -175,8 +185,8 @@ export class ClientsPanel{
    if(!results.size||!this.host?.isConnected||!this.cfg.modules.clients||await this.actor()!==actor)return;
    const original=this.cfg.clients,next=original.map(c=>{
     const r=results.get(c.id);if(!r||!sameClientTarget(c,r.before))return c;
-    if(r.error)return verifiedClient(c)?{...c,refreshError:r.error,profileFetchedAt:Date.now()-PROFILE_CACHE_MS+15*60000}:c;
-    return resolvedClient(c,r.before,r.value)??unverifyConflict(c,r.before,r.value)??c;
+    if(r.error)return failedProfileRefresh(c,r.before,r.error);
+    return profileOutcome(c,r.before,r.value);
    });
    if(!next.some((v,i)=>v!==original[i]))return;
    this.cfg.clients=next;
@@ -279,10 +289,10 @@ export class ClientsPanel{
      const getAccount=()=>this.actor();
      const actor=await getAccount();if(!actor){this.chatFeedback(access('chat.signIn'));return}
      let live=this.cfg.clients.find(row=>row.id===c.id);if(!sameClientTarget(live,c)){this.chatFeedback(access('chat.identity'));return}
-     if(!verifiedClient(live)||Date.now()-(live.profileFetchedAt||0)>=PROFILE_CACHE_MS){
-      const publicProfile=await rpc('native',{op:'profile',value:{username}}),current=this.cfg.clients.find(row=>row.id===c.id);
-      const rebound=resolvedClient(current,c,publicProfile);
+     if(!currentClientIdentity(live)){
+      const publicProfile=await rpc('native',{op:'profile',value:{username}});
       if(await getAccount()!==actor){this.chatFeedback(access('chat.identity'));return}
+      const current=this.cfg.clients.find(row=>row.id===c.id),rebound=resolvedClient(current,c,publicProfile);
       if(!rebound){
        const now=this.cfg.clients.find(row=>row.id===c.id),conflict=now&&unverifyConflict(now,c,publicProfile);
        if(conflict){const prior=this.cfg.clients,next=prior.map(row=>row.id===c.id?conflict:row);this.cfg.clients=next;try{await this.save()}catch{if(this.cfg.clients===next)this.cfg.clients=prior}}
@@ -291,7 +301,7 @@ export class ClientsPanel{
       if(!sameClientTarget(this.cfg.clients.find(row=>row.id===c.id),c)){this.chatFeedback(access('chat.identity'));return}
       this.cfg.clients=this.cfg.clients.map(row=>row.id===c.id?rebound:row);await this.save();live=rebound;
      }
-     if(!this.host?.isConnected||!this.cfg.modules.clients||!sameClientTarget(this.cfg.clients.find(row=>row.id===c.id),c)||await getAccount()!==actor){this.chatFeedback(access('chat.identity'));return}
+     if(!currentClientIdentity(live)||!this.host?.isConnected||!this.cfg.modules.clients||!sameClientTarget(this.cfg.clients.find(row=>row.id===c.id),c)||await getAccount()!==actor){this.chatFeedback(access('chat.identity'));return}
      const result=await rpc('native-profile-chat-open',{payload:{userID:live.userID,expectedAccount:actor,contact:live.bindingProof}}).catch(()=>'failed');
      if(result!=='opened')this.chatFeedback(access('chat.'+result));
     }catch{this.chatFeedback(access('chat.failed'))}finally{

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {chromium} from 'playwright';
-const root=process.cwd(),external='F:/[2]Ai/VGenToolNya',output=path.join(root,'evidence/stage2/translation'),ext=path.resolve(process.env.VGEN_UI_PACKAGE||'.ui-output/chrome-mv3');
+const root=process.cwd(),output=path.join(root,'test-results/stage2-translation'),ext=path.resolve(process.env.VGEN_UI_PACKAGE||'.output/chrome-mv3');
+fs.mkdirSync(output,{recursive:true});
 const zh=JSON.parse(fs.readFileSync('locales/zh-CN.json','utf8')).messages;
 const url='https://vgen.co/creator/discounts',id='bcnlejchifdbkmmbfgehcdoibdcmbnni';
 const fixed=[
@@ -43,7 +44,7 @@ function scene(kind){
 }
 const keys=JSON.parse(fs.readFileSync('locales/en-US.json','utf8')).messages;
 for(const item of fixed){if(!zh[item[2]]){let k=Object.keys(keys).find(k=>keys[k]===item[1]&&zh[k]);assert(k,'no message '+item[1]);item[2]=k}}
-const browser=await chromium.launch({headless:true,ignoreDefaultArgs:['--disable-extensions'],executablePath:external+'/.cache/browsers/chromium-1254/chrome-win64/chrome.exe',args:['--enable-automation','--enable-unsafe-extension-debugging','--remote-debugging-port=0','--disable-background-networking']});
+const browser=await chromium.launch({headless:true,ignoreDefaultArgs:['--disable-extensions'],executablePath:process.env.VGEN_TEST_CHROME||chromium.executablePath(),args:['--enable-automation','--enable-unsafe-extension-debugging','--remote-debugging-port=0','--disable-background-networking']});
 const report={scope:'actual extension package in isolated Chromium; public native markup + synthetic React owner fixtures; no real business records/API',rows:[],issues:[],checks:0,originalRows:52};
 try{
  const session=await browser.newBrowserCDPSession();assert.equal((await session.send('Extensions.loadUnpacked',{path:ext})).id,id);

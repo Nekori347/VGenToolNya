@@ -1,6 +1,6 @@
 import {parseNativeChatWrite,applyNativeChatWrite,type NativeChatWriteResult} from './native-chat-write';
 import {checkedTrustedWorkWrite,type NativeWorkResult} from './trusted-native-work';
-import {joinStoredClient,verifiedClient} from './client-binding';
+import {joinStoredClient,currentClientIdentity} from './client-binding';
 import {parseNativeProfileOpen,isProfileChatResult} from './trusted-native-profile-runner';
 import {createBlockListSessions,parseBlockListSessionRequest} from './block-list-session';
 import {isNativeBlockListURL} from './block-list-data';
@@ -69,16 +69,15 @@ export function registerTrustedNativeWriteWorker(onMembership?:(result:NativeCha
    return true;
   }else{
    const command=parseNativeProfileOpen(message.payload);
-   if(!command){fail();return}
+   const proof=command?.contact;if(!proof){fail();return}
    key=JSON.stringify(['profile',target.documentIds[0]]);
    operate=async()=>{
-    if(command.contact){
-     const proof=command.contact,stored=await chrome.storage.local.get(['userResources','clientProfileCache']);
+    const stored=await chrome.storage.local.get(['userResources','clientProfileCache']);
      const record=(stored.userResources as {clients?:any[]})?.clients?.find((row:any)=>row.id===proof.row);
      const live=record&&joinStoredClient(record,stored.clientProfileCache?.[proof.row]);
-     if(!live||!verifiedClient(live)||live.userID!==proof.userID||live.bindingProof.revision!==proof.revision||live.bindingProof.handle!==proof.handle)return 'identity';
-    }
-    const result=await run(trustedNativeProfile,command);
+     if(!live||!currentClientIdentity(live)||live.userID!==proof.userID||live.bindingProof.revision!==proof.revision||live.bindingProof.handle!==proof.handle)return 'identity';
+    // Reparse at ingress stripped caller timestamps. Only this storage read supplies the native action deadline.
+    const result=await run(trustedNativeProfile,{...command,identityCheckedAt:live.identityVerifiedAt});
     if(!isProfileChatResult(result))throw Error('Invalid profile result');
     return result;
    };

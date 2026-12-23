@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {build}=require('esbuild'),{chromium}=require('playwright');
-const lane=path.resolve(__dirname,'../..'),project=path.resolve(lane,'../../..'),source=process.env.STAGE2_SOURCE||lane;
-const matrix=JSON.parse(fs.readFileSync(path.resolve(project,'AgentWorkspaces/lifecycle-20261222/evidence/reliability-037/translation-audit/notification/activity-slot-matrix.json'),'utf8')).cases;
+const lane=path.resolve(__dirname,'../..'),source=process.env.STAGE2_SOURCE||lane;
+const matrix=JSON.parse(fs.readFileSync(path.join(lane,'tests/fixtures/notification-activities.json'),'utf8')).cases;
 const actor='has requested to',other='Join the waitlist for',projectName='Update request forms',milestone='remove Milestone 2',service='[Deleted Service]',product='[Deleted Product]',prompt='removed',subPrompt='Final Submission',emoji='🎁',event='Check-in',nativeTime='11:59 PM PST';
 const arr=(n,fn)=>Array.from({length:n},fn),a=text=>({kind:'a',children:text}),b=(...children)=>({kind:'bold',children:children.length===1?children[0]:children}),span=(...children)=>({kind:'span',children:children.length===1?children[0]:children}),frag=(...children)=>({kind:'fragment',children});
 const user=(displayName,userID='A')=>({userID,displayName}), c0={clientUserID:'A',clientName:actor,projectName},c1={clientUserID:'B',clientName:other,projectName};
@@ -108,38 +108,17 @@ window.startReuse=({old,current,control})=>{
  window.unmountReuse=()=>render([]);
 };
 `;
-function adapterPlugin(){
- return {name:'register-in-isolated-test-if-integration-not-yet-registered',setup(b){b.onLoad({filter:/notification-messages\.ts$/},({path:p})=>{
- const v=fs.readFileSync(p,'utf8');
- const before='const family=familyMessage(model,e,index);';
- const families=fs.readFileSync(path.join(path.dirname(p),'notification-families.ts'),'utf8');
- const formal=v.includes(before)&&v.includes("import {familyMessage} from './notification-families'")&&
-  families.includes("import {extraReviewMessage} from './notification-extra-review-families'")&&
-  families.includes('extraReviewActivities.has(id)?extraReviewMessage:null')&&
-  families.includes('dispatch(model,slots,plain)');
- if(process.env.STAGE2_REQUIRE_ENTRY==='1'){
-  if(!formal||process.env.STAGE2_EXTRA_DISABLED==='1')throw Error('production notificationMessage → familyMessage → extraReviewMessage is not registered');
-  return null;
- }
- if(formal||v.includes('extraReviewMessage')||process.env.STAGE2_EXTRA_DISABLED==='1')return null;
- if(!v.includes(before))throw Error('notification family call not found; integration changed');
- const pre="import {extraReviewMessage} from './notification-extra-review-families';\nimport {noticeSlots} from './notification-renderer-slots';\n";
- const added="const reviewSlots=noticeSlots(e,index);const extraReview=reviewSlots&&extraReviewMessage(model,reviewSlots,reviewPlain);if(extraReview)return extraReview;\n ";
- const i18n="\nimport {englishPack as reviewPack} from './packs';\nfunction reviewPlain(key,original,values={}){if(typeof original!=='string')return null;const messageId='notification.'+key, template=reviewPack.messages[messageId];if(typeof template!=='string')return null;const expected=template.replace(/\\{(\\w+)\\}/g,(t,k)=>typeof values[k]==='string'||typeof values[k]==='number'?String(values[k]):t);return original===expected?{messageId,values,expected:original}:null;}\n";
- return {contents:pre+v.replace(before,added+before)+i18n,loader:'ts',resolveDir:path.dirname(p)};
- });}};
-}
 const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b), includes=(s,words)=>words.every(w=>s.includes(w));
 (async()=>{
- const js=(await build({stdin:{contents:code,resolveDir:path.join(source,'src'),loader:'ts'},nodePaths:[path.join(project,'AgentWorkspaces/VGenToolNya-036-BusinessMedia/node_modules')],bundle:true,write:false,format:'iife',platform:'browser',plugins:[adapterPlugin()],define:{'process.env.NODE_ENV':'"production"','import.meta.env.DEV':'false'}})).outputFiles[0].text;
- const browser=await chromium.launch({headless:true,executablePath:path.join(project,'.cache/browsers/chromium-1254/chrome-win64/chrome.exe')});
+ const js=(await build({stdin:{contents:code,resolveDir:path.join(source,'src'),loader:'ts'},bundle:true,write:false,format:'iife',platform:'browser',define:{'process.env.NODE_ENV':'"production"','import.meta.env.DEV':'false'}})).outputFiles[0].text;
+ const browser=await chromium.launch({headless:true,executablePath:process.env.VGEN_TEST_CHROME});
  try{
  const context=await browser.newContext({viewport:{width:1000,height:960}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));await context.route('**/*',r=>r.request().isNavigationRequest()&&r.request().url()==='https://vgen.co/fixture'?r.fulfill({contentType:'text/html',body:'<!doctype html><main></main>'}):r.abort());await context.routeWebSocket('**/*',w=>w.close());
  await page.goto('https://vgen.co/fixture');await page.addScriptTag({content:js});await page.evaluate(rows=>start(rows),cases);
  const grab=()=>page.evaluate(()=>{const get=e=>{if(!e)return {base:'',hint:''};const c=e.cloneNode(true);c.querySelectorAll('[data-nya-i18n]').forEach(n=>n.remove());return {base:c.textContent,hint:[...e.querySelectorAll('small[data-nya-i18n]')].map(n=>n.textContent).join(' ')}};
  return Object.fromEntries([...document.querySelectorAll('[class*="Notification__Container"]')].map(e=>[e.id,{title:get(e.querySelector('.notificationTitle')),sub:get(e.querySelector('.notificationSubtitle:not(.notificationDate)')),date:get(e.querySelector('.notificationDate')),anchor:[...e.querySelectorAll('a')].map(a=>[a.getAttribute('href'),get(a).base])}]))});
  const original=await grab(),modes={};
- const out=process.env.STAGE2_REVIEW_OUT||path.join(__dirname,'notice-extra-results.json');
+ const out=process.env.STAGE2_REVIEW_OUT||path.join(lane,'test-results/notifications/extra-results.json');fs.mkdirSync(path.dirname(out),{recursive:true});
  for(const mode of ['localized','bilingual','original']){await page.evaluate(m=>window.mode(m),mode);await page.waitForTimeout(300);modes[mode]=await grab();if(process.env.STAGE2_SCREENSHOTS==='1')await page.screenshot({path:path.join(path.dirname(out),'notice-extra-'+mode+'.png'),fullPage:true});}
  const results=cases.map(c=>{const o=original[c.label],z=modes.localized[c.label],y=modes.bilingual[c.label],r=modes.original[c.label];
  const checks={restore:exact(r,o),baseBilingual:y.title.base===o.title.base,protected:includes(z.title.base,c.guards),date:z.date.base!==o.date.base&&y.date.base===o.date.base&&!!y.date.hint};
@@ -173,7 +152,7 @@ const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b), includes=(s,words)=>wo
  const failed=results.filter(r=>r.failed.length), output={scope:'Real Chromium and current production React committed-owner/localization code; synthetic, public native-renderer-shaped data; network deliberately unavailable.',source,react:await page.evaluate(()=>window.react),errors,activities:ids,results,original,modes,sameRawReuse};
  fs.writeFileSync(out,JSON.stringify(output,null,2)+'\n');
  console.log(JSON.stringify({cases:results.length,n:ids.length,passed:results.length-failed.length,errors,sameRawReuse,failed:failed.map(r=>[r.activity,r.label,r.failed,modes.localized[r.label].title.base,modes.bilingual[r.label].title.hint,modes.localized[r.label].sub.base])}));
- if(process.env.STAGE2_STRICT==='1'){assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);}
+ assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
  if(process.env.STAGE2_REQUIRE_REUSE==='1'){
    const s=sameRawReuse;
    assert.ok(s.before.text.includes('[已删除的服务]')&&s.before.subs===1);

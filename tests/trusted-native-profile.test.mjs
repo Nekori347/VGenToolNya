@@ -18,12 +18,12 @@ test('the isolated runner preserves open/create/access and native verification w
  const state={session:{userID:owner,moderation:{role:'ILLUSTRATOR'}},chat:{}};
  const client={userID:owner,queryChannels:async()=>[]};state.chat.client=client;
  const channel={cid:'messaging:fixture',getClient:()=>client,data:{},state:{members:{[owner]:{},[target]:{}},membership:{}}};
- let present=true,switchOnLookup=false,allowVerify=true;
+ let present=true,switchOnLookup=false,allowVerify=true,onLookup=()=>{};
  const modules=new Map([
   [274426,{f:({channel})=>{stats.opens++;Object.assign(state.chat,{isModalOpen:true,isMinimized:false,selectedChannel:channel})}}],
   [237466,{f:async(_client,ids,options)=>{
    assert.deepEqual(ids,[owner,target]);assert.equal(options.includeArchived,true);stats.queries++;
-   if(switchOnLookup)state.session.userID='other-fixture';
+   onLookup();if(switchOnLookup)state.session.userID='other-fixture';
    return present?[channel]:[];
   }}],
   [442474,{f:async(path,opts)=>{
@@ -57,6 +57,15 @@ test('the isolated runner preserves open/create/access and native verification w
   const prior=stats.requests;switchOnLookup=true;
   assert.equal(await applyNativeProfileOpen({userID:target}),'unavailable');
   assert.equal(stats.requests,prior);
+  // A broker-issued proof may expire between resolving a conversation and opening it.
+  state.session.userID=owner;switchOnLookup=false;state.chat.isModalOpen=false;present=true;
+  const clock=Date.now,checked=clock(),ttl=6*60*60_000;
+  try{let stamp=checked+ttl-1;Date.now=()=>stamp;onLookup=()=>{stamp=checked+ttl};
+   const contact={row:'row',revision:'generation',handle:'artist',userID:target};
+   assert.equal(await applyNativeProfileOpen({userID:target,expectedAccount:owner,contact}),'identity');
+   const before={...stats};assert.equal(await applyNativeProfileOpen({userID:target,expectedAccount:owner,contact,identityCheckedAt:checked}),'unavailable');
+   assert.equal(stats.queries,before.queries+1);assert.equal(stats.opens,before.opens);assert.equal(stats.requests,before.requests);
+  }finally{Date.now=clock;onLookup=()=>{}}
   state.session.userID='';assert.equal(await applyNativeProfileOpen({userID:target}),'signIn');
   globalThis.location.origin='https://vsona.vgen.co';assert.equal(await applyNativeProfileOpen({userID:target}),'unavailable');
  }finally{for(const [key,value] of Object.entries(old))if(value===undefined)delete globalThis[key];else globalThis[key]=value;}

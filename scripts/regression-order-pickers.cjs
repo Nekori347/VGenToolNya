@@ -3,7 +3,7 @@ const bin=process.env.VGEN_TEST_CHROME;
 const input='export {configWithDefaults} from "./core";export {createCommissionTextPresets} from "./commission-text-presets";';
 const build=(c)=>es.buildSync({stdin:{contents:c,loader:'ts',resolveDir:base+'/src'},bundle:true,write:false,globalName:'A',format:'iife',platform:'browser',loader:{'.css':'text'},define:{'process.env.NODE_ENV':'"production"'}}).outputFiles[0].text;
 const code=build(input);
-const rev=es.buildSync({nodePaths:[process.env.VGEN_TEST_REACT_MODULES],entryPoints:[base+'/tests/fixtures/review-native-react.mjs'],bundle:true,write:false,format:'iife',platform:'browser',define:{'process.env.NODE_ENV':'"production"'}}).outputFiles[0].text;
+const rev=es.buildSync({nodePaths:process.env.VGEN_TEST_REACT_MODULES?[process.env.VGEN_TEST_REACT_MODULES]:[],entryPoints:[base+'/tests/fixtures/review-native-react.mjs'],bundle:true,write:false,format:'iife',platform:'browser',define:{'process.env.NODE_ENV':'"production"'}}).outputFiles[0].text;
 const all={};const dump=()=>{};
 (async()=>{let browser;try{browser=await chromium.launch({executablePath:bin,headless:true});const ctx=await browser.newContext({viewport:{width:1280,height:850}});const page=await ctx.newPage();let html;await ctx.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
 const load=async h=>{html=h;await page.goto('https://vgen.co/creator/portfolio');await page.addScriptTag({content:code})};

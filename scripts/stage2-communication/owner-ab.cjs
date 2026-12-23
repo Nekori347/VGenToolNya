@@ -1,5 +1,5 @@
 const fs=require('fs'),path=require('path'),{buildSync}=require('esbuild'),{chromium}=require('playwright');
-const base=process.cwd(),project=path.resolve(base,'../../..'),dest=__dirname;
+const base=process.cwd(),dest=__dirname;
 const entry=`
 import React from 'react';
 import {createRoot} from 'react-dom/client';
@@ -25,7 +25,7 @@ for(const n of [32,64,128,256,512,1024]){
 window.results={scope:'Offline Chromium, React '+React.version+'; each sweep reads every card once after a committed same-leaf render, no DOM indexing or network',bench,semantic};
 
 `;
-const js=buildSync({stdin:{contents:entry,loader:'ts',resolveDir:path.join(base,'src')},nodePaths:[path.join(project,'AgentWorkspaces/VGenToolNya-036-BusinessMedia/node_modules')],bundle:true,format:'iife',platform:'browser',write:false,define:{'process.env.NODE_ENV':'"production"'}}).outputFiles[0].text;
-(async()=>{let browser;try{browser=await chromium.launch({headless:true,executablePath:path.join(project,'.cache/browsers/chromium-1254/chrome-win64/chrome.exe')});const ctx=await browser.newContext();await ctx.route('**/*',r=>r.abort());let page=await ctx.newPage();await page.setContent('<!doctype html><body>');await page.addScriptTag({content:js});const r=await page.evaluate(()=>window.results);console.log(JSON.stringify(r));await ctx.close()}finally{await browser?.close()}})().catch(e=>{console.error(e);process.exitCode=1})
+const js=buildSync({stdin:{contents:entry,loader:'ts',resolveDir:path.join(base,'src')},bundle:true,format:'iife',platform:'browser',write:false,define:{'process.env.NODE_ENV':'"production"'}}).outputFiles[0].text;
+(async()=>{let browser;try{browser=await chromium.launch({headless:true,executablePath:process.env.VGEN_TEST_CHROME});const ctx=await browser.newContext();await ctx.route('**/*',r=>r.abort());let page=await ctx.newPage();await page.setContent('<!doctype html><body>');await page.addScriptTag({content:js});const r=await page.evaluate(()=>window.results);console.log(JSON.stringify(r));await ctx.close()}finally{await browser?.close()}})().catch(e=>{console.error(e);process.exitCode=1})
 
 

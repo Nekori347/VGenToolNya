@@ -12,12 +12,12 @@ import {ChatStorage} from './src/chat-storage';
 import {createConversationLists} from './src/conversation-lists';
 const observed=window.audit={requests:[],chosen:[],commits:[]};
 const cfg=window.cfg=configWithDefaults({clients:[{id:'roster-row',username:'fixture_A',userID:'synthetic-stable-A',displayName:'Original A',note:'original-note',profileFetchedAt:Date.now(),createdAt:new Date().toISOString()}]});
-window.chrome={runtime:{sendMessage:async m=>{observed.requests.push(m.type);if(m.type==='native'&&m.op==='profile')return {ok:true,value:{username:m.value.username,userID:'synthetic-stable-B',profileFetchedAt:Date.now()}};if(m.type==='native-profile-chat-open'){observed.chosen.push({payload:m.payload,parsed:parseNativeProfileOpen(m.payload)});return {ok:true,value:'opened'}}return {ok:true,value:null}}}};
+window.chrome={runtime:{sendMessage:async m=>{observed.requests.push(m.type);if(m.type==='native'&&m.op==='profile')return {ok:true,value:{username:m.value.username,userID:'synthetic-stable-B',profileFetchedAt:Date.now(),identityVerifiedAt:Date.now()}};if(m.type==='native-profile-chat-open'){observed.chosen.push({payload:m.payload,parsed:parseNativeProfileOpen(m.payload)});return {ok:true,value:'opened'}}return {ok:true,value:null}}}};
 window.redraw=clientManager(document.querySelector('main'),cfg,async()=>{if(window.rejectSave)throw Error('synthetic storage failure');observed.commits.push(structuredClone(cfg.clients))},()=>new Promise(resolve=>window.profileDone=resolve));
 const p=window.panel=new ClientsPanel(cfg,async()=>{},async(op)=>op==='communication-context'?{account:'owner'}:Promise.reject(Error('unexpected read')),()=>{});
 window.searchStore=new ChatStorage();window.makeLists=createConversationLists;window.mount=()=>p.sync();`
 },bundle:true,write:false,format:'iife',define:{'import.meta.env.DEV':'false'},logLevel:'silent'});
-const browser=await chromium.launch({executablePath:process.env.VGEN_TEST_CHROME||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',headless:true,args:['--disable-background-networking','--disable-component-update']});
+const browser=await chromium.launch({executablePath:process.env.VGEN_TEST_CHROME,headless:true,args:['--disable-background-networking','--disable-component-update']});
 const out={source:'0.3.7.141 isolated synthetic browser, bundled production modules; identity capture stops before transport',runs:{}};
 try{
  const ctx=await browser.newContext();const page=await ctx.newPage();page.setDefaultTimeout(7000);

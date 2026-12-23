@@ -1,0 +1,724 @@
+{
+  "source": "Native public build 8f8f560; offsets are source coordinates, not account IDs. Strings are native UI labels only.",
+  "cases": [
+    {
+      "activity": 1,
+      "caseOffset": [
+        23001,
+        23872
+      ]
+    },
+    {
+      "activity": 2,
+      "caseOffset": [
+        23872,
+        24727
+      ]
+    },
+    {
+      "activity": 3,
+      "caseOffset": [
+        24727,
+        25904
+      ]
+    },
+    {
+      "activity": 13,
+      "caseOffset": [
+        25904,
+        26853
+      ]
+    },
+    {
+      "activity": 18,
+      "caseOffset": [
+        26853,
+        27880
+      ]
+    },
+    {
+      "activity": 19,
+      "caseOffset": [
+        27880,
+        28596
+      ]
+    },
+    {
+      "activity": 20,
+      "caseOffset": [
+        28596,
+        29452
+      ]
+    },
+    {
+      "activity": 21,
+      "caseOffset": [
+        29452,
+        30330
+      ]
+    },
+    {
+      "activity": 22,
+      "caseOffset": [
+        30330,
+        31209
+      ]
+    },
+    {
+      "activity": 23,
+      "caseOffset": [
+        31209,
+        32196
+      ]
+    },
+    {
+      "activity": 29,
+      "caseOffset": [
+        32196,
+        35325
+      ]
+    },
+    {
+      "activity": 30,
+      "caseOffset": [
+        35325,
+        37433
+      ]
+    },
+    {
+      "activity": 31,
+      "caseOffset": [
+        37433,
+        38745
+      ]
+    },
+    {
+      "activity": 33,
+      "caseOffset": [
+        38745,
+        41562
+      ]
+    },
+    {
+      "activity": 36,
+      "caseOffset": [
+        41562,
+        42855
+      ]
+    },
+    {
+      "activity": 40,
+      "caseOffset": [
+        42855,
+        43559
+      ]
+    },
+    {
+      "activity": 44,
+      "caseOffset": [
+        43559,
+        45736
+      ]
+    },
+    {
+      "activity": 46,
+      "caseOffset": [
+        45736,
+        47147
+      ]
+    },
+    {
+      "activity": 47,
+      "caseOffset": [
+        47147,
+        48577
+      ]
+    },
+    {
+      "activity": 48,
+      "caseOffset": [
+        48577,
+        49857
+      ]
+    },
+    {
+      "activity": 49,
+      "caseOffset": [
+        49857,
+        52977
+      ]
+    },
+    {
+      "activity": 56,
+      "caseOffset": [
+        52977,
+        53522
+      ],
+      "slots": {
+        "title": {
+          "text": [
+            "A withdrawal was initiated to your bank account via Stripe"
+          ]
+        },
+        "inline": {
+          "text": []
+        },
+        "subtitle": {
+          "text": []
+        }
+      }
+    },
+    {
+      "activity": 76,
+      "caseOffset": [
+        53522,
+        55368
+      ]
+    },
+    {
+      "activity": 77,
+      "caseOffset": [
+        55368,
+        56228
+      ],
+      "slots": {
+        "title": {
+          "text": [
+            "Guaranteed Delivery has passed"
+          ]
+        },
+        "inline": {
+          "text": [
+            "Moving forward, and only if they request one, your client will be entitled to a full refund. Ask them for an extension if you need it."
+          ]
+        },
+        "subtitle": {
+          "text": [
+            "`${cO.users[0]?cO.users[0].displayName:cO.commissions[0].clientName}'s ${cO.commissions[0].projectName}`"
+          ]
+        }
+      }
+    },
+    {
+      "activity": 78,
+      "caseOffset": [
+        56228,
+        58291
+      ]
+    },
+    {
+      "activity": 79,
+      "caseOffset": [
+        58291,
+        59120
+      ],
+      "slots": {
+        "title": {
+          "text": [
+            "Your final delivery is due by midnight tonight"
+          ]
+        },
+        "inline": {
+          "text": [
+            "After this, and only if they request one, your client will be entitled to a full refund."
+          ]
+        },
+        "subtitle": {
+          "text": [
+            "`${cO.users[0]?cO.users[0].displayName:cO.commissions[0].clientName}'s ${cO.commissions[0].projectName}`"
+          ]
+        }
+      }
+    },
+    {
+      "activity": 82,
+      "caseOffset": [
+        59120,
+        60171
+      ]
+    },
+    {
+      "activity": 91,
+      "caseOffset": [
+        60171,
+        62297
+      ]
+    },
+    {
+      "activity": 102,
+      "caseOffset": [
+        62297,
+        62910
+      ]
+    },
+    {
+      "activity": 106,
+      "caseOffset": [
+        62910,
+        63394
+      ],
+      "slots": {
+        "title": {
+          "text": [
+            "Ready to open commissions on VGen? Set up your Artist Dashboard!"
+          ]
+        },
+        "inline": {
+          "text": []
+        },
+        "subtitle": {
+          "text": []
+        }
+      }
+    },
+    {
+      "activity": 107,
+      "caseOffset": [
+        63394,
+        65462
+      ]
+    },
+    {
+      "activity": 108,
+      "caseOffset": [
+        65462,
+        67482
+      ]
+    },
+    {
+      "activity": 110,
+      "caseOffset": [
+        67482,
+        68923
+      ]
+    },
+    {
+      "activity": 113,
+      "caseOffset": [
+        68923,
+        70148
+      ]
+    },
+    {
+      "activity": 114,
+      "caseOffset": [
+        70148,
+        71122
+      ]
+    },
+    {
+      "activity": 117,
+      "caseOffset": [
+        71122,
+        72164
+      ]
+    },
+    {
+      "activity": 118,
+      "caseOffset": [
+        72164,
+        73064
+      ]
+    },
+    {
+      "activity": 120,
+      "caseOffset": [
+        73064,
+        74296
+      ]
+    },
+    {
+      "activity": 121,
+      "caseOffset": [
+        74296,
+        76344
+      ]
+    },
+    {
+      "activity": 122,
+      "caseOffset": [
+        76344,
+        77113
+      ]
+    },
+    {
+      "activity": 123,
+      "caseOffset": [
+        77113,
+        78769
+      ]
+    },
+    {
+      "activity": 124,
+      "caseOffset": [
+        78769,
+        80835
+      ]
+    },
+    {
+      "activity": 125,
+      "caseOffset": [
+        80835,
+        83054
+      ]
+    },
+    {
+      "activity": 126,
+      "caseOffset": [
+        83054,
+        84248
+      ]
+    },
+    {
+      "activity": 127,
+      "caseOffset": [
+        84248,
+        86302
+      ]
+    },
+    {
+      "activity": 129,
+      "caseOffset": [
+        86302,
+        86983
+      ]
+    },
+    {
+      "activity": 130,
+      "caseOffset": [
+        86983,
+        91017
+      ]
+    },
+    {
+      "activity": 131,
+      "caseOffset": [
+        91017,
+        93808
+      ]
+    },
+    {
+      "activity": 132,
+      "caseOffset": [
+        93808,
+        96612
+      ]
+    },
+    {
+      "activity": 133,
+      "caseOffset": [
+        96612,
+        97875
+      ]
+    },
+    {
+      "activity": 134,
+      "caseOffset": [
+        97875,
+        99946
+      ]
+    },
+    {
+      "activity": 135,
+      "caseOffset": [
+        99946,
+        100824
+      ]
+    },
+    {
+      "activity": 136,
+      "caseOffset": [
+        100824,
+        101677
+      ]
+    },
+    {
+      "activity": 137,
+      "caseOffset": [
+        101677,
+        103271
+      ]
+    },
+    {
+      "activity": 138,
+      "caseOffset": [
+        103271,
+        104344
+      ]
+    },
+    {
+      "activity": 139,
+      "caseOffset": [
+        104344,
+        105519
+      ]
+    },
+    {
+      "activity": 140,
+      "caseOffset": [
+        105519,
+        106635
+      ]
+    },
+    {
+      "activity": 141,
+      "caseOffset": [
+        106635,
+        107766
+      ]
+    },
+    {
+      "activity": 142,
+      "caseOffset": [
+        107766,
+        108765
+      ]
+    },
+    {
+      "activity": 143,
+      "caseOffset": [
+        108765,
+        109567
+      ]
+    },
+    {
+      "activity": 144,
+      "caseOffset": [
+        109567,
+        110533
+      ]
+    },
+    {
+      "activity": 145,
+      "caseOffset": [
+        110533,
+        111599
+      ]
+    },
+    {
+      "activity": 146,
+      "caseOffset": [
+        111599,
+        113012
+      ]
+    },
+    {
+      "activity": 147,
+      "caseOffset": [
+        113012,
+        114274
+      ]
+    },
+    {
+      "activity": 148,
+      "caseOffset": [
+        114274,
+        115565
+      ]
+    },
+    {
+      "activity": 149,
+      "caseOffset": [
+        115565,
+        116437
+      ]
+    },
+    {
+      "activity": 150,
+      "caseOffset": [
+        116437,
+        117868
+      ]
+    },
+    {
+      "activity": 151,
+      "caseOffset": [
+        117868,
+        118915
+      ]
+    },
+    {
+      "activity": 152,
+      "caseOffset": [
+        118915,
+        119700
+      ]
+    },
+    {
+      "activity": 153,
+      "caseOffset": [
+        119700,
+        121023
+      ]
+    },
+    {
+      "activity": 154,
+      "caseOffset": [
+        121023,
+        122990
+      ]
+    },
+    {
+      "activity": 155,
+      "caseOffset": [
+        122990,
+        123675
+      ]
+    },
+    {
+      "activity": 156,
+      "caseOffset": [
+        123675,
+        124607
+      ]
+    },
+    {
+      "activity": 157,
+      "caseOffset": [
+        124607,
+        125645
+      ]
+    },
+    {
+      "activity": 163,
+      "caseOffset": [
+        125645,
+        126792
+      ]
+    },
+    {
+      "activity": 164,
+      "caseOffset": [
+        126792,
+        128212
+      ]
+    },
+    {
+      "activity": 165,
+      "caseOffset": [
+        128212,
+        129388
+      ]
+    },
+    {
+      "activity": 166,
+      "caseOffset": [
+        129388,
+        131126
+      ],
+      "slots": {
+        "title": {
+          "text": [
+            "We reviewed your recent report and have issued a ban for violating our terms of service. Thanks for helping keep VGen safe!",
+            "Genie and VG found the scammer you reported. They won't be bothering anyone again... Thanks for keeping VGen safe!",
+            "Your AI report reached Genie's desk. The ban hammer has been deployed... Thanks for protecting human creativity on VGen!",
+            "We reviewed your recent report and have taken action according to our terms of service. Thanks for helping keep VGen safe!"
+          ]
+        },
+        "inline": {
+          "text": []
+        },
+        "subtitle": {
+          "text": []
+        }
+      }
+    },
+    {
+      "activity": 172,
+      "caseOffset": [
+        131144,
+        132440
+      ]
+    },
+    {
+      "activity": 173,
+      "caseOffset": [
+        131144,
+        132440
+      ]
+    },
+    {
+      "activity": 174,
+      "caseOffset": [
+        131144,
+        132440
+      ]
+    },
+    {
+      "activity": 175,
+      "caseOffset": [
+        132440,
+        133908
+      ]
+    },
+    {
+      "activity": 176,
+      "caseOffset": [
+        133908,
+        134909
+      ]
+    },
+    {
+      "activity": 177,
+      "caseOffset": [
+        134909,
+        135580
+      ]
+    },
+    {
+      "activity": 178,
+      "caseOffset": [
+        135580,
+        136507
+      ]
+    },
+    {
+      "activity": 181,
+      "caseOffset": [
+        136507,
+        136941
+      ],
+      "slots": {
+        "title": {
+          "text": [
+            "You're now an artist on VGen! Head to your newly unlocked artist dashboard to get started~ ✨"
+          ]
+        },
+        "inline": {
+          "text": []
+        },
+        "subtitle": {
+          "text": []
+        }
+      }
+    },
+    {
+      "activity": 189,
+      "caseOffset": [
+        137392,
+        137889
+      ]
+    },
+    {
+      "activity": 190,
+      "caseOffset": [
+        136941,
+        137392
+      ]
+    },
+    {
+      "activity": 192,
+      "caseOffset": [
+        137889,
+        139747
+      ]
+    },
+    {
+      "activity": 193,
+      "caseOffset": [
+        139747,
+        141135
+      ]
+    }
+  ]
+}
