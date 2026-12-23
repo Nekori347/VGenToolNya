@@ -25,7 +25,17 @@ const nativeButton = 'button:is([class^="Button__ButtonElement-"],[class*=" Butt
 const currency = 'select.formField:is(.currency *,[class*="CharacterDiscoveryNavbar__CurrencySelect"] *)';
 export const currencySettingsRoute='currency';
 const nativeThemeAttrs = ['class','style','data-theme','data-color-scheme','color-scheme'];
+const challengeHeaderRow='[class*="challenge__Container"] header[class*="DiscoveryNavbar__Header"] .headerContent';
+const discoveryActions='[class*="DiscoveryNavbarActions__Container"]';
 const compactNavbarLayout = `
+ /* VGen enables its desktop navigation links (including VSONA) at this breakpoint.
+    CJK soft line breaks otherwise understate their flex minimum: the native list
+    paints over search even though the header itself reports no overflow. */
+ @media(min-width:61.9375rem){
+  ${challengeHeaderRow}:has(> ${discoveryActions} > [data-nya-controls]) > .left a.navigationLink[data-nya-pack-text]{white-space:nowrap}
+  /* If no inline extension trigger fits, let the native search use its compact gutter. */
+  ${challengeHeaderRow}:has(> .left a.navigationLink[data-nya-pack-text]):has(> ${discoveryActions} > [data-overflow-lane]) > .center{padding-inline:.5rem}
+ }
  @media(max-width:890px){
   ${legacyNavbar}:has(> .right > [data-nya-controls]){
    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content) minmax(max-content,1fr);column-gap:8px
