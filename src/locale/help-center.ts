@@ -5,7 +5,6 @@ import {mountHelpTocClearance} from './help-toc-clearance';
 import {readHelpArticleCopy} from './help-article-copy';
 import {vettedHelpTitle,vettedHelpArticleLabel,vettedHelpRelatedTitle} from './help-vetted-titles';
 import {foreignTranslation} from './isolation';
-import {helpSarasaFamily} from '../ui-appearance';
 import {mountHelpPolicyDiagrams} from './help-policy-diagrams';
 const fixed:Readonly<Record<string,string>>=Object.freeze({
  "PayPal Payments":"PayPal 付款",
@@ -228,7 +227,11 @@ export function mountHelpCenter(doc:Document){
  const style=doc.createElement('style');
  const selector='[data-nya-help-owned]';
  style.textContent=selector+' :is('+foreignTranslation+'),'+selector+' + :is('+foreignTranslation+'){display:none!important}'
-  +':is('+selector+'[data-nya-help-owned="localized"],[data-nya-help="bilingual"],[data-nya-help="control"],[data-nya-policy],[data-nya-help="illustration-caption"]){font-family:'+helpSarasaFamily+'!important}';
+  +':is('+selector+'[data-nya-help-owned="localized"],[data-nya-policy]){font-family:var(--nya-help-native-family,inherit)!important;font-synthesis:var(--nya-help-native-synthesis,auto);}'
+  +'[data-nya-help-native-line] [data-nya-help-owned="localized"]{line-height:var(--nya-help-native-line)}'
+  +'[data-nya-help-owned="localized"]:not([data-nya-help-owned="localized"] *){zoom:var(--nya-help-native-scale,1)}'
+  +'[data-nya-help="bilingual"]{font-family:var(--nya-help-secondary-family,inherit)!important;line-height:var(--nya-help-secondary-line,1.3);font-synthesis:var(--nya-help-secondary-synthesis,auto)}'
+  +'[data-nya-help="control"]{font-family:var(--nya-help-extension-family,inherit)}';
  doc.head.append(style);
  function claim(e:Element|null,whole=false){
   if(!e||e.closest(exclude)||(!whole&&e.querySelector('textarea,input,[contenteditable],.comment-list,.community-posts')))return;
@@ -255,7 +258,7 @@ export function mountHelpCenter(doc:Document){
   }else if(mode.displayMode==='bilingual'&&allowHint){
    const hint=doc.createElement('span');
    hint.dataset.nyaHelp='bilingual';hint.lang='zh-CN';hint.translate=false;
-   hint.style.cssText='display:inline;opacity:.85;margin-inline:.35em;font-size:.9em;overflow-wrap:anywhere';
+   hint.style.cssText='display:inline;opacity:.85;margin-inline:.35em;font-size:calc(1em * var(--nya-help-secondary-scale,.9));overflow-wrap:anywhere';
    hint.textContent='（'+translated+'）';r.node.after(hint);r.hint=hint;
   }
  }

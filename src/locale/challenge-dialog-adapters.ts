@@ -1,8 +1,8 @@
 import type {Adapter,Slot} from './adapters';
 import type {MessageDescriptor} from './resources';
 
-const form='[class*="ContestSubmissionModal__Container"]';
-const viewer='[class*="ContestSubmissionViewerModal__Container"]';
+const form=':is([class*="ContestSubmissionModal__Container"],.vg__sc-6b89827-0)';
+const viewer=':is([class*="ContestSubmissionViewerModal__Container"],.vg__sc-2fac328a-0)';
 const dialogCopy={
  "#VGenChallenge submission": "heading",
  "Submitting as": "submittingAs",
@@ -115,7 +115,7 @@ export const challengeDialogAdapters:Adapter[]=[
  ]},
 
  {id:'public-challenge-submit-errors',roots:'body:has('+form+') :is(.notistack-Snackbar,.SnackbarItem-contentRoot,[role="alert"])',source:'Only exact stock contest validation messages in the native alert surface.',slots:[state(':scope,'+errors,'errors')]},
- {id:'public-challenge-submit-confirm',roots:'body:has('+form+') [class*="ConfirmModalContent__Container"]',source:'Native confirmation and leave labels; no write action invoked.',slots:[state(regularLeaves,'fixed')]},
+ {id:'public-challenge-submit-confirm',roots:'body:has('+form+') :is([class*="ConfirmModalContent__Container"],.vg__sc-249d7c51-0)',source:'Native contest edit-lock confirmation and leave controls; owner props, never generic buttons in other portals.',slots:[{selector:regularLeaves,state:'native-challenge-confirm',layout:'plain'}]},
  {id:'public-challenge-viewer-detail',roots:viewer+' .detailsColumn',source:'Challenge viewer metadata, not artist description, display name, linked credits, or character display names.',slots:[
   state('.detailsHeading .submissionCategoryText','category','description'),
   state(':scope > .publishedDate, .publishedDate','published','description'),
@@ -128,7 +128,7 @@ export const challengeDialogAdapters:Adapter[]=[
   fixed('.creditsSubsection > .creditsHeading','viewerCredits','Asset Credits','heading'),
   fixed('.collaboratorText','viewerCollaborators','Collaborators','heading'),
  ]},
- {id:'public-challenge-viewer-menu',roots:viewer+' :is([class*="ExpandedViewerModalMenu__Container"],[class*="ModalHeader__Header"],.matureContentOverlayContainer)',source:'Only supported native menu labels and site-provided back action; no change to callbacks.',slots:[
+ {id:'public-challenge-viewer-menu',roots:viewer+' :is([class*="ExpandedViewerModalMenu__Container"],.vg__sc-5aceb94c-2,[class*="ModalHeader__Header"],.vg__sc-cc0b1ec-0,.matureContentOverlayContainer)',source:'Only supported native menu labels and site-provided back action; no change to callbacks.',slots:[
   fixed('button,button .text','viewerReport','Report an issue','action'),
   fixed('button,button .text','viewerEdit','Edit submission','action'),
   fixed('button,button .text','viewerDelete','Delete submission','action'),

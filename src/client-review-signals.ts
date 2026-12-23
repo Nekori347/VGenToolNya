@@ -1,5 +1,5 @@
 import {hostFiber,hostProps} from './locale/react-source';
-import {notificationStoreOf} from './notification-badge';
+import {nativeStoreOf} from './native-react-store';
 import {earlyChatReview,nativeChatReviewRoles,observeEarlyChatReview} from './client-review-chat';
 import {clientRating,toneFor,readNegativeReviews,nativeClientReviewReader,type ClientRating,type NegativeReview} from './client-review-data';
 
@@ -78,7 +78,7 @@ export function installClientReviewSignals(doc:Document,reader=nativeClientRevie
  function scan(){
   frame=0;if(!config?.enabled)return;
   const roots=[...doc.querySelectorAll<HTMLElement>(rootsSelector)];
-  let candidate=roots.map(root=>notificationStoreOf(root)).find(Boolean);
+  let candidate=roots.map(root=>nativeStoreOf(root,state=>typeof state?.session?.userID==='string'&&!!(state.commission||state.chat))).find(Boolean);
   if(candidate!==store){unsub?.();store=candidate;unsub=store?.subscribe(()=>{
    const nativeAccount=store?.getState()?.session?.userID||'';
    if(account!==nativeAccount){resetCache();account=nativeAccount}

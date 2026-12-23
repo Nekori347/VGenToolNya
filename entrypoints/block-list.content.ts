@@ -1,3 +1,4 @@
+import {detachExtensionListener} from '../src/extension-lifecycle';
 import {watchDynamicSurface} from '../src/dynamic-surface';
 import {defineContentScript} from 'wxt/utils/define-content-script';
 import {blockListFailure,findNativeBlockList,isNativeBlockListURL} from '../src/block-list-data';
@@ -76,6 +77,6 @@ export default defineContentScript({matches:['https://vgen.co/*'],runAt:'documen
   },
  });
  surface.refresh();
- ctx.onInvalidated(()=>{chrome.runtime.onMessage.removeListener(listener);surface.dispose()});
+ ctx.onInvalidated(()=>{try{detachExtensionListener(()=>chrome.runtime.onMessage.removeListener(listener))}finally{surface.dispose()}});
 }});
 

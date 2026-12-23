@@ -21,6 +21,7 @@ export type WorkPickerOptions={
  t?:Words;
  onSelect:Action;
  trustedSelection?:boolean;
+ beforeOpen?:()=>void;
  onOpen?:()=>void|Promise<void>;
  onNew?:()=>unknown;
  onEdit?:Action;
@@ -309,6 +310,7 @@ export function createWorkPicker(options:WorkPickerOptions){
   window.visualViewport?.addEventListener('resize',layout,opts);window.visualViewport?.addEventListener('scroll',layout,opts);
   resize=new ResizeObserver(layout);resize.observe(button);resize.observe(panel);
  }
+ panel.addEventListener('beforetoggle',event=>{if((event as ToggleEvent).newState==='open')options.beforeOpen?.()});
  panel.addEventListener('toggle',()=>{
   const isOpen=opened();button.setAttribute('aria-expanded',String(isOpen));tracking();
   if(!isOpen){drag=undefined;clearDeletion();delete panel.dataset.placement;return}

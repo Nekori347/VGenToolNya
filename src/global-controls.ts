@@ -322,18 +322,19 @@ export function createGlobalControls(config:()=>Config, openSettings:(trigger:HT
  function surfaceTransition(event:TransitionEvent){
   if(event.target!==host&&['background-color','color','backdrop-filter'].includes(event.propertyName))schedule();
  }
- scheme.addEventListener('change',schedule);
- return {syncLanguage,syncRate,syncNativeCurrency,schedule,dispose(){
+ function syncTheme(){notice.syncTheme();schedule()}
+ scheme.addEventListener('change',syncTheme);
+ return {syncTheme,syncLanguage,syncRate,syncNativeCurrency,schedule,dispose(){
   if(disposed)return;disposed=true;
   cancelAnimationFrame(frame);
   notice.dispose();
   detachExtensionListener(()=>chrome.runtime?.onMessage?.removeListener(receiveUpdate));
   changes.disconnect();
   resize.disconnect();
-  scheme.removeEventListener('change',schedule);
+  scheme.removeEventListener('change',syncTheme);
   group?.removeEventListener('transitionend',surfaceTransition);
   group?.removeEventListener('change',schedule);
-  closeMenu();
+  menu.dispose();
   host.remove();
   layoutStyle.remove();
  }};

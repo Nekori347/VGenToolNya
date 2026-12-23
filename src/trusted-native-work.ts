@@ -1,3 +1,4 @@
+import {tagNames,sameDraftField,type WorkValues} from './work-presets';
 import {bulkDraft,bulkSelector} from './bulk-work-tags';
 import {WorkUploadAdapter} from './work-upload-adapter';
 import {workPresetResources} from './work-preset-resources';
@@ -6,7 +7,7 @@ import {nativeWorkId,sameWorkEditor,workEditorContext,type WorkEditorContext} fr
 export const nativeWorkKinds=['global','title','description','tags','discovery'] as const;
 type NativeWorkKind=typeof nativeWorkKinds[number];
 export type NativeWorkIdentity=WorkEditorContext&{stamp:string;bulk?:{ids:string[];before:string}};
-export type TrustedWorkWrite={fieldId:string;scopeId:string;kind:NativeWorkKind;value:string;expected:NativeWorkIdentity};
+export type TrustedWorkWrite={fieldId:string;scopeId:string;kind:NativeWorkKind;value:string;tagBefore?:string;expected:NativeWorkIdentity};
 export type NativeWorkResult=string|{applied:string[];skipped:{field:string;reason:string}[]};
 const fieldId=/^\d{1,12}$/;
 const stamp=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -20,13 +21,14 @@ export function checkedTrustedWorkWrite(raw:unknown):TrustedWorkWrite|null{
   ||!e||typeof e.account!=='string'||!nativeWorkId.test(e.account)||(e.showcaseId!==null&&e.showcaseId!==''&&(typeof e.showcaseId!=='string'||!nativeWorkId.test(e.showcaseId)))
   ||(e.commissionId!==undefined&&(typeof e.commissionId!=='string'||!nativeWorkId.test(e.commissionId)))
   ||typeof e.stamp!=='string'||!stamp.test(e.stamp)||(r.kind==='global'||e.bulk!==undefined)!==(r.fieldId===r.scopeId))return null;
+ if(r.tagBefore!==undefined&&(r.kind!=='tags'||typeof r.tagBefore!=='string'||r.tagBefore.length>100000||!validTagList(r.tagBefore)))return null;
  if(e.bulk!==undefined){
   const b=e.bulk;
   if(!b||!['tags','discovery'].includes(r.kind)||e.showcaseId!==''||e.commissionId!==undefined
    ||typeof b.before!=='string'||b.before.length>100000||!Array.isArray(b.ids)||!b.ids.length||b.ids.length>10000
    ||!b.ids.every(id=>typeof id==='string'&&nativeWorkId.test(id))||new Set(b.ids).size!==b.ids.length)return null;
  }
- return {fieldId:r.fieldId,scopeId:r.scopeId,kind:r.kind,value:r.value,expected:{...(e.bulk?{bulk:{ids:[...e.bulk.ids],before:e.bulk.before}}:{}),account:e.account,showcaseId:e.showcaseId??'',stamp:e.stamp,...(e.commissionId?{commissionId:e.commissionId}:{})}};
+ return {fieldId:r.fieldId,scopeId:r.scopeId,kind:r.kind,value:r.value,...(typeof r.tagBefore==='string'?{tagBefore:r.tagBefore}:{}),expected:{...(e.bulk?{bulk:{ids:[...e.bulk.ids],before:e.bulk.before}}:{}),account:e.account,showcaseId:e.showcaseId??'',stamp:e.stamp,...(e.commissionId?{commissionId:e.commissionId}:{})}};
 }
 
 /** The stamp binds a mounted native editor, never authorizes writing on its own. */
@@ -53,6 +55,12 @@ function structure(value:string,which:'tags'|'discovery'|'global'){
   !parsed||typeof parsed!=='object':!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw unavailable();
  return parsed;
 }
+function validTagList(text:string){try{const v=JSON.parse(text);return Array.isArray(v)&&v.every(x=>typeof x==='string')}catch{return false}}
+/** Both editors share the before-state contract for relative tag gestures. Explicit preset replacement is separate. */
+export function sameTagMembers(before:string,current:string){
+ if(!validTagList(before)||!validTagList(current))return false;
+ return JSON.stringify(tagNames(JSON.parse(before)).sort())===JSON.stringify(tagNames(JSON.parse(current)).sort());
+}
 /** Bundled into a self-contained MV3 executeScript function; no persistent write listeners. */
 export async function executeTrustedWorkWrite(raw:unknown):Promise<NativeWorkResult>{
  const request=checkedTrustedWorkWrite(raw);
@@ -70,7 +78,7 @@ export async function executeTrustedWorkWrite(raw:unknown):Promise<NativeWorkRes
    return draft;
   };
   const draft=read();
-  if(draft.value!==before)throw unavailable();
+  if(kind==='tags'?!sameTagMembers(request.tagBefore??before,draft.value):draft.value!==before)return 'fieldChanged';
   let verified:(value:string)=>boolean;
   try{verified=draft.apply(JSON.parse(value))}
   catch(error){if(error instanceof Error&&error.message==='limitTags')return 'limitTags';throw unavailable()}
@@ -102,12 +110,17 @@ export async function executeTrustedWorkWrite(raw:unknown):Promise<NativeWorkRes
  }
  if(kind==='title')await adapter.applyText('title',value);
  else if(kind==='description')await adapter.applyText('description',value.startsWith('[')?value:JSON.stringify([{type:'paragraph',children:[{text:value}]}]));
- else if(kind==='tags')await adapter.setTags(structure(value,'tags'));
+ else if(kind==='tags'){
+  if(request.tagBefore!==undefined&&!sameTagMembers(request.tagBefore,JSON.stringify(adapter.read().tags)))return 'fieldChanged';
+  await adapter.setTags(structure(value,'tags'));
+ }
  else await adapter.applyDiscovery({values:structure(value,'discovery')});
  await new Promise(resolve=>setTimeout(resolve,0));
  if(!sameEditor())throw unavailable();
  const current=adapter.read({includeDiscovery:kind==='discovery'});
- if(kind==='title'&&current.title!==value&&!outer.isContentEditable)throw Error('unavailable');
+ const prop=kind==='discovery'?'discoveryValues':kind;
+ const wanted:WorkValues=kind==='tags'?{tags:JSON.parse(value)}:kind==='discovery'?{discoveryValues:JSON.parse(value)}:{[kind]:value};
+ if(!sameDraftField(prop,wanted,current))throw unavailable();
  return kind==='discovery'?JSON.stringify(current.discoveryValues):kind==='tags'?JSON.stringify(current.tags):current[kind];
 }
 

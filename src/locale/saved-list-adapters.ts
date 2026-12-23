@@ -42,7 +42,7 @@ export const savedListAdapters:Adapter[]=[
   ...visibility(fields+' label '+privacy),
   saved(named('SaveServiceListModal__DeleteListButton','vg__sc-862c063d-7')+' .text','delete','Delete list','action'),
  ]},
- {id:'saved-list-delete-confirm',roots:'[class*="ConfirmModalContent__Container"]',signature:{selector:'h2',expected:'Delete saved list?'},source:'8946390 SaveServiceListModal -> shared ConfirmModalContent. Only this confirmation heading enables associated body/action captions.',slots:[
+ {id:'saved-list-delete-confirm',roots:named('ConfirmModalContent__Container','vg__sc-249d7c51-0'),signature:{selector:'h2',expected:'Delete saved list?'},source:'8946390 SaveServiceListModal -> shared ConfirmModalContent. Only this confirmation heading enables associated body/action captions.',slots:[
   saved('h2','deleteConfirm','Delete saved list?','heading'),
   saved('p,.description,.subHeading','deleteHelp','This will permanently delete your saved list of services and cannot be undone.','description'),
   saved(btn,'delete','Delete list','action'),slot(btn,'actions.cancel','Cancel','action'),

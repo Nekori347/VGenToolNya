@@ -15,8 +15,8 @@ function worker(t,initial){
  const set=async patch=>{writes.push(Object.keys(patch));Object.assign(data,structuredClone(patch));};
  const previous=Object.getOwnPropertyDescriptor(globalThis,'chrome');
  Object.defineProperty(globalThis,'chrome',{configurable:true,value:{
-  storage:{local:{get,set,setAccessLevel:async()=>{}}},
-  tabs:{query:async()=>[],create:async()=>{}},
+  storage:{local:{get,set,setAccessLevel:async()=>{}},session:{get:async()=>({}),set:async()=>{}}},
+  tabs:{query:async()=>[],create:async()=>{},onRemoved:{addListener(){}},sendMessage:async()=>{}},
   runtime:{id:'test',getURL:path=>'chrome-extension://test/'+path,onMessage:{addListener:fn=>handler=fn}},
  }});
  t.after(()=>{if(previous)Object.defineProperty(globalThis,'chrome',previous);else delete globalThis.chrome});
@@ -29,7 +29,7 @@ function worker(t,initial){
  return {data,reads,writes,send};
 }
 
-test('migrated worker reads only the schema on wake, and reads resources only for commands needing them',async t=>{
+test('migrated worker checks only pending restore and schema on wake, and reads resources only for commands needing them',async t=>{
  const cfg=configWithDefaults({chatMessageCache:false,clients:[{id:'fixture',username:'artist',note:'preserved'}]});
  const state={...splitUserData(cfg),userDataSchema:1};
  state.userSettings.chatCacheLimit=2;
@@ -37,9 +37,9 @@ test('migrated worker reads only the schema on wake, and reads resources only fo
  let args;
  t.mock.method(ChatStorage.prototype,'update',async(...values)=>{args=values;return []});
  await w.send({type:'options'});
- assert.deepEqual(w.reads,[['userDataSchema']]);assert.deepEqual(w.writes,[]);
+ assert.deepEqual(w.reads,[['userRestoreJournalV1'],['userDataSchema']]);assert.deepEqual(w.writes,[]);
  await w.send({type:'chat-storage',action:'update',account:'artist',items:[],boundaries:[],opened:[]});
- assert.deepEqual(w.reads.slice(1),[['userSettings']]);
+ assert.deepEqual(w.reads.slice(2),[['userSettings']]);
  assert.deepEqual(args.slice(-2),[500,false]);
  w.reads.length=0;
  await w.send({type:'save-patch',config:{keepUnread:true},featureChoice:'keepUnread'});
@@ -164,7 +164,7 @@ test('VSona reads only its selected UI translations through its dedicated frame'
  assert.equal(Object.hasOwn(value.pack,'reference'),false);
  assert.ok(Object.keys(value.pack.layout).every(id=>id.startsWith('vsona-')));
  assert.equal(JSON.stringify(value).includes('Example private note'),false);
- assert.deepEqual(w.reads,[['userDataSchema'],['userSettings']]);
+ assert.deepEqual(w.reads,[['userRestoreJournalV1'],['userDataSchema'],['userSettings']]);
  await assert.rejects(w.send({type:'load'},host));
  await assert.rejects(w.send({type:'save-patch',config:{theme:'dark'}},host));
  await assert.rejects(w.send({type:'vsona-locale'},{...host,frameId:2}));

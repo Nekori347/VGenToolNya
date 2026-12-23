@@ -2,7 +2,7 @@ import {resolveChallenge} from './locale/challenge-adapters';
 import {challengeTypographyCSS,syncChallengeBrand} from './locale/challenge-brand';
 import {homeSoldCountCSS,resolvePublicCatalogue} from './locale/public-catalogue-adapters';
 import {commissionCaption} from './locale/commission-editor-adapters';
-import {chinesePack,type LocalePack} from './locale/packs';
+import {chinesePack,fontStack,type LocalePack} from './locale/packs';
 import {componentCatalog,componentId,type DisplayMode} from './locale/contracts';
 import {packStyles,packLayoutTarget,structureAt} from './locale/pack-layout';
 import {adapters,emojiPickerAdapter,type Adapter,type Slot} from './locale/adapters';
@@ -12,6 +12,7 @@ import {resolveCreatorServiceMessage} from './locale/creator-service-adapters';
 import {vsonaGalleryCSS} from './locale/vsona-gallery-adapters';
 import {renderMessage,matchesExpected,type MessageDescriptor} from './locale/resources';
 import {readUI} from './locale/native-reader';
+import {noticeLocaleChanged,noticeLocalePrune,noticeLocaleReset} from './locale/notification-watch';
 import {protectNativeText,releaseNativeText,protectOwnUI,foreignText,foreignTranslation,protectNativeAttribute,releaseNativeAttribute,cleanNativeForeignUI} from './locale/isolation';
 import {registerPair,releasePair,refreshPairs,pairCSS,bindPairLifecycle,disposePairs} from './locale/layout';
 import {nativeSelectHint,pruneSelects,syncSelects,selectCSS,disposeSelects} from './locale/select';
@@ -22,6 +23,8 @@ type Instance={root:Element;adapter:Adapter;nodes:Set<Text>;attributes:Set<Eleme
 type LayoutState={componentId?:string;releaseLayout?:()=>void;typography?:'text'|'placeholder'};
 type TextState=LayoutState&{domSource?:boolean;descriptor?:MessageDescriptor;original:string;rendered:string;instance:Instance;hint?:HTMLElement;rich?:HTMLElement};
 type AttrState=LayoutState&{original:string;rendered:string;instance:Instance;hint?:HTMLElement;absent?:boolean;descriptor?:MessageDescriptor};
+const noticeWatches=new Set<Element>();
+function resetNoticeWatches(){if(noticeWatches.size){noticeWatches.clear();document.dispatchEvent(new Event(noticeLocaleReset))}}
 const instances=new Map<Element,Instance[]>(),texts=new Map<Text,TextState>(),attributes=new Map<Element,Map<string,AttrState>>();
 const standaloneVsona=typeof location!=='undefined'&&location.hostname==='vsona.vgen.co';
 const activeAdapters=standaloneVsona?vsonaAdapters:adapters;
@@ -112,7 +115,7 @@ const notificationLeases=new Map<Element,{translate:string|null;classed:boolean}
 function excluded(e:Element,i:Instance,attribute=false){return !!(e.closest(own)||foreignText(e)||e.closest('script,style,noscript,code,pre,[data-user-content],[data-customer-content]')||!attribute&&e.closest('input,textarea,[contenteditable]')||i.adapter.exclude&&e.closest(i.adapter.exclude))}
 function clearHint(s:TextState){releasePair(s.hint);const row=s.hint?.parentElement;s.hint?.remove();if(row?.hasAttribute('data-nya-rich-caption')&&!row.children.length){row.remove();s.rich?.removeAttribute('data-nya-locale-layout')}s.hint=undefined;s.rich=undefined}
 function releaseText(n:Text){const s=texts.get(n);if(!s)return;s.releaseLayout?.();clearHint(s);if(n.data===s.rendered){const native=s.domSource?null:primitiveOriginal(n);n.data=native??s.original;}releaseNativeText(n);texts.delete(n)}
-function releaseAttribute(e:Element,name:string){const s=attributes.get(e)?.get(name);if(!s)return;s.releaseLayout?.();s.hint?.remove();if(e.getAttribute(name)===s.rendered){const native=readUI<string>(e,'attribute',{name});if(native==null||native===s.original){if(s.absent)e.removeAttribute(name);else e.setAttribute(name,s.original);}}releaseNativeAttribute(e,name);attributes.get(e).delete(name);if(name==='placeholder')e.removeAttribute('data-nya-original')}
+function releaseAttribute(e:Element,name:string){const slotMap=attributes.get(e),s=slotMap?.get(name);if(!s)return;s.releaseLayout?.();s.hint?.remove();if(e.getAttribute(name)===s.rendered){const native=readUI<string>(e,'attribute',{name});if(native==null||native===s.original){if(s.absent)e.removeAttribute(name);else e.setAttribute(name,s.original);}}releaseNativeAttribute(e,name);slotMap.delete(name);if(!slotMap.size)attributes.delete(e);if(name==='placeholder')e.removeAttribute('data-nya-original')}
 function queue(i:Instance){pending.add(i);if(!queued){queued=true;queueMicrotask(flush)}}
 function primitiveOriginal(n:Text){const parent=n.parentElement;if(!parent)return;return readUI<{original?:string}>(parent,'text-slot',{index:[...parent.childNodes].indexOf(n)})?.original}
 function richRoot(n:Text){
@@ -205,12 +208,23 @@ function apply(i:Instance){
  }
  for(const n of previous)if(!i.nodes.has(n)&&texts.get(n)?.instance===i)releaseText(n);
  for(const e of attrs)if(!i.attributes.has(e))for(const [name,state]of attributes.get(e)||[])if(state.instance===i)releaseAttribute(e,name);
- if(language!=='en'&&i.adapter.id==='notification')isolateNotification(i.root);
+ if(language!=='en'&&i.adapter.id==='notification'){
+  if(!noticeWatches.has(i.root)&&readUI<boolean>(i.root,'notification-locale-watch'))noticeWatches.add(i.root);
+  isolateNotification(i.root);
+ }
 }
 function isolateNotification(card:Element){const activity=readUI<number>(card,'notification-activity');if(![1,29,30,76,79,82,91,107,110,151].includes(activity))return;for(const e of card.querySelectorAll(activity===110?'.notificationTitle':'.notificationTitle,.notificationSubtitle,.notificationDate')){if(!notificationLeases.has(e))notificationLeases.set(e,{translate:e.getAttribute('translate'),classed:e.classList.contains('notranslate')});protectOwnUI(e as HTMLElement);e.setAttribute('data-nya-native-system-region','');e.querySelectorAll(foreignTranslation).forEach(n=>n.remove())}}
 const localObservation={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','disabled','class','hidden','aria-hidden','data-immersive-translate-translation-element-mark','data-immersive-translate-translation-element']};
 const treeObservation={childList:true,subtree:true,attributes:true,attributeFilter:['class','role','data-state','data-cy','id']};
-function observeRoots(){observer.disconnect();observer.observe(document,treeObservation);for(const root of instances.keys())observer.observe(root,localObservation);for(const root of emojiRoots){if(root.host.isConnected)observer.observe(root,{childList:true,subtree:true});else{emojiRoots.delete(root);shadowStyles.delete(root)}}}
+// Shadow hosts may disappear before an adapter mounts; editor styles also live in
+// roots other than emoji pickers. Release on host removal, not on language change.
+function pruneShadowHosts(){
+ let observationChanged=false;
+ for(const root of emojiRoots)if(!root.host.isConnected){emojiRoots.delete(root);observationChanged=true}
+ for(const [root,style] of shadowStyles)if(!root.host.isConnected){style.remove();shadowStyles.delete(root)}
+ return observationChanged;
+}
+function observeRoots(){observer.disconnect();observer.observe(document,treeObservation);for(const root of instances.keys())if(root.isConnected)observer.observe(root,localObservation);for(const root of emojiRoots)observer.observe(root,{childList:true,subtree:true})}
 function mount(root:Element,adapter:Adapter){if(root.closest(own)||foreignText(root))return;const list=instances.get(root)||[];if(list.some(i=>i.adapter.id===adapter.id))return;const i={root,adapter,nodes:new Set<Text>(),attributes:new Set<Element>()};list.push(i);instances.set(root,list);queue(i);observer.observe(root,localObservation);if(adapter.id!=='modal-header'){const dialog=root.closest('.ReactModal__Content,[role=dialog]');if(dialog)for(const [peer,items]of instances)if(dialog.contains(peer))for(const item of items)queue(item)}if(adapter.editor||adapter.id==='vsona-gallery-editor')discoverEditors(root,adapter)}
 const showcasePlaceholder="Add a backstory, caption, details, or whatever else you'd like to include. Write a little... or a lot... (or leave this completely blank)... up to you!";
 const ordinaryRichEditor='[class*="RichTextEditor__EditorContainer"].descriptionEditor';
@@ -236,26 +250,31 @@ function adoptEditorPlaceholder(editor:Element,parent:Adapter){
 }
 function discover(root:Element){if(root.closest(own)||foreignText(root))return;if(inOverviewHall(root)){if(!inHallMedia(root))discoverHall(root);return;}if(root.matches('img.tiltedChallengeLogo,.tiltedChallengeLogoContainer'))refreshChallengeBrand();if(!standaloneVsona){discoverNativeCurrencySizing(root);discoverEmoji(root)}const parent=relationalRoots&&root.parentElement?.closest(relationalRoots);if(parent)for(const adapter of relationalAdapters)if(parent.matches(adapter.roots))mount(parent,adapter);const found=[...(root.matches(roots)?[root]:[]),...root.querySelectorAll(roots)];for(const e of found)for(const a of activeAdapters)if(e.matches(a.roots)){mount(e,a);if(a.id==='public-challenge-hero'||a.id==='public-challenge-detail-hero')refreshChallengeBrand()}}
 function* owners(e:Element){for(let current=e;current;current=current.parentElement||((current.getRootNode()as ShadowRoot).host??null)){const ancestors=instances.get(current);if(ancestors)yield* ancestors}}
+// Known text/placeholder mutations queue their owners directly. Only native
+// element topology/selector changes can invalidate the other mounted roots.
+let topologyDirty=true;
 function flush(){
  queued=false;if(!started)return;let pruned=false;
- for(const [root,list]of instances){
+ const validate=topologyDirty;topologyDirty=false;let prunedNotice=false;
+ if(validate)for(const [root,list]of instances){
   const keep=root.isConnected?list.filter(i=>root.matches(i.adapter.roots)):[];
   if(keep.length===list.length)continue;
   for(const i of list)if(!keep.includes(i)){
    for(const n of i.nodes)if(texts.get(n)?.instance===i)releaseText(n);
    for(const e of i.attributes)for(const [name,s]of attributes.get(e)||[])if(s.instance===i)releaseAttribute(e,name);
-   pending.delete(i);
+   pending.delete(i);if(i.adapter.id==='notification'&&noticeWatches.delete(root))prunedNotice=true;
   }
   if(keep.length)instances.set(root,keep);else instances.delete(root);
   pruned=true;
  }
- for(const [e,s]of notificationLeases)if(!e.isConnected){if(e.getAttribute('translate')==='no'){if(s.translate===null)e.removeAttribute('translate');else e.setAttribute('translate',s.translate)}if(!s.classed)e.classList.remove('notranslate');e.removeAttribute('data-nya-native-system-region');notificationLeases.delete(e)}
- const work=[...pending];pending.clear();for(const i of work)apply(i);pruneSelects();if(pruned)observeRoots();
+ if(prunedNotice)document.dispatchEvent(new Event(noticeLocalePrune));
+ if(validate)for(const [e,s]of notificationLeases)if(!e.isConnected){if(e.getAttribute('translate')==='no'){if(s.translate===null)e.removeAttribute('translate');else e.setAttribute('translate',s.translate)}if(!s.classed)e.classList.remove('notranslate');e.removeAttribute('data-nya-native-system-region');notificationLeases.delete(e)}
+ const work=[...pending];pending.clear();for(const i of work)apply(i);if(validate)pruneSelects();if(pruned)observeRoots();
 }
 function changes(records:MutationRecord[]){const additions=new Set<Element>(),rekeyed=new Set<Element>();let removed=false;for(const r of records){if(r.target instanceof Document&&r.target.documentElement)additions.add(r.target.documentElement);if(r.target instanceof ShadowRoot&&emojiRoots.has(r.target))mountEmoji(r.target);const e=r.target instanceof Element?r.target:r.target.parentElement;if(!e||inHallMedia(e))continue;const hint=e.closest<HTMLElement>('[data-nya-i18n]');if(hint){protectOwnUI(hint);hint.querySelectorAll(foreignTranslation).forEach(n=>n.remove());continue}if(e.closest(own))continue;if(r.type==='childList'&&[...r.addedNodes,...r.removedNodes].length&&[...r.addedNodes,...r.removedNodes].every(n=>n instanceof Element&&n.matches(own)))continue;if(r.type==='characterData'&&texts.get(r.target as Text)?.rendered===(r.target as Text).data)continue;if(r.type==='attributes'&&attributes.get(e)?.get(r.attributeName)?.rendered===e.getAttribute(r.attributeName))continue;
- if(foreignText(e)){const controlled=e.closest('[data-nya-localized],[data-nya-native-system-region]');if(controlled){cleanNativeForeignUI(controlled);if(controlled.hasAttribute('data-nya-native-system-region'))controlled.querySelectorAll(foreignTranslation).forEach(n=>n.remove())}continue}for(const i of owners(e))queue(i);if(r.type==='attributes'&&treeObservation.attributeFilter.includes(r.attributeName)){rekeyed.add(e);if(instances.has(e))removed=true}if(r.type==='childList'){
-  if(r.removedNodes.length)removed=true;
-  for(const n of r.addedNodes)if(n instanceof Element&&!n.matches(own))additions.add(n);
+ if(foreignText(e)){const controlled=e.closest('[data-nya-localized],[data-nya-native-system-region]');if(controlled){cleanNativeForeignUI(controlled);if(controlled.hasAttribute('data-nya-native-system-region'))controlled.querySelectorAll(foreignTranslation).forEach(n=>n.remove())}continue}for(const i of owners(e))queue(i);if(r.type==='attributes'&&treeObservation.attributeFilter.includes(r.attributeName)){topologyDirty=true;rekeyed.add(e);if(instances.has(e))removed=true}if(r.type==='childList'){
+  if([...r.removedNodes].some(n=>n instanceof Element)){removed=true;topologyDirty=true}
+  for(const n of r.addedNodes)if(n instanceof Element&&!n.matches(own)){topologyDirty=true;additions.add(n)}
  }
  }
  for(const e of rekeyed)if(e.isConnected&&!additions.has(e)){
@@ -270,8 +289,8 @@ function changes(records:MutationRecord[]){const additions=new Set<Element>(),re
   for(let parent=node.parentElement;parent&&!nested;parent=parent.parentElement)nested=additions.has(parent);
   if(!nested)discover(node);
  }
- if(removed)pruneNativeCurrencySizing();
- if(removed&&!queued&&[...instances].some(([e,list])=>!e.isConnected||list.some(i=>!e.matches(i.adapter.roots)))){queued=true;queueMicrotask(flush)}
+ if(removed){pruneNativeCurrencySizing();if(pruneShadowHosts())observeRoots()}
+ if(topologyDirty&&(removed||rekeyed.size||additions.size)&&!queued){queued=true;queueMicrotask(flush)}
 }
 // The SPA can replace History method wrappers. Chromium also emits a native event
 // when this document navigates or traverses its history.
@@ -283,11 +302,11 @@ function bindRouteLifecycle(signal:AbortSignal){
  window.addEventListener('pageshow',event=>{if(event.persisted)sync()},{signal});
 }
 /** Known component lifecycle -> declared UI slot/state -> shipped resource. No runtime discovery of text. */
-function refreshChallengeBrand(){syncChallengeBrand(language==='zh'&&/^zh(?:-|$)/i.test(pack.manifest.locale),translated('challenge.brand.local')??undefined,translated('challenge.brand.alt')??undefined)}
+function refreshChallengeBrand(){syncChallengeBrand(language==='zh'&&/^zh(?:-|$)/i.test(pack.manifest.locale),translated('challenge.brand.local')??undefined,translated('challenge.brand.alt')??undefined,{stock:pack.manifest.id===chinesePack.manifest.id,family:fontStack(pack.typography.native),locale:pack.manifest.locale})}
 export function localize(mode:string){
 const value=mode==='original'?'en':mode==='localized'?'zh':mode;
 if(started&&language!==value)releaseRendering();
-const key=location.pathname+location.search,routeChanged=route!==key,changed=language!==value||routeChanged;language=value;refreshPackStyles();refreshChallengeBrand();route=key;if(started&&routeChanged&&document.documentElement)discover(document.documentElement);if(document.documentElement)document.documentElement.dataset.nyaLanguage=value;if(!started){started=true;lifecycle=new AbortController();bindPairLifecycle(lifecycle.signal);observer=new MutationObserver(changes);observer.observe(document,treeObservation);bindRouteLifecycle(lifecycle.signal);if(document.documentElement)discover(document.documentElement);document.addEventListener('nya-native-ui-ready',()=>{for(const list of instances.values())for(const i of list)queue(i)},{signal:lifecycle.signal});document.addEventListener('nya-native-field-bound',event=>{const field=event.composedPath()[0];if(field instanceof Element)for(const i of owners(field))if(i.adapter.editor||i.adapter.id==='vsona-gallery-editor')discoverEditors(i.root,i.adapter)},{signal:lifecycle.signal});document.addEventListener('input',event=>{const e=event.composedPath()[0];if(e instanceof Element)for(const i of owners(e))queue(i)},{capture:true,signal:lifecycle.signal})}if(changed)for(const list of instances.values())for(const i of list)queue(i);syncSelects();refreshPairs()}
+const key=location.pathname+location.search,routeChanged=route!==key,changed=language!==value||routeChanged;language=value;if(language==='en')resetNoticeWatches();refreshPackStyles();refreshChallengeBrand();route=key;if(started&&routeChanged&&document.documentElement)discover(document.documentElement);if(document.documentElement)document.documentElement.dataset.nyaLanguage=value;if(!started){started=true;lifecycle=new AbortController();bindPairLifecycle(lifecycle.signal);observer=new MutationObserver(changes);observer.observe(document,treeObservation);bindRouteLifecycle(lifecycle.signal);if(document.documentElement)discover(document.documentElement);document.addEventListener('nya-native-ui-ready',()=>{for(const list of instances.values())for(const i of list)queue(i)},{signal:lifecycle.signal});document.addEventListener(noticeLocaleChanged,event=>{const card=event.composedPath()[0];if(language!=='en'&&card instanceof Element&&noticeWatches.has(card))for(const i of instances.get(card)||[])if(i.adapter.id==='notification')queue(i)},{signal:lifecycle.signal});document.addEventListener('nya-native-field-bound',event=>{const field=event.composedPath()[0];if(field instanceof Element)for(const i of owners(field))if(i.adapter.editor||i.adapter.id==='vsona-gallery-editor')discoverEditors(i.root,i.adapter)},{signal:lifecycle.signal});document.addEventListener('input',event=>{const e=event.composedPath()[0];if(e instanceof Element)for(const i of owners(e))queue(i)},{capture:true,signal:lifecycle.signal})}if(changed)for(const list of instances.values())for(const i of list)queue(i);syncSelects();refreshPairs()}
 function releaseRendering(){
  for(const [node] of texts)releaseText(node);
  for(const [element,names] of attributes)for(const name of names.keys())releaseAttribute(element,name);
@@ -304,7 +323,7 @@ export function configureLocale(value:LocalePack|Record<string,string>){
  if(JSON.stringify(overrides)===JSON.stringify(custom)&&(pack===next||pack.manifest.id===next.manifest.id&&JSON.stringify(pack)===JSON.stringify(next)))return;
  if(started)releaseRendering();
  pack=next;overrides=custom;
- refreshPackStyles();
+ refreshPackStyles();if(started)refreshChallengeBrand();
  for(const list of instances.values())for(const instance of list)queue(instance);
 }
 export function inspectResource(element:Element){
@@ -323,7 +342,7 @@ export const bilingualCSS=challengeTypographyCSS+selectCSS+pairCSS+nativeLayoutC
 /** Called by WXT when this content-script instance becomes invalid. */
 export function disposeLocale(){
  syncChallengeBrand(false);
- started=false;lifecycle?.abort();observer?.disconnect();pending.clear();queued=false;
+ started=false;resetNoticeWatches();lifecycle?.abort();observer?.disconnect();pending.clear();queued=false;
  for(const n of [...texts.keys()])releaseText(n);
  for(const [e,names]of attributes)for(const name of [...names.keys()])releaseAttribute(e,name);
  for(const [e,s]of notificationLeases){if(s.translate===null)e.removeAttribute('translate');else e.setAttribute('translate',s.translate);if(!s.classed)e.classList.remove('notranslate');e.removeAttribute('data-nya-native-system-region')}

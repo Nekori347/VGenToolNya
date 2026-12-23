@@ -1,3 +1,4 @@
+import {createIDBConnection} from './idb-connection';
 
 import {buildInfo} from './build-info';
 import {releaseTrustRoot} from './release-install-trust-root';
@@ -9,23 +10,13 @@ export const releaseAutoDownloadKey='releasePrepareAutoV1';
 export const releasePrepareEvent='release-update-prepared-state';
 export type SignedEnvelope={manifest:Uint8Array;signature:Uint8Array};
 export type PreparedUpdate=SignedEnvelope&{zip:Uint8Array;release:ReleaseInfo;preparedAt:number};
-let database:Promise<IDBDatabase>|undefined;
-function db(){
- if(!database)database=new Promise((resolve,reject)=>{
-  const r=indexedDB.open('vgentoolnya-signed-updates',1);
-  r.onupgradeneeded=()=>r.result.createObjectStore('state');
-  r.onblocked=()=>reject(Error('update-storage'));
-  r.onerror=()=>reject(Error('update-storage'));
-  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();database=undefined};resolve(d)};
- });
- return database;
-}
+const connection=createIDBConnection(()=>indexedDB.open('vgentoolnya-signed-updates',1),d=>d.createObjectStore('state'),undefined,'update-storage');
 type RecordKey='directory'|'current-proof'|'prepared'|'journal'|'receipt'|'auto-progress';
 export const releaseRecords={
  async get<T>(key:RecordKey):Promise<T|undefined>{
-  const d=await db();
+  const t=await connection.transaction('state','readonly');
   return new Promise((resolve,reject)=>{
-   const t=d.transaction('state','readonly'),r=t.objectStore('state').get(key);
+   const r=t.objectStore('state').get(key);
    t.oncomplete=()=>resolve(r.result);
    t.onerror=t.onabort=()=>reject(Error('update-storage'));
   });
@@ -34,9 +25,9 @@ export const releaseRecords={
   return this.write([[key,value]]);
  },
  async write(entries:readonly (readonly [RecordKey,unknown])[]){
-  const d=await db();
+  const t=await connection.transaction('state','readwrite',{durability:'strict'});
   return new Promise<void>((resolve,reject)=>{
-   const t=d.transaction('state','readwrite',{durability:'strict'}),store=t.objectStore('state');
+   const store=t.objectStore('state');
    t.oncomplete=()=>resolve();
    t.onerror=t.onabort=()=>reject(Error('update-storage'));
    try{
@@ -94,13 +85,26 @@ export async function prepareSignedUpdate(target:ReleaseInfo,prepareOptions:{aut
  const work=async()=>{
   const old=await getPreparedUpdate(target);
   if(old)try{await validatePrepared(old,target);return old}catch{await releaseRecords.set('prepared',undefined)}
-  if(!await hasReleaseDownloadAccess())throw Error('download-permission');
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),80_000);
-  const revoke=()=>ctl.abort();
-  const disable=(changes:Record<string,chrome.storage.StorageChange>,area:string)=>{if(area==='local'&&changes[releaseAutoDownloadKey]?.newValue!==true)ctl.abort()};
+  // A removed optional permission need not revoke either update origin (and
+  // a broader grant can still cover one). Chrome is authoritative after removal.
+  const revoke=(removed:chrome.permissions.Permissions)=>{
+   if(removed.origins?.length)void hasReleaseDownloadAccess().then(granted=>{if(!granted)ctl.abort(Error('download-permission'))});
+  };
+  const disable=(changes:Record<string,chrome.storage.StorageChange>,area:string)=>{
+   if(area==='local'&&Object.hasOwn(changes,releaseAutoDownloadKey)&&changes[releaseAutoDownloadKey].newValue!==true)ctl.abort(Error('download-disabled'));
+  };
+  const requireActiveDependencies=async()=>{
+   ctl.signal.throwIfAborted();
+   if(!await hasReleaseDownloadAccess())throw Error('download-permission');
+   if(prepareOptions.automatic&&(await chrome.storage.local.get(releaseAutoDownloadKey))[releaseAutoDownloadKey]!==true)throw Error('download-disabled');
+   ctl.signal.throwIfAborted();
+  };
   chrome.permissions.onRemoved.addListener(revoke);
   if(prepareOptions.automatic)chrome.storage.onChanged.addListener(disable);
   try{
+   // An automatic request can have waited for a manual preparation's lock.
+   await requireActiveDependencies();
    prepareOptions.onStage?.('proof');
    const envelope=await downloadReleaseProof(target,ctl.signal),d=await proofFor(envelope,target);
    requireUpdateTarget(d,updaterInstalled());
@@ -108,8 +112,7 @@ export async function prepareSignedUpdate(target:ReleaseInfo,prepareOptions:{aut
    const zip=await downloadReleasePackage(target,ctl.signal);
    prepareOptions.onStage?.('verify');
    await verifyInstallArchive(zip,d,updaterInstalled(),chrome.runtime.getManifest() as unknown as Record<string,unknown>);
-   if(ctl.signal.aborted||!await hasReleaseDownloadAccess())throw Error('download-permission');
-   if(prepareOptions.automatic&&(await chrome.storage.local.get(releaseAutoDownloadKey))[releaseAutoDownloadKey]!==true)throw Error('download-disabled');
+   await requireActiveDependencies();
    const next={...envelope,zip,release:target,preparedAt:Date.now()};
    await releaseRecords.set('prepared',next);
    void chrome.runtime.sendMessage({type:releasePrepareEvent}).catch(()=>{});

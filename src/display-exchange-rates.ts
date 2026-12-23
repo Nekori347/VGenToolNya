@@ -65,7 +65,7 @@ function normalizeRates(value:unknown):DisplayExchangeRateTable['rates']|null{
  }
  return crossPair?result:null;
 }
-function normalizeCache(value:unknown):Cache{
+export function normalizeDisplayExchangeCache(value:unknown):Cache{
  if(!isRecord(value))return {table:null,retryAfter:0};
  const table=value.table;
  const retryAfter=time(value.retryAfter)?value.retryAfter:0;
@@ -85,7 +85,7 @@ export function createDisplayExchangeRateCache({read,write,fetch:request=fetch,n
  const persist=async()=>{try{await write(cache)}catch{/* Continue with the valid in-memory value if storage is full. */}};
  const refresh=async()=>{
   if(!initialized){
-   try{cache=normalizeCache(await read())}catch{/* Cache can be regenerated from the fixed public source. */}
+   try{cache=normalizeDisplayExchangeCache(await read())}catch{/* Cache can be regenerated from the fixed public source. */}
    initialized=true;
   }
   if(usable())return cache.table;

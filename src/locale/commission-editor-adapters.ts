@@ -114,7 +114,11 @@ export const commissionEditorAdapters:Adapter[]=[{id:"commission-new-order-head"
  {selector:'.addButtons > label.addButton > button.uploadButton .text',messageId:'editor.media.upload',expected:'Upload file',layout:'action'},
  {selector:'.addButtons > label.addButton > button.uploadButton .text',messageId:'editor.media.uploading',expected:'Uploading...',layout:'action'},
  {selector:'.addButtons > button.addButton .text',messageId:'editor.media.link',expected:'Add link',layout:'action'},
- {selector:'.addButtons > button.addButton .text',messageId:'editor.media.character',expected:'Tag character',layout:'action'}
+ {selector:'.addButtons > button.addButton .text',messageId:'editor.media.character',expected:'Tag character',layout:'action'},
+ {selector:'.addButtons > button.addButton .text',messageId:'uploader.downloadAll',expected:'Download all',layout:'action'},
+ {selector:'.explanation > .explanationTitle',messageId:'uploader.references.title',expected:'References and files',layout:'heading'},
+ {selector:'.explanation > .explanationDescription',messageId:'uploader.references.description',expected:'Character reference sheets, PSD for rigging, mood boards, sample of poses / angles / expressions, any other relevant files or links.',layout:'description'},
+ {selector:'.tosWarning > p,.tosWarning > span',messageId:'uploader.tosWarning',expected:'TOS/Abuse of the image system may result in action taken against the account.',layout:'description'}
  ]},
 {id:'commission-editor-tax-menu',roots:'[role="listbox"]:has(> :is(.vg__sc-a863e8b7-1,[class*="SalesTaxItemSelector__GovernmentWarningContainer"]))',source:'Native SalesTaxItemSelector floating palette; fixed items are direct children, saved artist items are nested in role=option.',slots:[
  {selector:':scope > :is(.vg__sc-a863e8b7-1,[class*="SalesTaxItemSelector__GovernmentWarningContainer"]) > span',messageId:'commission.editor.taxNotice',expected:'Note to only use these for government-reported sales taxes.',layout:'description'},

@@ -34,7 +34,7 @@ export function watchDynamicSurface<T>(options:SurfaceOptions<T>){
   return [...record.addedNodes,...record.removedNodes].some(n=>isElement(n)&&(n.matches(options.candidates)||!!n.querySelector(options.candidates)));
  };
  const update=(records:MutationRecord[])=>{
-  if(host&&!host.isConnected||active?.anchors.some(node=>!node.isConnected)||options.route()!==routeKey||records.some(relevant))refresh();
+  if((host&&!host.isConnected)||(boot&&!boot.isConnected)||active?.anchors.some(node=>!node.isConnected)||options.route()!==routeKey||records.some(relevant))refresh();
  };
  const discovery=new MutationObserver(update);
  const structure=new MutationObserver(update);
@@ -50,7 +50,10 @@ export function watchDynamicSurface<T>(options:SurfaceOptions<T>){
    discovery.disconnect();structure.disconnect();
    if(!key)return;
    if(host)discovery.observe(host,{subtree:true,childList:true,...(options.attributes.length?{attributes:true,attributeFilter:[...options.attributes]}:{})});
-   if(boot)structure.observe(boot,{childList:true});
+   // While waiting, discovery must reach an existing shell's grandchildren, including
+   // nodes whose native identity is attached after insertion. Switch to the business
+   // host's local observer as soon as one is available; never scan text or own writes.
+   if(boot)discovery.observe(boot,{childList:true,subtree:true,...(options.attributes.length?{attributes:true,attributeFilter:[...options.attributes]}:{})});
    for(let e=(host??boot)?.parentElement??null;e;e=e.parentElement)structure.observe(e,{childList:true});
   }
   const target=host&&options.locate(host);

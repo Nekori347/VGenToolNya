@@ -1,3 +1,4 @@
+import {committedHost} from './committed-host-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {creatorComparison,fieldAmount,tipSource} from '../src/creator-money';
@@ -14,7 +15,7 @@ test('numeric editor values and native signed receipt values remain distinct fro
  for(const [s,v] of [['- 2.00',-2],['−1,021.50',-1021.5],['0',0],['',null],['—',null],['2026-12-08',null],['1,2',null]])assert.equal(fieldAmount(s),v);
 });
 test('boost annotations use only typed native money facts, with the exact VGen minor-unit schema',()=>{
- const host=(notification,props)=>({closest:()=>notification?{}:null,__reactFiber$x:{memoizedProps:props}});
+ const host=(notification,props)=>committedHost({closest:()=>notification?{}:null},props);
  const n=(tipAmount,tipCurrency,extra={})=>host(true,{notification:{activityCode:110,relatedCommissionData:{tipAmount,tipCurrency,...extra}}});
  assert.deepEqual(tipSource(n(350,'USD')),{amount:3.5,source:'USD'});
  assert.deepEqual(tipSource(n(250,'JPY')),{amount:250,source:'JPY'});

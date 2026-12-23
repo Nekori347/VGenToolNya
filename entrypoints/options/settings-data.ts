@@ -1,7 +1,7 @@
 import {blockFeedback,blockText,reviewBlockList,type BlockListReader,type BlockListExecutor} from '../../src/block-list-ui';
-import {blockListByteLimit,blockListFailure,blockListFormat,isNativeBlockListURL,inspectBlockList,inspectBlockListForPreview} from '../../src/block-list-data';
+import {blockListByteLimit,blockListFailure,blockListFormat,isNativeBlockListURL,inspectBlockList} from '../../src/block-list-data';
 import type {Config} from '../../src/core';
-import {importData,legacyImportCanReplace} from '../../src/migration';
+import {previewLegacyImport} from '../../src/migration';
 import {inspectUserBackup,userDataFormat} from '../../src/user-data';
 import {importWorkPresetBackup} from '../../src/work-preset-backup';
 import {ui,uiLabel} from '../../src/locale/ui-language';
@@ -30,15 +30,16 @@ async function prepareImport(text:string,config:Config):Promise<ImportPlan>{
   if(backup.localePacks!==undefined)details.push(ui('userData.packs',{count:Object.keys(backup.localePacks).length}));
   if(backup.hidden!==undefined)details.push(ui('userData.hidden',{count:backup.hidden.length}));
   if(backup.ai?.service||backup.ai?.writing||backup.ai?.communication)details.push(ui('userData.ai'));
-  return {kind:'full',details,run:()=>rpc('data-restore',{backup:data})};
+  const expected=await rpc('data-restore-preview',{backup:data});
+  return {kind:'full',details,run:()=>rpc('data-restore',{backup:data,expected})};
  }
  if(data?.format==='VGenToolNya-work-presets'||data?.type==='vgen-quick-presets'&&data.version===9){
   importWorkPresetBackup(data,config);
   return {kind:'work',details:[],run:async()=>(await rpc('work-presets-import',{text})).config};
  }
- await importData(config,text);
- const allowOverwrite=await legacyImportCanReplace(text);
- return {kind:'legacy',allowOverwrite,details:[],run:overwrite=>rpc('data-import-legacy',{text,overwrite:allowOverwrite&&overwrite})};
+ const {allowOverwrite,unstable}=await previewLegacyImport(config,text);
+ const details=unstable?[copy('legacyUnstable')+' ('+unstable+')']:[];
+ return {kind:'legacy',allowOverwrite,details,run:overwrite=>rpc('data-import-legacy',{text,overwrite:allowOverwrite&&overwrite})};
 }
 
 function action(parent:HTMLElement,key:string,label:string,run:()=>unknown,appearance=''){
@@ -105,18 +106,14 @@ function importControl(parent:HTMLElement,deps:DataSettings){
    if(value?.format===blockListFormat){if(file.size>blockListByteLimit)throw Error(blockText('largeFile'));await reviewBlockList(parent,value,runBlockList);return}
    if(value?.format===userDataFormat&&value.blockList!==undefined){
     const plan=await prepareImport(text,await rpc('load')),restore=plan.run;
-    let block:ReturnType<typeof inspectBlockListForPreview>|undefined;
-    try{block=inspectBlockListForPreview(value.blockList)}catch{}
-    if(block){
-     const verified=block;
-     plan.details.push(blockText('title')+': '+(verified.file.identities.length+verified.invalid.length)+'. '+blockText('verify'));
-     plan.run=async overwrite=>{
-      const restored=await restore(overwrite);
-      try{await reviewBlockList(parent,value.blockList,runBlockList)}
-      catch(error){deps.report(error)}
-      return restored;
-     };
-    }
+    const verified=inspectBlockList(value.blockList);
+    plan.details.push(blockText('title')+': '+verified.identities.length+'. '+blockText('verify'));
+    plan.run=async overwrite=>{
+     const restored=await restore(overwrite);
+     // A local restore cannot execute an account change. This opens a separate, cancellable review.
+     try{await reviewBlockList(parent,verified,runBlockList)}catch(error){deps.report(error)}
+     return restored;
+    };
     open(plan);return;
    }
    open(await prepareImport(text,await rpc('load')));

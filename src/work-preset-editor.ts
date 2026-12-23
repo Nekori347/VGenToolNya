@@ -31,7 +31,7 @@ export function workMessage(element:HTMLElement,key='',error=false,values:Record
 }
 export function workError(element:HTMLElement,error:unknown){
  const reason=String((error as Error)?.message??'');const label=wp(reason);
- workMessage(element,label===reason?'unavailable':reason,true);if(label===reason)element.title=reason;
+ workMessage(element,!label||label===reason||label==='workPresets.'+reason?'unavailable':reason,true);
 }
 export function workIconLabel(parent:Node,icon:string,key:string,action:()=>unknown){
  const b=button(parent,'',action);b.className='wp-action';labelIcon(b,icon,wp(key));return b as HTMLButtonElement;

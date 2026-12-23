@@ -1,8 +1,9 @@
-import {helpSarasaFamily} from '../ui-appearance';
+import {anchoredPopover} from '../popover';
 import {setIcon} from '../icons';
 import type {DisplayMode} from './contracts';
 
-export type HelpDisplay={displayMode:DisplayMode;locale:string};
+import type {HelpDisplay} from './help-projection';
+export type {HelpDisplay} from './help-projection';
 const modes=['original','localized','bilingual'] as const;
 const copy={
  en:{trigger:'Display language',settings:'VGenToolNya settings',original:'Original',localized:'Localized',bilingual:'Bilingual'},
@@ -10,9 +11,9 @@ const copy={
 };
 const css=`
  :host{display:inline-flex;align-items:center;flex:none;margin-inline-start:12px;color:inherit}
- :host([lang|="zh"]){font-family:${helpSarasaFamily}}
+ :host{font-family:var(--nya-help-extension-family,inherit);font-synthesis:var(--nya-help-extension-synthesis,auto);line-height:var(--nya-help-extension-line,normal)}
  .bar{display:inline-flex;align-items:center;border-radius:999px;background:color-mix(in srgb,currentColor 7%,transparent);block-size:36px}
- button{color:inherit;font:inherit;font-size:14px;transition:background .15s;background:none;border:0;cursor:pointer}
+ button{color:inherit;font:inherit;font-size:calc(14px * var(--nya-help-extension-scale,1));transition:background .15s;background:none;border:0;cursor:pointer}
  .bar button{height:100%;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 9px}
  .language{border-radius:999px 0 0 999px}
  .settings{border-radius:0 999px 999px 0;min-inline-size:36px}
@@ -25,7 +26,7 @@ const css=`
  .menu{position:fixed;inset:auto;min-inline-size:140px;max-inline-size:calc(100vw - 16px);margin:0;padding:4px;border-radius:16px;
   border:1px solid color-mix(in srgb,CanvasText 19%,transparent);background:Canvas;color:CanvasText;box-shadow:0 6px 20px #0002}
  .menu button{display:block;width:100%;text-align:start;padding:8px 12px;border-radius:12px;white-space:nowrap}
- .menu button[aria-pressed=true]{font-weight:700;background:color-mix(in srgb,currentColor 9%,transparent)}
+ .menu button[aria-checked=true]{font-weight:700;background:color-mix(in srgb,currentColor 9%,transparent)}
  @media(max-width:680px){:host{margin-inline-start:6px}.caption,.chevron{display:none!important}.bar button{inline-size:36px}}
 `;
 const headerCss=`
@@ -49,30 +50,24 @@ export function mountHelpTopbar(doc:Document,apply:(mode:DisplayMode)=>Promise<v
  setIcon(chevron,'collapse','');chevron.removeAttribute('aria-label');chevron.removeAttribute('title');chevron.setAttribute('aria-hidden','true');
  const split=doc.createElement('span');split.className='split';split.setAttribute('aria-hidden','true');bar.append(split);
  const gear=doc.createElement('button');gear.type='button';gear.className='settings';bar.append(gear);
- const menu=doc.createElement('div');menu.className='menu';menu.popover='auto';menu.id='nya-help-language';menu.setAttribute('role','group');root.append(menu);
- language.setAttribute('aria-controls',menu.id);language.setAttribute('aria-expanded','false');
- const reposition=()=>{
-  const bounds=bar.getBoundingClientRect(),w=menu.offsetWidth;
-  menu.style.top=Math.round(bounds.bottom+6)+'px';
-  menu.style.left=Math.round(Math.max(8,Math.min(bounds.right-w,doc.documentElement.clientWidth-w-8)))+'px';
- };
+ const surface=anchoredPopover(language,root,'Display language');
+ const menu=surface.panel;menu.classList.add('menu');menu.id='nya-help-language';language.setAttribute('aria-controls',menu.id);
  const buttons=modes.map(mode=>{
-  const item=doc.createElement('button');item.type='button';menu.append(item);
-  item.onclick=async()=>{try{await apply(mode);menu.hidePopover();language.focus()}catch{/* Retain the selected mode if saving fails. */}};
+  const item=doc.createElement('button');item.type='button';item.setAttribute('role','menuitemradio');menu.append(item);
+  item.onclick=async()=>{try{await apply(mode);surface.close();language.focus()}catch{/* Retain the selected mode if saving fails. */}};
   return item;
  });
- language.onclick=()=>{if(menu.matches(':popover-open'))menu.hidePopover();else{menu.showPopover();reposition();(buttons.find(b=>b.getAttribute('aria-pressed')==='true')??buttons[0]).focus()}};
- menu.addEventListener('toggle',()=>language.setAttribute('aria-expanded',String(menu.matches(':popover-open'))));
+ language.onclick=()=>menu.matches(':popover-open')?surface.close():surface.open();
  gear.onclick=()=>{void open().catch(()=>{})};
  function sync(value:HelpDisplay){
-  const strings=/^zh(?:-|$)/i.test(value.locale)?copy.zh:copy.en;
+  const strings=value.labels??(/^zh(?:-|$)/i.test(value.locale)?copy.zh:copy.en);
   setIcon(language,'world',strings.trigger);language.append(caption,chevron);
   const canLocalize=/^zh(?:-(?:CN|Hans)(?:-|$)|$)/i.test(value.locale);
-  host.lang=canLocalize&&value.displayMode!=='original'?'zh-CN':'en';
+  host.lang=value.locale;host.dir=value.dir??'ltr';
   caption.textContent=canLocalize&&value.displayMode==='localized'?strings.localized:canLocalize?strings[value.displayMode]:strings.original;
   setIcon(gear,'settings',strings.settings);
   menu.setAttribute('aria-label',strings.trigger);
-  buttons.forEach((item,i)=>{item.textContent=strings[modes[i]];item.disabled=!canLocalize&&modes[i]!=='original';item.setAttribute('aria-pressed',String(modes[i]===(canLocalize?value.displayMode:'original')))});
+  buttons.forEach((item,i)=>{item.textContent=strings[modes[i]];item.disabled=!canLocalize&&modes[i]!=='original';item.setAttribute('aria-checked',String(modes[i]===(canLocalize?value.displayMode:'original')))});
  }
  function mount(){
   const header=doc.querySelector('header.header,header');
@@ -83,8 +78,12 @@ export function mountHelpTopbar(doc:Document,apply:(mode:DisplayMode)=>Promise<v
   if(host.parentElement!==nav)nav.append(host);
  }
  sync({displayMode:'original',locale:'en'});mount();
- const observer=new MutationObserver(()=>mount());observer.observe(doc.body,{subtree:true,childList:true});
- const close=()=>{if(menu.matches(':popover-open'))menu.hidePopover()};
- doc.defaultView?.addEventListener('resize',close);
- return {sync,dispose(){observer.disconnect();doc.defaultView?.removeEventListener('resize',close);mountedHeader?.removeAttribute('data-nya-help-header');headerStyle.remove();host.remove()}};
+ const headerSelector='header.header,header';
+ const observer=new MutationObserver(records=>{
+  if(!mountedHeader?.isConnected||!host.isConnected){mount();return}
+  for(const row of records){
+   if(row.target===mountedHeader||[...row.addedNodes].some(n=>n instanceof Element&&(n.matches(headerSelector+',.nav-wrapper')||n.querySelector(headerSelector+',.nav-wrapper')))){mount();break}
+  }
+ });observer.observe(doc.body,{subtree:true,childList:true});
+ return {sync,dispose(){observer.disconnect();surface.dispose();mountedHeader?.removeAttribute('data-nya-help-header');headerStyle.remove();host.remove()}};
 }

@@ -1,35 +1,26 @@
+import {createIDBConnection} from './idb-connection';
+import {accountHistorySearch} from './chat-history-search';
 import {chatKey, followsBoundary, matchChatText} from './chat-records';
 import type {ChatBoundary,ChatMessage,HiddenChat} from './chat-records';
+import {compareConversations} from './conversation-preview';
 import type {ConversationSnapshot} from './conversation-preview';
 
 const request = <T>(req:IDBRequest<T>) => new Promise<T>((resolve,reject)=>{
  req.onsuccess=()=>resolve(req.result);
  req.onerror=()=>reject(req.error);
 });
-let opening:Promise<IDBDatabase>;
-function database() {
- return opening ??= new Promise((resolve,reject)=>{
-  const open=indexedDB.open('VGenToolNya-chat',2);
-  open.onupgradeneeded=()=>{
-   const db=open.result;
+const connection=createIDBConnection(()=>indexedDB.open('VGenToolNya-chat',2),db=>{
    if(!db.objectStoreNames.contains('conversations'))db.createObjectStore('conversations');
    for(const name of ['messages','hidden']){
     if(db.objectStoreNames.contains(name))continue;
-    const store=open.result.createObjectStore(name,{keyPath:name==='hidden'?['account','cid']:['account','cid','id']});
+    const store=db.createObjectStore(name,{keyPath:name==='hidden'?['account','cid']:['account','cid','id']});
     store.createIndex('account','account');
     store.createIndex('conversation',['account','cid']);
     if(name==='messages')store.createIndex('time',['account','time']);
    }
-  };
-  open.onsuccess=()=>{
-   open.result.onversionchange=()=>{open.result.close();opening=undefined};
-   resolve(open.result);
-  };
-  open.onerror=()=>reject(open.error);
- }).catch(error=>{opening=undefined;throw error}) as Promise<IDBDatabase>;
-}
+});
 async function run<T>(mode:IDBTransactionMode, work:(tx:IDBTransaction)=>Promise<T>,stores=['messages','hidden']) {
- const tx=(await database()).transaction(stores,mode);
+ const tx=await connection.transaction(stores,mode);
  const done=new Promise<void>((resolve,reject)=>{
   tx.oncomplete=()=>resolve();
   tx.onabort=()=>reject(tx.error||Error('Chat storage transaction failed'));
@@ -67,11 +58,31 @@ export class ChatStorage {
    hidden:await request<HiddenChat[]>(tx.objectStore('hidden').index('account').getAll(account)),
   }),['conversations','hidden']);
  }
+ drawerCheckpoint(account:string){
+  return run('readonly',async tx=>(await request<ConversationSnapshot>(tx.objectStore('conversations').get(account)))?.generation??'',['conversations']);
+ }
+ /** The confirmed native result, not the age of the initiating view, owns only this CID's membership. */
+ confirmedMembership(account:string,cid:string,pinned:number,archived:boolean){
+  return run('readwrite',async tx=>{
+   const store=tx.objectStore('conversations');
+   const snapshot=(await request<ConversationSnapshot>(store.get(account)))??{at:0,next:null,rows:[]};
+   const i=snapshot.rows.findIndex(row=>row.cid===cid),previous=snapshot.rows[i];
+   const keep=archived===(snapshot.filter==='archived');
+   if(previous){
+    if(keep){snapshot.rows[i]={...previous,pinned,archived};snapshot.rows.sort(compareConversations)}
+    else snapshot.rows.splice(i,1);
+    if(snapshot.next!==null)snapshot.next=Math.max(0,snapshot.next+Number(keep&&!pinned)-Number(!previous.pinned));
+   }
+   // A membership change can move an off-screen item into the head. Never fabricate its preview.
+   snapshot.stale=true;snapshot.generation=crypto.randomUUID();await request(store.put(snapshot,account));
+  },['conversations']);
+ }
  saveDrawer(account:string,snapshot:ConversationSnapshot){
   return run('readwrite',async tx=>{
    const store=tx.objectStore('conversations');
    const existing=await request<ConversationSnapshot>(store.get(account));
-   if(!existing||existing.at<=snapshot.at)await request(store.put(snapshot,account));
+   if((existing?.generation??'')!==(snapshot.generation??'')||existing&&existing.at>snapshot.at)return false;
+   await request(store.put(snapshot,account));return true;
   },['conversations']);
  }
  exportHidden(){return run('readonly',tx=>request<HiddenChat[]>(tx.objectStore('hidden').getAll()),['hidden'])}
@@ -90,9 +101,10 @@ export class ChatStorage {
    for(const key of await request(store.index('account').getAllKeys(account)))store.delete(key);
   });
  }
- search(account:string,cid:string|undefined,query:string,session=false) {
+ search(account:string,cid:string|undefined,query:string,session=false,measure?:(examined:number)=>void) {
   return run('readonly',async tx=>{
-   const scope=cid?'conversation':'account', key=cid?[account,cid]:account;
+   if(!cid)return accountHistorySearch(tx.objectStore('messages').index('time'),account,query,measure);
+   const scope='conversation', key=[account,cid];
    const records=await request<ChatMessage[]>(tx.objectStore('messages').index(scope).getAll(key));
    records.sort((a,b)=>b.time-a.time);
    if(session&&cid)return records.filter(message=>!message.deleted&&matchChatText(query,message.text)).map(message=>message.id);

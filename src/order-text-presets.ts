@@ -55,7 +55,7 @@ export function changeOrderPreset(current:Preset[],kind:OrderPresetManagerKind,s
  if(!ids.includes(source)||!ids.includes(target))return;
  const ordered=ids.filter(id=>id!==source);ordered.splice(ordered.indexOf(target)+(after?1:0),0,source);
  if(ordered.every((id,i)=>id===ids[i]))return;
- let i=0;return {items:[],order:current.map(item=>item.kind===kind?ordered[i++]:item.id)};
+ return {items:[],order:ordered,orderBefore:ids};
 }
 export function orderPickerWords(kind:OrderPresetManagerKind){
  return (k:string,values:Record<string,string|number>={})=>k==='kind.description'?orderPresetLabel(kind):

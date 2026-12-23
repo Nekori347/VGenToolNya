@@ -72,13 +72,13 @@ test('incoming business translation and independent backtranslation do not inclu
 test('registered worker keeps site actions scoped, authorizes automation per provider and cancels before the provider is called',async()=>{
  const nativeFetch=globalThis.fetch, priorChrome=globalThis.chrome, listeners=[], changes=[], calls=[];
  const target='openai|https://api.openai.com/v1';
- let held=false,routes=[];
+ let held=false,routes=[],documentLoading;
  const local={
   aiServiceLocalV1:{provider:'openai',providers:{openai:{key:'mock-key',defaultModel:'writer',translationModel:'translator'},deepseek:{key:'mock-other',defaultModel:'other'}}}
  };
  globalThis.chrome={
   runtime:{id:'test-id',getURL:p=>'chrome-extension://test-id/'+p,onMessage:{addListener:f=>listeners.push(f)}},
-  tabs:{onRemoved:{addListener(){}}},
+  tabs:{onRemoved:{addListener(){}},onUpdated:{addListener:f=>{documentLoading=f}}},
   permissions:{contains:async()=>true,onRemoved:{addListener(){}}},
   i18n:{getUILanguage:()=> 'en-US'},
   storage:{onChanged:{addListener:f=>changes.push(f)},local:{
@@ -198,6 +198,10 @@ test('registered worker keeps site actions scoped, authorizes automation per pro
   await message({type:'chat-ai-cancel',id});
   assert.equal((await waitRun).ok,false);
   assert.equal(calls.length,before);
+  const interrupted=run('write',{instruction:'document lost before preflight completes'});
+  documentLoading(site.tab.id,{status:'loading'});
+  assert.equal((await interrupted).ok,false);
+  assert.equal(calls.length,before,'no dispatch for an invalidated document');
   held=true;
   const handle=randomUUID(),running=run('write',{instruction:'in-flight'},handle);
   await wait(()=>routes.length===1);

@@ -39,3 +39,9 @@ export function needsLanguageWarning(value:string,mode:ChatLanguageMode,expected
   expected.some(language=>actual.has(language));
 }
 
+
+export type ScriptMemberIntent={field:'chatAllowedScripts'|'chatBlockedScripts';op:'add'|'remove';member:ScriptLanguage};
+export function applyScriptMember(current:{chatAllowedScripts:ScriptLanguage[];chatBlockedScripts:ScriptLanguage[]},intent:ScriptMemberIntent){
+ if(!intent||!['chatAllowedScripts','chatBlockedScripts'].includes(intent.field)||!['add','remove'].includes(intent.op)||!Object.hasOwn(scriptLanguages,intent.member))throw Error('请检查语种变更');
+ const previous=current[intent.field];return {[intent.field]:intent.op==='add'?[...new Set([...previous,intent.member])]:previous.filter(value=>value!==intent.member)};
+}

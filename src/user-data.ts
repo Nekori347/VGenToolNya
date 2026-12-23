@@ -1,15 +1,19 @@
 import {Config,configWithDefaults,defaults,migrateFeatures,isActivePreset} from './core';
 import {isWritingPointResource,reviewAiTagIds,reviewAiTagMax,reviewAiTagText,writingPointForPreset} from './review-ai-tag-resource';
 import {decodeClientReview} from './review-preset-state';
-import {inspectPack} from './locale/packs';
+import {joinStoredClient,publicProfileFields} from './client-binding';
+import {parseWorkPreset} from './work-preset-backup';
+import {workKinds,type WorkKind} from './work-presets';
+import {inspectBlockList} from './block-list-data';
+import {inspectPack,type LocalePack} from './locale/packs';
 import type {HiddenChat} from './chat-records';
 
 import {inspectAiConfigBackup} from './ai-config-backup';
 export const userDataSchema=1;
 export const userDataFormat='VGenToolNya-user-data';
 export const userKeys=['userSettings','userResources','clientProfileCache','userDataSchema'] as const;
-const cacheFields=new Set(['displayName','avatarURL','bannerURL','announcementMessage','announcementModified','lastServiceUpdate','lastPortfolioUpdate','serviceFetchFailed','portfolioFetchFailed','profileFetchedAt','refreshError']);
-const clientBackupFields=new Set(['id','username','handle','userID','note','createdAt','url']);
+const cacheFields=new Set<string>([...publicProfileFields,'bindingProof']);
+const clientBackupFields=new Set(['id','username','handle','userID','note','noteOriginHandle','noteOwnerID','noteUnbound','createdAt','url']);
 const omittedSettings=new Set(['clients','presets','localePacks','legacy','localeOverrides','legacyLocaleOverrides']);
 const object=(value:unknown):value is Record<string,any>=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const pick=(value:object,test:(key:string)=>boolean)=>Object.fromEntries(Object.entries(value).filter(([key])=>test(key)));
@@ -100,7 +104,7 @@ export function readUserData(data:any){
  const resources=data.userResources||{};
  const raw=data.userSettings??{},settings=withoutFeatureEdits(raw),features=storedFeatureEdits(raw);
  return configWithDefaults({...settings,...features,...resources,activeToolkitSchema:1,
-  clients:(resources.clients||[]).map(c=>({...data.clientProfileCache?.[c.id],...c}))});
+  clients:(resources.clients||[]).map(c=>joinStoredClient(c,data.clientProfileCache?.[c.id]))});
 }
 export function settingsPatch(current:Config,patch:any){
  const source=object(patch)?patch:{};
@@ -125,6 +129,8 @@ export function inspectUserBackup(data:any){
  const invalid=()=>{throw Error('请检查备份版本或数据格式')};
  if(!object(data)||data.format!==userDataFormat||data.schemaVersion!==userDataSchema)invalid();
  const {settings,clients,presets,localePacks,hidden}=data;
+ if(!['settings','clients','presets','localePacks','hidden','ai','blockList'].some(k=>data[k]!==undefined))invalid();
+ const blockList=data.blockList===undefined?undefined:inspectBlockList(data.blockList);
  const ai=inspectAiConfigBackup(data.ai);
  if(settings!==undefined){
   if(!object(settings))invalid();
@@ -137,16 +143,20 @@ export function inspectUserBackup(data:any){
    }else if(typeof value!==typeof standard)invalid();
   }
  }
- if(clients!==undefined&&(!Array.isArray(clients)||clients.some(c=>!object(c)||!c.id||typeof c.id!=='string'||typeof(c.username||c.handle)!=='string')||!distinct(clients,c=>c.id)))invalid();
+ if(clients!==undefined&&(!Array.isArray(clients)||clients.some(c=>!object(c)||!c.id||typeof c.id!=='string'||typeof(c.username||c.handle)!=='string'||['noteOriginHandle','noteOwnerID'].some(k=>c[k]!==undefined&&typeof c[k]!=='string')||c.noteUnbound!==undefined&&typeof c.noteUnbound!=='boolean')||!distinct(clients,c=>c.id)))invalid();
  if(presets!==undefined&&(!Array.isArray(presets)||presets.some(p=>!object(p)||!isActivePreset(p as Config['presets'][number])||['id','name','text'].some(k=>typeof p[k]!=='string')||!p.id||p.kind==='orderReview'&&!decodeClientReview(p.text)||isWritingPointResource(p.kind)&&(!reviewAiTagText(p.text)||p.text.length>reviewAiTagMax)||p.pointIds!==undefined&&(!writingPointForPreset(String(p.kind))||!Array.isArray(p.pointIds)||reviewAiTagIds(p.pointIds).length!==p.pointIds.length))||!distinct(presets,p=>p.id)))invalid();
+ const normalizedPresets=presets?.map(p=>(workKinds as readonly string[]).includes(p.kind)?parseWorkPreset({...p,note:p.note===undefined?'':p.note}):p);
+ let packs:Record<string,LocalePack>|undefined;
  if(localePacks!==undefined){
   if(!object(localePacks))invalid();
-  for(const [id,pack] of Object.entries(localePacks))if(inspectPack(pack).pack?.manifest.id!==id)invalid();
+  packs=Object.fromEntries(Object.entries(localePacks).map(([id,raw])=>{
+   const parsed=inspectPack(raw).pack;if(!parsed||parsed.manifest.id!==id)return invalid();return [id,parsed];
+  }));
  }
  if(hidden!==undefined&&(!Array.isArray(hidden)||hidden.some(h=>!object(h)||typeof h.account!=='string'||!h.account||typeof h.cid!=='string'||!h.cid||
   typeof h.conversation!=='string'||!object(h.boundary)||typeof h.boundary.id!=='string'||!Number.isFinite(h.boundary.time))||
   !distinct(hidden,h=>JSON.stringify([h.account,h.cid]))))invalid();
- return {settings,clients:clients?.map(c=>pick(c,k=>clientBackupFields.has(k))),presets,localePacks,hidden:hidden?.map(safeHidden),ai};
+ return {settings,clients:clients?.map(c=>pick(c,k=>clientBackupFields.has(k))),presets:normalizedPresets,localePacks:packs,hidden:hidden?.map(safeHidden),ai,blockList};
 }
 export function restoreUserBackup(cfg:Config,data:ReturnType<typeof inspectUserBackup>){
  return settingsPatch({...cfg,...(data.clients===undefined?{}:{clients:data.clients}),...(data.presets===undefined?{}:{presets:data.presets}),

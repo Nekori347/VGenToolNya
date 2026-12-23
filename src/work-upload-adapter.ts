@@ -1,5 +1,5 @@
 import {VGenUploadAdapter,walkAncestorProps,committedDiscoveryProps} from './upload-adapter';
-import {gatedWarnings,normalizeSchema,normalizeWork,sameCharacter,warningKeys,type PresetContext,type WorkValues} from './work-presets';
+import {gatedWarnings,normalizeSchema,normalizeWork,sameCharacter,sameDraftField,type NativeDraftKey,warningKeys,type PresetContext,type WorkValues} from './work-presets';
 import type {workPresetResources} from './work-preset-resources';
 import {sameWorkEditor,workEditorContext} from './work-editor-context';
 
@@ -46,6 +46,10 @@ export class WorkUploadAdapter extends VGenUploadAdapter {
   const context=workEditorContext(this,old);
   if(!context)throw Error('unavailable');
   const owner=context.account;
+  const metadataKinds=['linkedService','characters','sensitive','visibility'] as const;
+  const readFor=(key?:NativeDraftKey)=>this.read({includeDiscovery:key?key==='discoveryValues':Object.hasOwn(preset,'discoveryValues'),includeProperties:key?metadataKinds.some(k=>k===key):metadataKinds.some(k=>Object.hasOwn(preset,k))}) as WorkValues;
+  // Snapshot before catalog resolution or any field mutation; a concurrent native edit is not ours to replace.
+  const initial=readFor();
   const stays=()=>{
    if(!this.isOpen()||!this.bridge()||this.store()!==store)throw Error('unavailable');
    if(!sameWorkEditor(workEditorContext(this,store.getState()),context))throw Error('unavailable');
@@ -113,7 +117,19 @@ export class WorkUploadAdapter extends VGenUploadAdapter {
    }
   }
   const applied:string[]=[];
-  for(const {key,run} of effects){stays();if(fieldWritable&&!fieldWritable(key)){skip(key);continue}try{await run();applied.push(key)}catch(error){skip(key,error.message)}}
+  for(const {key,run} of effects){
+   const prop=(key==='discovery'?'discoveryValues':key) as NativeDraftKey;
+   stays();if(fieldWritable&&!fieldWritable(key)){skip(key);continue}
+   try{
+    const current=readFor(prop);
+    if(!sameDraftField(prop,preset,current)){
+     if(!sameDraftField(prop,initial,current)){skip(key,'fieldChanged');continue}
+     await run();await new Promise(resolve=>setTimeout(resolve,0));stays();
+     if(!sameDraftField(prop,preset,readFor(prop))){if(!skipped.some(x=>x.field===key))skip(key,'unavailable');continue}
+    }
+    if(!skipped.some(x=>x.field===key))applied.push(key);
+   }catch(error){skip(key,error instanceof Error?error.message:'unavailable')}
+  }
   return {applied,skipped};
  }
 }

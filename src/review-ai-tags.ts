@@ -2,14 +2,13 @@ import type {Config,Preset} from './core';
 import {theme,el,mount} from './ui';
 import {ui} from './locale/ui-language';
 import {findClientReviewForms,type ClientReviewForm} from './native-review-form';
-import {reviewDraftScope} from './review-ai-identity';
+import {draftScopeKey,reviewDraftScope} from './review-ai-identity';
 import {writingPointResource,type WritingPointKind,reviewAiTagMax,reviewAiTagIds,reviewAiTagText,reviewAiTagResources,resolveReviewAiTags,validReviewAiTag} from './review-ai-tag-resource';
 import type {ResourceChanges} from './resource-changes';
 
 const words=(key:string)=>ui('reviewAiTags.'+key);
 const initial=()=>({ids:[] as string[]});
 const byOrder=new Map<string,ReturnType<typeof initial>>();
-const byField=new WeakMap<HTMLTextAreaElement,Map<WritingPointKind,ReturnType<typeof initial>>>();
 const listeners=new Set<()=>void>();
 const pointRefreshers=new Set<()=>void>();
 export const reviewAiTagSelection=new EventTarget();
@@ -18,13 +17,12 @@ let resources:()=>Preset[]=()=>[];
 let saveResource:(change:ResourceChanges)=>Promise<void>=async()=>{throw Error('Writing points resource is unavailable')};
 function state(kind:WritingPointKind,field:HTMLTextAreaElement){
  const order=reviewDraftScope(field);
- if(order){
-  const key=kind+':'+order,old=byOrder.get(key);if(old)return old;
+ const partition=draftScopeKey(order);
+ if(partition){
+  const key=kind+':'+partition,old=byOrder.get(key);if(old)return old;
   const next=initial();byOrder.set(key,next);if(byOrder.size>300)byOrder.delete(byOrder.keys().next().value!);return next;
  }
- let entries=byField.get(field);if(!entries){entries=new Map();byField.set(field,entries)}
- const old=entries.get(kind);if(old)return old;
- const next=initial();entries.set(kind,next);return next;
+ return initial(); // Unknown identity must never retain or later replay an order's choices.
 }
 export const writingPointsVisible=(kind:WritingPointKind)=>visible.has(kind);
 export function setWritingPointsVisible(kind:WritingPointKind,value:boolean){
@@ -38,6 +36,7 @@ export function selectedWritingPoints(kind:WritingPointKind,field:HTMLTextAreaEl
  return visible.has(kind)?resolveReviewAiTags(resources(),selectedWritingPointIds(kind,field),kind):[];
 }
 export function setSelectedWritingPointIds(kind:WritingPointKind,field:HTMLTextAreaElement,ids:readonly string[]){
+ if(!reviewDraftScope(field))return;
  const value=state(kind,field),next=reviewAiTagIds(ids);
  if(value.ids.join('\0')===next.join('\0'))return;
  value.ids=next;reviewAiTagSelection.dispatchEvent(new Event('change'));for(const refresh of pointRefreshers)refresh();
@@ -131,7 +130,7 @@ export function createWritingPointsView(kind:WritingPointKind,field:HTMLTextArea
   quickAdd:async value=>{
    const id=crypto.randomUUID(),text=reviewAiTagText(value),scope=reviewDraftScope(field);
    await saveResource({items:[{id,after:{id,kind:writingPointResource[kind],name:'',text,note:''}}]});
-   if(field.isConnected&&scope===reviewDraftScope(field))setSelectedWritingPointIds(kind,field,[...selectedWritingPointIds(kind,field),id]);
+   if(scope&&field.isConnected&&scope===reviewDraftScope(field))setSelectedWritingPointIds(kind,field,[...selectedWritingPointIds(kind,field),id]);
   }
  });
  pointRefreshers.add(choices.refresh);

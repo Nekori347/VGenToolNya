@@ -1,3 +1,4 @@
+import {editorSelection,insertNativeSelection,editableNativeText} from './native-textarea';
 import type {Preset} from './core';
 import {setIcon} from './icons';
 import {nativeAccent} from './native-accent';
@@ -59,7 +60,8 @@ const panelCSS=`
 [data-nya-phrase-panel] :is(textarea,input){width:100%;min-width:0;padding:6px;border:1px solid color-mix(in srgb,currentColor 26%,transparent);border-radius:7px;background:transparent}
 [data-nya-phrase-panel] textarea{min-height:42px;resize:vertical}
 `;
-type Options={enabled:()=>boolean;items:()=>Preset[];save:(changes:ResourceChanges)=>Promise<void>};
+type OwnerContext={account:string;cid:string};
+type Options={context:()=>Promise<OwnerContext>;enabled:()=>boolean;items:()=>Preset[];save:(changes:ResourceChanges)=>Promise<void>};
 type Draft={base?:Preset;text:string;note:string};
 const orderType='application/x-vgentoolnya-quick-order';
 function glyph(d:string,control=false){
@@ -70,6 +72,9 @@ function glyph(d:string,control=false){
  svg.append(path);return svg;
 }
 export function createQuickPhrases(opts:Options){
+ const composing=new WeakSet<HTMLTextAreaElement>();
+ const composition=(e:Event)=>{const field=e.target;if(field instanceof HTMLTextAreaElement&&field.matches(editorSel)){if(e.type==='compositionstart')composing.add(field);else composing.delete(field)}};
+ document.addEventListener('compositionstart',composition,true);document.addEventListener('compositionend',composition,true);
  const triggers=new Map<HTMLElement,HTMLButtonElement>();
  const measure=(b:HTMLButtonElement,emoji:HTMLButtonElement)=>{
   const peer=emoji.querySelector('svg'),target=b.querySelector('svg');if(!peer||!target)return;
@@ -93,8 +98,11 @@ export function createQuickPhrases(opts:Options){
  const phrases=()=>opts.items().filter(p=>p.kind==='chat');
  const viewSignature=(items=phrases())=>JSON.stringify([uiTypography().lang,items.map(p=>[p.id,p.text,p.note])]);
  function endDrag(){dragRow?.removeAttribute('data-dragging');dropRow?.removeAttribute('data-drop');dragId=undefined;dragRow=undefined;dropRow=undefined}
- const identity=(root:HTMLElement)=>root.closest<HTMLElement>('[data-nya-chat-cid]')?.dataset.nyaChatCid??root.closest('[class*="ChatModal__Container"],[role=dialog]')?.querySelector('[class*="ChatModalHeader__Container"] a[href]')?.getAttribute('href')??'';
- function close(){if(current)triggers.get(current)?.setAttribute('aria-expanded','false');panelHost?.remove();panelHost=undefined;panel=undefined;current=undefined;editor=undefined;draft=undefined;deleteId=undefined;busy=false;error='';signature='';endDrag();resize?.disconnect();resize=undefined;window.removeEventListener('resize',position);document.removeEventListener('scroll',position,true);document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape,true)}
+ const marked=(root:HTMLElement,cid:string)=>{const surface=root.closest<HTMLElement>('.str-chat__channel');return !!cid&&!!surface?.hasAttribute('data-nya-comm-active')&&surface.dataset.nyaChatCid===cid};
+ const ownerKey=(x:OwnerContext|undefined)=>x?.account&&x.cid?JSON.stringify([x.account,x.cid]):'';
+ let sequence=0,initialOwner:Promise<OwnerContext|undefined>|undefined,ownerCID='',fallback='';
+ async function readOwner(root:HTMLElement){try{const x=await opts.context();return ownerKey(x)&&marked(root,x.cid)?x:undefined}catch{return undefined}}
+ function close(){sequence++;ownerCID=owner=fallback='';initialOwner=undefined;if(current)triggers.get(current)?.setAttribute('aria-expanded','false');panelHost?.remove();panelHost=undefined;panel=undefined;current=undefined;editor=undefined;draft=undefined;deleteId=undefined;busy=false;error='';signature='';endDrag();resize?.disconnect();resize=undefined;window.removeEventListener('resize',position);document.removeEventListener('scroll',position,true);document.removeEventListener('pointerdown',outside,true);document.removeEventListener('keydown',escape,true)}
  function outside(e:PointerEvent){if(!e.composedPath().includes(panelHost!)&&!e.composedPath().includes(triggers.get(current!)!))close()}
  function escape(e:KeyboardEvent){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const trigger=current&&triggers.get(current);close();trigger?.focus()}}
  function position(){if(!panel||!current)return;const r=current.getBoundingClientRect();if(!current.isConnected||r.width<1||r.height<1){close();return}const column=current.closest('.str-chat__main-panel-inner,.str-chat__main-panel,.str-chat__channel');
@@ -147,13 +155,17 @@ export function createQuickPhrases(opts:Options){
    const changes=reorderQuickPhrase(opts.items(),source,target,after);
    if(changes)void save(changes,()=>{},keyboard?source:undefined);
   };
-  const insert=(text:string)=>{
-   if(!editor?.isConnected||!current||owner!==identity(current)||editor.disabled||editor.readOnly){close();return}
-   const input=editor; const {selectionStart:start,selectionEnd:end,value}=input;
-   // Use the native setter so React's controlled textarea observes an actual input change.
-   const set=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')?.set;
-   if(!set)return;input.focus({preventScroll:true});set.call(input,value.slice(0,start)+text+value.slice(end));input.setSelectionRange(start+text.length,start+text.length);
-   input.dispatchEvent(new InputEvent('input',{bubbles:true,composed:true,inputType:'insertText',data:text}));close()
+  const insert=async(text:string)=>{
+   const root=current,input=editor,session=sequence,initial=initialOwner;if(!root||!input||!initial)return;
+   const snapshot=editorSelection(input);
+   const live=()=>session===sequence&&opts.enabled()&&current===root&&editor===input&&!composing.has(input)&&root.querySelector(editorSel)===input;
+   const first=await initial;if(!live())return;
+   const next=await readOwner(root);if(!live())return;
+   if(!ownerKey(first)||ownerKey(first)!==ownerKey(next)||!next||!marked(root,next.cid)||
+      !insertNativeSelection(snapshot,text,()=>live()&&marked(root,next.cid))){
+    fallback=text;error=ui('quick.copyOnly');render();return;
+   }
+   close();
   };
   const header=node('header','');header.className='phrase-head';node('strong',title,header).className='phrase-title';
   const actions=node('div','',header);actions.className='phrase-actions';
@@ -185,6 +197,7 @@ export function createQuickPhrases(opts:Options){
    };
   }
   const out=node('output',error,scroll);out.className='phrase-status';out.setAttribute('role','status');
+  if(fallback){const copy=node('textarea','',scroll);copy.className='phrase-copy-fallback';copy.value=fallback;copy.readOnly=true;copy.setAttribute('aria-label',ui('quick.copyOnly'));copy.onfocus=()=>copy.select()}
   if(!items.length)node('small',ui('quick.empty'),scroll).className='phrase-empty';
   const list=node('div','',scroll);list.className='phrase-items';list.setAttribute('role','list');
   const content=(item:Preset,parent:HTMLElement)=>{
@@ -240,8 +253,8 @@ export function createQuickPhrases(opts:Options){
   if(focusId)list.querySelector<HTMLButtonElement>('[data-phrase-id="'+CSS.escape(focusId)+'"] .phrase-handle')?.focus();
  }
  function open(root:HTMLElement,b:HTMLButtonElement){
-  if(current===root){close();return}close();editor=root.querySelector<HTMLTextAreaElement>(editorSel)??undefined;if(!editor||editor.disabled||editor.readOnly)return;
-  current=root;owner=identity(root);state='list';b.setAttribute('aria-expanded','true');
+  if(current===root){close();return}close();editor=root.querySelector<HTMLTextAreaElement>(editorSel)??undefined;if(!editor||!editableNativeText(editor))return;
+  current=root;const session=sequence;initialOwner=readOwner(root).then(result=>{if(sequence===session&&result){owner=ownerKey(result);ownerCID=result.cid}return result});state='list';b.setAttribute('aria-expanded','true');
   panelHost=document.createElement('div');panelHost.dataset.nya='';panelHost.dataset.nyaPhraseHost='';panelHost.style.display='contents';
   const surface=protectSurface(panelHost), sheet=document.createElement('style');sheet.textContent=panelCSS;surface.append(sheet);
   panel=protectOwnUI(document.createElement('section'));panel.dataset.nya='';panel.dataset.nyaPhrasePanel='';panel.setAttribute('role','dialog');panel.setAttribute('aria-label',ui('quick.title'));applyUITypography(panel);surface.append(panel);render();document.body.append(panelHost);position();resize=new ResizeObserver(position);resize.observe(root);window.addEventListener('resize',position);document.addEventListener('scroll',position,true);document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',escape,true)
@@ -249,7 +262,7 @@ export function createQuickPhrases(opts:Options){
  function sync(){
   for(const [r,b]of triggers)if(!opts.enabled()||!r.isConnected||!b.isConnected){if(current===r)close();const e=peers.get(b);if(e)measures.unobserve(e);b.remove();triggers.delete(r)}
   if(!opts.enabled())return;
-  if(current&&(!editor?.isConnected||owner!==identity(current)))close();
+  if(current&&(!editor?.isConnected||current.querySelector(editorSel)!==editor||(ownerCID&&!marked(current,ownerCID))))close();
   if(panel&&!draft&&!deleteId&&!busy&&!dragId&&signature!==viewSignature())render();
   for(const root of document.querySelectorAll<HTMLElement>(rootSel)){
    const emoji=root.querySelector<HTMLButtonElement>(emojiSel);const wrap=emoji?.parentElement; if(!wrap||!root.querySelector(editorSel))continue;
@@ -261,5 +274,5 @@ export function createQuickPhrases(opts:Options){
    b.onmousedown=e=>e.preventDefault();b.onclick=()=>open(root,b);wrap.before(b);triggers.set(root,b);measure(b,emoji!);const peer=emoji!.querySelector('svg');if(peer){peers.set(b,peer);measures.observe(peer)}
   }
  }
- return {sync,dispose(){close();themeObserver.disconnect();measures.disconnect();for(const b of triggers.values())b.remove();triggers.clear();style?.remove()}};
+ return {sync,dispose(){document.removeEventListener('compositionstart',composition,true);document.removeEventListener('compositionend',composition,true);close();themeObserver.disconnect();measures.disconnect();for(const b of triggers.values())b.remove();triggers.clear();style?.remove()}};
 }

@@ -51,10 +51,10 @@ function scopedSettings(raw:unknown,groups:Set<string>,legacy=false):WorkPresetC
  }
  return result;
 }
-function nativePreset(item:unknown):Preset{
+export function parseWorkPreset(item:unknown):Preset{
  if(!record(item)||!nonEmpty(item.id)||!isWork(item.kind)||!string(item.name)||!string(item.note)||!string(item.text))invalid();
  if(item.schema!==undefined&&!Array.isArray(item.schema))invalid();
- if(item.kind==='global'&&!record(json(item.text)))invalid();
+ if(item.kind==='global'){const value=json(item.text);if(!validFields(value)||value.inactive!==undefined&&!validFields(value.inactive))invalid();}
  if(item.kind==='discovery'&&!isDiscovery(json(item.text)))invalid();
  if(item.kind==='tags'&&!validTags(json(item.text)))invalid();
  return {id:item.id,kind:item.kind,name:item.name,note:item.note,text:item.text,...(item.schema===undefined?{}:{schema:structuredClone(item.schema)})};
@@ -62,8 +62,17 @@ function nativePreset(item:unknown):Preset{
 const isDiscovery=(x:unknown)=>Array.isArray(x)?x.every(string):
  record(x)&&Object.values(x).every(value=>string(value)||Array.isArray(value)&&value.every(string));
 const validTags=(x:unknown)=>Array.isArray(x)&&x.every(t=>string(t)||record(t)&&(string(t.tag)||string(t.value))&&(t.note===undefined||string(t.note)));
+function validFields(v:unknown):v is Record<string,any>{
+ return record(v)&&['title','description'].every(key=>v[key]===undefined||string(v[key]))&&
+  (v.tags===undefined||validTags(v.tags))&&(v.discoveryValues===undefined||isDiscovery(v.discoveryValues))&&
+  (v.discoverySchema===undefined||Array.isArray(v.discoverySchema))&&
+  (v.visibility===undefined||['draft','public'].includes(v.visibility))&&
+  (v.linkedService===undefined||record(v.linkedService)&&typeof v.linkedService.enabled==='boolean'&&string(v.linkedService.id))&&
+  (v.characters===undefined||record(v.characters)&&typeof v.characters.enabled==='boolean'&&Array.isArray(v.characters.refs)&&v.characters.refs.every((x:any)=>record(x)&&string(x.characterID)&&string(x.characterConceptID)))&&
+  (v.sensitive===undefined||record(v.sensitive)&&typeof v.sensitive.enabled==='boolean'&&record(v.sensitive.warnings));
+}
 const oldGlobalFields=['title','description','discoveryValues','discoverySchema','tags'] as const;
-function legacyPreset(kind:WorkKind,item:unknown):Preset{
+export function adaptLegacyWorkPreset(kind:WorkKind,item:unknown):Preset{
  if(!record(item)||!nonEmpty(item.id))invalid();
  const name=string(item.name)?item.name:'', note=string(item.note)?item.note:'';
  const preset:Preset={id:item.id,kind,name,note,text:''};
@@ -110,11 +119,11 @@ function legacyPreset(kind:WorkKind,item:unknown):Preset{
 function legacyPresets(data:Record<string,any>){
  if(data.copyPresets!==undefined&&!record(data.copyPresets))invalid();
  return [
-  ...optionalRows(data.globalPresets).map(p=>legacyPreset('global',p)),
-  ...optionalRows(data.copyPresets?.title).map(p=>legacyPreset('title',p)),
-  ...optionalRows(data.copyPresets?.description).map(p=>legacyPreset('description',p)),
-  ...optionalRows(data.discoveryPresets).map(p=>legacyPreset('discovery',p)),
-  ...optionalRows(data.groups).map(p=>legacyPreset('tags',p)),
+  ...optionalRows(data.globalPresets).map(p=>adaptLegacyWorkPreset('global',p)),
+  ...optionalRows(data.copyPresets?.title).map(p=>adaptLegacyWorkPreset('title',p)),
+  ...optionalRows(data.copyPresets?.description).map(p=>adaptLegacyWorkPreset('description',p)),
+  ...optionalRows(data.discoveryPresets).map(p=>adaptLegacyWorkPreset('discovery',p)),
+  ...optionalRows(data.groups).map(p=>adaptLegacyWorkPreset('tags',p)),
  ];
 }
 function mergeLegacy(current:Preset,incoming:Preset):Preset{
@@ -135,7 +144,7 @@ function mergeLegacy(current:Preset,incoming:Preset):Preset{
  return {...current,...incoming,note,text:sameResourceValue(merged,before)?current.text:JSON.stringify(merged)};
 }
 export function exportWorkPresetBackup(config:WorkPresetConfig,schema?:DiscoveryOption[]):WorkPresetBackup {
- const presets=config.presets.filter(p=>isWork(p.kind)).map(nativePreset);
+ const presets=config.presets.filter(p=>isWork(p.kind)).map(parseWorkPreset);
  const discoverySchema=normalizeSchema(schema);
  return {format,version:1,presets,settings:scopedSettings(config,openGroupKeys(presets)),...(discoverySchema.length?{discoverySchema}:{})};
 }
@@ -145,7 +154,7 @@ export function importWorkPresetBackup(input:unknown,current:WorkPresetConfig):W
  const legacy=data.type===legacyFormat&&data.version===9;
  if(!legacy&&(data.format!==format||data.version!==1))invalid();
  if(legacy&&!['groups','copyPresets','discoveryPresets','globalPresets'].some(k=>own(data,k)))invalid();
- const incoming=legacy?legacyPresets(data):rows(data.presets).map(nativePreset);
+ const incoming=legacy?legacyPresets(data):rows(data.presets).map(parseWorkPreset);
  if(new Set(incoming.map(p=>p.id)).size!==incoming.length)invalid();
  const existing=new Map(current.presets.map(p=>[p.id,p]));
  const matched=new Set<string>();
@@ -174,6 +183,8 @@ export function importWorkPresetBackup(input:unknown,current:WorkPresetConfig):W
  // A work backup must never move chat resources, even if someone reorders
  // them concurrently in another window.
  presetChanges.order=sameResourceValue(target,natural)?undefined:target;
+ if(presetChanges.order)presetChanges.orderBefore=current.presets.filter(p=>isWork(p.kind)).map(p=>p.id);
+ else delete presetChanges.orderBefore;
  const config=scopedSettings(data.settings,openGroupKeys(applied),legacy);
  if(data.discoverySchema!==undefined&&!Array.isArray(data.discoverySchema))invalid();
  const discoverySchema=normalizeSchema(data.discoverySchema);

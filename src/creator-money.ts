@@ -10,11 +10,16 @@ const paymentField=nativePaymentField+','+quickMathField;
 export const creatorMoneyFieldScope=[editor,'.priceOptionGroup','.derivativePriceOptionGroup','.milestonePriceOptionGroup',quickMathField].join(',');
 const inline='.notificationTitle,[class*="FinalTipCTA__TipSection"] .tipHeader';
 const rows='.adminControlContainerData .basePrice,.adminControlContainerMobile .basePrice,.bundleInfo .bundlePrice > *, .transactionBody .transactionAmountInfo > .amount,.productPriceContainer .productPrice > :first-child,.tableListRow .tableListData:nth-child(3) > div > :first-child';
-export const creatorMoneySlots=[creatorMoneyFieldScope,inline,rows].join(',');
+// Native DiscountModalEditForm shares this exact price structure across all tabs.
+const discountPriceRow=':is([class*="DiscountModalEditForm__ItemCard"],.vg__sc-ee6c4ad2-1) > .infoContainer > .price';
+const discountPriceText=':is(p[class*="Text__StyledSpan"],p.vg__sc-391e093d-0)';
+export const creatorMoneySlots=[creatorMoneyFieldScope,inline,rows,discountPriceRow].join(',');
 const quoteAttr='data-nya-creator-quote',styleAttr='data-nya-quote-style';
 export const creatorMoneyCSS=`
 [${quoteAttr}]::after{content:attr(${quoteAttr});display:block;color:inherit;opacity:.66;font:normal .79em/1.3 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;pointer-events:none}
 [${styleAttr}="line"]::after{margin-block-start:2px}
+${discountPriceRow}:has(>[${styleAttr}="discount"]){flex-wrap:wrap;align-items:flex-start}
+[${styleAttr}="discount"]::after{margin-block-start:2px;-webkit-text-fill-color:currentColor;text-decoration:none}
 [${styleAttr}="inline"]::after{display:inline;margin-inline-start:.18em;white-space:nowrap}
 [${styleAttr}="field"]::after{margin-block-start:2px;text-align:end}
 [${styleAttr}="header"]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:.5rem}
@@ -73,15 +78,26 @@ export function ownsCreatorPublicSlot(el:Element,path:string){
 export function createCreatorMoney(document:Document){
  let previous=new Set<HTMLElement>();
  function clear(el:HTMLElement){el.removeAttribute(quoteAttr);el.removeAttribute(styleAttr)}
- return {
-  refresh(view:MoneyView){
-   const next=new Set<HTMLElement>(),path=document.location?.pathname??'';
-   const put=(el:HTMLElement|null|undefined,amount:number|null,code:string,mode:string,quoteView=view)=>{
+ const put=(view:MoneyView,next:Set<HTMLElement>)=>(el:HTMLElement|null|undefined,amount:number|null,code:string,mode:string,quoteView=view,suffix='')=>{
     if(!el||amount===null)return;let value=creatorComparison(amount,code,quoteView);if(!value)return;
-    if(mode==='inline')value='（'+value+'）';
+    if(suffix)value+=suffix;if(mode==='inline')value='（'+value+'）';
     if(el.getAttribute(quoteAttr)!==value)el.setAttribute(quoteAttr,value);
     if(el.getAttribute(styleAttr)!==mode)el.setAttribute(styleAttr,mode);next.add(el);
-   };
+ };
+ const single=(node:HTMLElement,path:string,view:MoneyView,write:ReturnType<typeof put>)=>{
+  if(!view.secondary||!/^\/creator\//.test(path)||!node.matches(rows)||node.closest('[data-nya],[data-nya-money-proxy]'))return;
+  if(node.closest('.tableListRow')&&(path!=='/creator/orders'||!node.closest('tr')?.querySelector('.clientDetails')))return;
+  const m=parseNativeMoney(sourceText(node).trim().replace(/^\+\s*/, '').replace(/^[-−]\s*/, '-'),view.priceTemplates);
+  if(m)write(node,m.amount,m.source,'line');
+ };
+ return {
+  isPlainRow(node:HTMLElement){return node.matches(rows)&&!node.closest([creatorMoneyFieldScope,inline,discountPriceRow].join(','))},
+  refreshRow(node:HTMLElement,view:MoneyView){
+   const next=new Set<HTMLElement>();single(node,document.location?.pathname??'',view,put(view,next));
+   if(next.has(node))previous.add(node);else if(previous.delete(node))clear(node);
+  },
+  refresh(view:MoneyView){
+   const next=new Set<HTMLElement>(),path=document.location?.pathname??'',apply=put(view,next);
    if(view.secondary){
     for(const group of document.querySelectorAll<HTMLElement>(editor)){
      const field=group.querySelector<HTMLInputElement>('.priceInputField input[type="number"]'),select=group.querySelector('select');
@@ -90,16 +106,23 @@ export function createCreatorMoney(document:Document){
      // editor has a different DOM and isn't promoted to the service adapter.
      const priceGroup=group.parentElement,heading=priceGroup?.previousElementSibling;
      if(!heading||!priceGroup?.matches('[class*="DetailsTab__PriceGroup"]')&&!group.closest('[class*="DetailsTab__PriceTimelineContainer"]')&&!(path==='/creator/commissions/services'&&group.querySelectorAll(':scope > .priceInputField').length===2&&field.closest('.priceInputField')?.querySelector('.suffix')?.textContent?.trim()===select.value))continue;
-     put(heading as HTMLElement,fieldAmount(field.value),select.value,'header');
+     apply(heading as HTMLElement,fieldAmount(field.value),select.value,'header');
     }
     for(const node of document.querySelectorAll<HTMLElement>(inline)){
-     const v=tipSource(node);if(v)put(node,v.amount,v.source,'inline');
+     const v=tipSource(node);if(v)apply(node,v.amount,v.source,'inline');
     }
-    if(/^\/creator\//.test(path))for(const node of document.querySelectorAll<HTMLElement>(rows)){
-     if(node.closest('[data-nya],[data-nya-money-proxy]'))continue;
-     if(node.closest('.tableListRow')&&(path!=='/creator/orders'||!node.closest('tr')?.querySelector('.clientDetails')))continue;
-     const s=sourceText(node).trim().replace(/^\+\s*/, '').replace(/^[-−]\s*/, '-');
-     const m=parseNativeMoney(s,view.priceTemplates);if(m)put(node,m.amount,m.source,'line');
+    if(/^\/creator\//.test(path))for(const node of document.querySelectorAll<HTMLElement>(rows))single(node,path,view,apply);
+    if(path==='/creator/discounts')for(const row of document.querySelectorAll<HTMLElement>(discountPriceRow)){
+     if(row.closest('[data-nya],[data-nya-money-proxy]'))continue;
+     const discounted=row.querySelector<HTMLElement>(':scope > '+discountPriceText+':first-child');
+     const original=row.querySelector<HTMLElement>(':scope > '+discountPriceText+':nth-child(2) > span[style*="line-through"]');
+     // Each VGen-rendered amount already has its own original currency and
+     // lower-bound suffix. Never derive the discount from its percentage.
+     for(const [source,target] of [[discounted,discounted],[original,original?.parentElement]] as const){
+      if(!source||!target)continue;
+      const m=parseNativeMoney(sourceText(source),view.priceTemplates,true);
+      if(m)apply(target,m.amount,m.source,'discount',view,m.suffix);
+     }
     }
    }
    for(const field of document.querySelectorAll<HTMLElement>(paymentField)){
@@ -113,10 +136,9 @@ export function createCreatorMoney(document:Document){
     let amount=fieldAmount(input.value);
     if(amount!==null&&/^[\u2212-]$/.test(nativeScalar(field.querySelector('.prefix'))))amount=-Math.abs(amount);
     const quoteView=scoped&&!view.secondary?{...view,secondary:view.main}:view;
-    put(field,amount,code,'field',quoteView);
+    apply(field,amount,code,'field',quoteView);
    }
    for(const el of previous)if(!next.has(el))clear(el);previous=next;
   },clear(){for(const el of previous)clear(el);previous.clear()}
  };
 }
-

@@ -1,11 +1,12 @@
-import {hostFiber} from './locale/react-source';
+import {committedOwnerPath} from './react-committed';
+import {orderDraftOwner,orderProvider} from './order-draft-owner';
 import {editableNativeText} from './native-textarea';
 
 export const finalDeliveryRootSelector='[class*="FinalDeliveryScreen__Container"],.vg__sc-c5258dcf-0';
 const frameSelector=':is([class*="InputField__Container"],.vg__sc-28bad0f9-0)';
 const ask='nya-delivery-draft-facts',answer='nya-delivery-draft-facts-result';
 export type DeliveryTarget={section:HTMLElement;wrapper:HTMLElement;uploader:HTMLElement;input:HTMLTextAreaElement};
-export type DeliveryFacts={files:string[];links:string[];context?:string};
+export type DeliveryFacts={files:string[];links:string[];context?:string;scope?:string};
 export function deliveryTargets(doc:Document):DeliveryTarget[]{
  const result:DeliveryTarget[]=[];
  for(const screen of doc.querySelectorAll(finalDeliveryRootSelector)){
@@ -30,27 +31,13 @@ export function installDeliveryDraftFacts(doc:Document){
   if(!(e.target instanceof HTMLTextAreaElement))return;
   const target=deliveryTargets(doc).find(t=>t.input===e.target);
   if(!target)return;
-  let items:unknown[]|undefined,context:string|undefined;
-  for(let f=hostFiber(target.uploader),i=0;f&&i++<65;f=f.return){
-   const p=f.memoizedProps;
-   if(p?.className==='fileUploader'&&typeof p.addFile==='function'&&typeof p.addLink==='function'&&Array.isArray(p.items)){
-    items=p.items;break;
-   }
-  }
-  const seen=new Set<unknown>();
-  for(let f=hostFiber(target.input),i=0;f&&!context&&i++<100;f=f.return){
-   const p=f.memoizedProps,b=[p?.value?.store,p?.store];
-   for(let c=f.dependencies?.firstContext,j=0;c&&j++<25;c=c.next)b.push(c.memoizedValue?.store);
-   for(const store of b){
-    if(!store||seen.has(store)||typeof store.getState!=='function'||typeof store.subscribe!=='function')continue;
-    seen.add(store);
-    try{
-     const entry=store.getState()?.commission;
-     if(entry?.isModalOpen===false)continue;
-     context=safeText(entry?.body?.service?.title)||undefined;
-    }catch{}
-   }
-  }
+  const owner=orderDraftOwner(target.input);
+  if(!owner||orderProvider(target.uploader)!==owner.store)return;
+  const p=committedOwnerPath(target.uploader).map(f=>f.memoizedProps).find(p=>p?.className==='fileUploader'&&typeof p.addFile==='function'&&typeof p.addLink==='function'&&Array.isArray(p.items));
+  if(!p)return;
+  const items=p.items as any[],orderID=owner.state.commission.body.commissionID;
+  if(items.some(item=>item?.extraIdentifiers?.commissionID&&item.extraIdentifiers.commissionID!==orderID))return;
+  const context=safeText(owner.state.commission.body.service?.title)||undefined;
   const files:string[]=[],links:string[]=[];
   for(const entry of items?.slice(0,60)??[]){
    if(!entry||typeof entry!=='object')continue;
@@ -58,7 +45,7 @@ export function installDeliveryDraftFacts(doc:Document){
    if(item.type==='FILE') files.push(safeText(item.name)||safeText(item.originalFileName)||'File');
    else if(item.type==='LINK') links.push(safeText(item.name)||'Link');
   }
-  target.input.dispatchEvent(new CustomEvent(answer,{detail:JSON.stringify({files,links,context})}));
+  target.input.dispatchEvent(new CustomEvent(answer,{detail:JSON.stringify({files,links,context,scope:owner.scope})}));
  });
 }
 export function readDeliveryFacts(input:HTMLTextAreaElement):DeliveryFacts{
@@ -66,7 +53,8 @@ export function readDeliveryFacts(input:HTMLTextAreaElement):DeliveryFacts{
  const receive=(event:Event)=>{
   try{const value=JSON.parse(String((event as CustomEvent).detail));
    const list=(v:unknown)=>Array.isArray(v)?v.slice(0,60).map(safeText).filter(Boolean):[];
-   facts={files:list(value?.files),links:list(value?.links),context:safeText(value?.context)||undefined};
+   if(typeof value?.scope!=='string'||!/^[\w-]{1,100}:[\w-]{1,100}:\d+:\d+$/.test(value.scope))return;
+   facts={scope:value.scope,files:list(value?.files),links:list(value?.links),context:safeText(value?.context)||undefined};
   }catch{}
  };
  input.addEventListener(answer,receive);

@@ -35,12 +35,14 @@ export function createChatWorkspace(config:()=>Config,bridge:(op:string,args?:an
  let drawerTrigger:HTMLElement, drawerAccount='';
  let drawerPack:LocalePack;
  const drawerRows=new Map<string,Conversation>();
- const drawerCached=new Set<string>();
- let retry:Snapshot;
+ // One receipt per conversation’s current preview. Durable history lives in chat storage.
+ const drawerCached=new Map<string,Pick<ChatMessage,'id'|'revision'|'text'>>();
+ let retry:Snapshot;let refreshWait:Promise<void>|undefined;
 
  const panels=new Map<HTMLElement,ReturnType<typeof createSessionSearch>>();
  const call=(action:string,data:object={})=>rpc('chat-storage',{account,action,...data});
  function invalidate(action:string) {
+  if(action==='membership'){if(connection&&config().chatListEnhanced)lists.invalidateMembership(drawerView?.activeList());return}
   if(action==='messages')retry=undefined;
   dirty=true;schedule();
   for(const panel of panels.values())panel.update();
@@ -58,12 +60,12 @@ export function createChatWorkspace(config:()=>Config,bridge:(op:string,args?:an
    }catch{status.textContent=t('locateFailed')}
   }
   async function search(){
-   const request=++serial;
+   const request=++serial,owner=account;
    root.hidden=!config().chatMessageSearch||!value.trim();
    if(root.hidden||!account){results.replaceChildren();status.textContent=t('localScope');return}
    try{
     const found:SearchHit[]=await call('search',{query:value});
-    if(request!==serial||!root.isConnected||root.hidden)return;
+    if(request!==serial||owner!==account||!root.isConnected||root.hidden)return;
     results.replaceChildren();
     status.textContent=t(found.length?'localScope':'noResults');
     for(const hit of found){
@@ -72,7 +74,7 @@ export function createChatWorkspace(config:()=>Config,bridge:(op:string,args?:an
      label.textContent=[hit.conversation,hit.sender,uiDate(hit.time)].filter(Boolean).join(' · ');
      control.prepend(label);
     }
-   }catch{if(request===serial)status.textContent=t('storageFailed')}
+   }catch{if(request===serial&&owner===account)status.textContent=t('storageFailed')}
   }
   function input(text:string){value=text;serial++;clearTimeout(timer);timer=window.setTimeout(search,120)}
   return {root,input,update:()=>void search(),dispose(){clearTimeout(timer);serial++;root.remove()}};
@@ -176,8 +178,9 @@ export function createChatWorkspace(config:()=>Config,bridge:(op:string,args?:an
    return {...regular,rows:[...pins.rows,...regular.rows]};
   },
   changed:list=>drawerView?.changed(list),
+  checkpoint:async()=>{const owner=connection?.account;if(!owner)throw Error('No active chat');return rpc('chat-storage',{account:owner,action:'drawer-checkpoint'})},
   save:snapshot=>{if(connection)void rpc('chat-storage',{account:connection.account,action:'drawer-save',snapshot}).catch(()=>{})},
-  records(rows){for(const row of rows)drawerRows.set(row.cid,row);schedule()},
+  records(rows){for(const row of rows){drawerRows.set(row.cid,row);if(!row.latest)drawerCached.delete(row.cid)}schedule()},
   unavailable:()=>{},
  });
  function connect(value:ChatConnection){
@@ -342,8 +345,8 @@ export function createChatWorkspace(config:()=>Config,bridge:(op:string,args?:an
  }
  async function refresh() {
   if(disposed)return;
-  if(refreshing){rerun=true;return}
-  refreshing=true;
+  if(refreshing){rerun=true;return refreshWait}
+  refreshing=true;let releaseWait:()=>void;refreshWait=new Promise<void>(resolve=>{releaseWait=resolve});
   try{
    const cfg=config();
    const incoming:Snapshot=await bridge('chat-records',{value:{enabled:cfg.chatMessageCache}});
@@ -359,9 +362,12 @@ export function createChatWorkspace(config:()=>Config,bridge:(op:string,args?:an
     const pending=incoming;
     if(drawerAccount===account&&cfg.chatMessageCache){
      const records=[...drawerRows.values()].flatMap(row=>row.latest?[row.latest]:[]);
-     const uncached=records.filter(item=>!drawerCached.has(JSON.stringify([item.cid,item.id,item.revision,item.text])));
-     pending.changed.push(...uncached);
-     uncached.forEach(item=>drawerCached.add(JSON.stringify([item.cid,item.id,item.revision,item.text])));
+     for(const item of records){
+      const last=drawerCached.get(item.cid);
+      if(last&&last.id===item.id&&last.revision===item.revision&&last.text===item.text)continue;
+      pending.changed.push(item);
+      drawerCached.set(item.cid,{id:item.id,revision:item.revision,text:item.text});
+     }
     }
     if(retry){pending.changed=[...retry.changed,...pending.changed];pending.opened=[...retry.opened,...pending.opened];pending.updates=[...retry.updates,...pending.updates]}
     if(dirty||pending.changed.length||pending.opened.length||pending.updates.length&&hidden.size){
@@ -377,11 +383,21 @@ export function createChatWorkspace(config:()=>Config,bridge:(op:string,args?:an
    if(disposed)return;
    paint();
   }catch{dirty=true}
-  finally{refreshing=false;if(rerun){rerun=false;schedule()}}
+  finally{refreshing=false;refreshWait=undefined;releaseWait();if(rerun){rerun=false;schedule()}}
  }
  function schedule(){
   if(!scheduled&&!disposed)scheduled=window.setTimeout(()=>{scheduled=0;void refresh()},100);
  }
+ // A connection or launcher alone is not an active consumer. Retain explicit
+ // native events, visibility resumes and one-time startup, with a watchdog
+ // only while a chat surface/drawer is actually open.
+ function reconcile(){
+  if(disposed||document.hidden)return;const cfg=config();
+  if(!cfg.chatListEnhanced&&!cfg.chatMessageCache&&!cfg.chatMessageSearch)return;
+  const visible=(e:HTMLElement)=>e.isConnected&&e.checkVisibility({visibilityProperty:true})&&e.getClientRects().length>0;
+  if(drawerWatch||drawerView&&visible(drawerView.host)||[...document.querySelectorAll<HTMLElement>('[data-nya-chat-cid],.str-chat__channel,[class*="ChatChannelList__Container"]')].some(visible))schedule();
+ }
+ function presentation(){if(disposed)return;paint();for(const panel of panels.values())panel.update();drawerSearch?.update()}
 
  const listChanged=(event:CustomEvent<{account:string;row?:Conversation;cid:string;removed?:boolean;previewOnly?:boolean;reconnect?:boolean}>)=>{
   const detail=event.detail;
@@ -398,7 +414,7 @@ export function createChatWorkspace(config:()=>Config,bridge:(op:string,args?:an
   }
   const {row,cid,removed,previewOnly}=detail;
   if(row?.latest)drawerRows.set(row.cid,row);
-  if(removed)drawerRows.delete(cid);
+  if(removed){drawerRows.delete(cid);drawerCached.delete(cid)}
   if(row&&hidden.has(row.cid)){
    hidden=new Map(hidden).set(row.cid,{...hidden.get(row.cid),row:snapshotRow(row)});
    drawerView?.updateHidden(hidden);
@@ -415,7 +431,8 @@ export function createChatWorkspace(config:()=>Config,bridge:(op:string,args?:an
  window.addEventListener('resize',prepare);
  document.addEventListener('nya-chat-window',windowChanged);
  document.addEventListener('nya-chat-list-changed',listChanged);
- return {schedule,prepare,openDrawer,closeDrawer,invalidate,async maintenance(action:string){
+ return {schedule,prepare,reconcile,presentation,openDrawer,closeDrawer,invalidate,async maintenance(action:string){
+  if(!account&&!disposed)await refresh();
   if(!account)throw Error(t('accountUnavailable'));
   if(action==='clear'){await call('clear');return 0}
   return call('count');

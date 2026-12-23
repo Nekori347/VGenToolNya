@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';import {build} from 'esbuild';import {chromium} from 'playwright';
+const b=await build({stdin:{resolveDir:process.cwd(),contents:`import {fillNativeText} from './src/native-textarea';import {createQuickPhrases} from './src/chat-quick-phrases';import {installClientReviewSignals} from './src/client-review-signals';Object.assign(window,{fillNativeText,createQuickPhrases,installClientReviewSignals});`},bundle:true,write:false,format:'iife',define:{'import.meta.env.DEV':'false'},logLevel:'silent'});
+const browser=await chromium.launch({executablePath:process.env.VGEN_TEST_CHROME||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',headless:true,args:['--disable-background-networking','--disable-component-update']});
+const out={scope:'Stage2 candidate production components, Chromium pointer/focus, synthetic provisioned page, no requests to VGen or AI.'};
+try{
+const ctx=await browser.newContext();await ctx.route(/^https?:/,r=>r.abort());const p=await ctx.newPage();p.setDefaultTimeout(4000);
+await p.setContent('<main></main>');await p.addScriptTag({content:b.outputFiles[0].text});
+await p.evaluate(()=>{document.querySelector('main').innerHTML='<div class="userInfoGroup"><div class="ClientReviewsPreview__Container-fixture"><button class="clientReviewStats"><span class="clientReviewsPercent">0%</span></button></div></div>';
+ const root=document.querySelector('.ClientReviewsPreview__Container-fixture');window.reviewState={session:{userID:'synthetic-artist'},commission:{isModalOpen:true,body:{commissionID:'order',clientUserID:'synthetic-peer'},clientUser:{userID:'synthetic-peer',clientReviewStats:{totalReviews:1,percentagePositive:0}}},notifications:{hasUnread:false,notifications:[],activeCategory:'All'}};
+ root.__reactProps$fixture={children:[{props:{isOpen:false,clientUserID:'synthetic-peer',totalReviews:1,percentThumbsUp:0}}]};const top={tag:3},provider={tag:0,memoizedProps:{store:{getState:()=>reviewState,subscribe:()=>()=>{}}},return:top},host={tag:5,stateNode:root,return:provider};top.stateNode={current:top};top.child=provider;provider.child=host;root.__reactFiber$fixture=host;window.calls=0;
+ window.review=installClientReviewSignals(document,()=>({size:10,get:async()=>{calls++;return {status:200,body:[{clientReviewID:'review',clientUserID:'synthetic-peer',wouldRecommend:false,reviewText:'synthetic comment'}]}}}));review.configure({enabled:true,labels:{summary:'synthetic',heading:'Synthetic',noText:'none'}});
+});
+const rsel='[data-nya-client-rating="rate"]';await p.waitForSelector(rsel);await p.locator(rsel).focus();await p.waitForSelector('[data-nya-client-review-popup] article');const snap=()=>p.evaluate(()=>({marks:document.querySelectorAll('[data-nya-client-rating]').length,popup:!!document.querySelector('[data-nya-client-review-popup]'),requests:calls}));
+out.ratingWithUnrelatedSlice=await snap();await p.evaluate(()=>{delete reviewState.notifications;review.schedule()});await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));out.ratingWithoutUnrelatedSlice=await snap();
+await p.evaluate(()=>{reviewState.notifications={hasUnread:false,notifications:[],activeCategory:'All'};review.schedule()});await p.waitForSelector(rsel);out.ratingRestored=await snap();
+await p.evaluate(()=>{reviewState.commission.body.clientUserID='different-order-peer';review.schedule()});await p.waitForFunction(()=>!document.querySelector('[data-nya-client-rating]'));out.ratingInvalidOwner=await snap();assert.equal(out.ratingWithUnrelatedSlice.marks,2);assert.equal(out.ratingWithoutUnrelatedSlice.marks,2);assert.equal(out.ratingRestored.marks,2);assert.equal(out.ratingInvalidOwner.marks,0);
+console.log(JSON.stringify(out,null,2));
+}finally{await browser.close()}

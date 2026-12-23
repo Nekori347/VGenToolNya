@@ -1,5 +1,4 @@
 import {markedHelpGuide,type HelpGuide} from './help-marked-illustrations';
-import {helpSarasaFamily} from '../ui-appearance';
 type Mode='original'|'localized'|'bilingual';
 type Caption={title:string;lines:readonly string[]};
 const localeIsChinese=(locale:string)=>/^zh(?:-(?:CN|Hans)(?:-|$)|$)/i.test(locale);
@@ -153,7 +152,7 @@ function mountFrame(doc:Document,img:HTMLImageElement,frame:Frame|undefined,guid
 const css=`
 [data-nya-help="illustration"]{display:inline-grid;position:relative;max-inline-size:100%;vertical-align:middle;}
 [data-nya-help="illustration"]> :is(img,picture){grid-area:1/1;display:block;max-inline-size:100%;height:auto}
-[data-nya-help="illustration-overlay"]{position:absolute;container-type:inline-size;pointer-events:none;text-align:start;line-height:1.19;font-family:${helpSarasaFamily}}
+[data-nya-help="illustration-overlay"]{position:absolute;container-type:inline-size;pointer-events:none;text-align:start;line-height:1.19;font-family:var(--nya-help-native-family,inherit)}
 [data-nya-help="illustration-overlay"][hidden]{display:none!important}
 .nya-art-label{position:absolute;box-sizing:border-box;display:grid;align-content:center;padding-inline:.26em;white-space:pre-line;font-weight:700;overflow:hidden;word-break:normal;color:#121418}
 .nya-art-label.center{text-align:center}
@@ -183,7 +182,7 @@ const css=`
 border-radius:.45em;border:1px solid #fff;box-shadow:0 1px 4px #2f102650;font-size:clamp(10px,2.7cqi,19px);font-weight:750;
 line-height:1.24;overflow-wrap:anywhere;text-align:center}
 
-[data-nya-help="illustration-caption"]{font-family:${helpSarasaFamily};border-inline-start:.22rem solid #718d15;padding:.65rem .9rem;margin:.75rem 0 1.4rem;line-height:1.5;border-radius:.35rem;background:color-mix(in srgb,currentColor 6%,transparent);overflow-wrap:anywhere}
+[data-nya-help="illustration-caption"]{font-family:var(--nya-help-secondary-family,inherit);border-inline-start:.22rem solid #718d15;padding:.65rem .9rem;margin:.75rem 0 1.4rem;line-height:1.5;border-radius:.35rem;background:color-mix(in srgb,currentColor 6%,transparent);overflow-wrap:anywhere}
 [data-nya-help="illustration-caption"] strong{font-weight:700}
 [data-nya-help="illustration-caption"] ul{margin:.4rem 0 0;padding-inline-start:1.2rem}
 [data-nya-help="illustration-caption"] li+li{margin-top:.25rem}

@@ -24,8 +24,8 @@ const nativeDialog='[class*="ReorderShowcasesModal__Container"]';
 const heading='[class*="CreatorPageHeading__Heading"] > [class*="CreatorPageHeading__Actions"]';
 const nativeButton='[class*="Button__ButtonElement"],[class*="vg__sc-f26cb67a-0"]';
 const filterSelector='[class*="ShowcasesScreenHeader__AdminFiltersRow"] .swipeableFilters label[class*="TextToggle__Container"]';
-type Labels=StatLabels&{clear:string;partial:string;reorder:string;finish:string;list:string;drag:string;saved:string;saving:string;saveFailed:string;failed:string;outdated:string};
-const english:Labels={clear:'Deselect all',partial:'Partially saved',views:'Views',likes:'Likes',reorder:'Reorder',finish:'Done',list:'List reorder',drag:'Drag to reorder',saved:'Autosaved',saving:'Saving order…',saveFailed:'Save failed',failed:'Order not confirmed; current order restored.',outdated:'Refresh before reordering again.'};
+type Labels=StatLabels&{retry:string;abandon:string;clear:string;partial:string;reorder:string;finish:string;list:string;drag:string;saved:string;saving:string;saveFailed:string;unconfirmed:string;failed:string;outdated:string};
+const english:Labels={retry:'Retry',abandon:'Discard unsaved changes',clear:'Deselect all',partial:'Partially saved',views:'Views',likes:'Likes',reorder:'Reorder',finish:'Done',list:'List reorder',drag:'Drag to reorder',saved:'Autosaved',saving:'Saving order…',saveFailed:'Save failed',unconfirmed:'Save not confirmed. Retry to check the current order.',failed:'Order not confirmed; current order restored.',outdated:'Refresh before reordering again.'};
 
 // The mobile controls are portaled outside the portfolio container. Both native
 // bars put Select all first, followed by desktop edits or the mobile Manage menu.
@@ -43,6 +43,7 @@ function css(root:Document){
   background:var(--theme-BLACK-LIGHTEST-0,#e7e8ed);color:var(--theme-BLACK,#191b21)}
  [data-nya-order-launch] button{font-family:inherit;font-weight:600;font-size:.875rem;line-height:1rem;
   display:flex;align-items:center;justify-content:center;gap:.25rem;white-space:nowrap;color:inherit;border:0;border-radius:inherit;background:none;height:100%;cursor:pointer}
+ [data-nya-order-launch] button[hidden]{display:none!important}
  [data-nya-order-launch] button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}
  [data-nya-order-launch] button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
  [data-nya-order-launch] button:disabled{opacity:.78;cursor:grabbing}
@@ -203,7 +204,7 @@ function useSortingSelection(react:any,active:boolean,session:Session,value:any,
  });
  const priorUser=react.useRef(user);
  react.useLayoutEffect(()=>{
-  if(active&&priorUser.current!==user)void session.finish();
+  if(active&&priorUser.current!==user)session.detach();
   priorUser.current=user;
  },[user,active,session]);
  react.useLayoutEffect(()=>{
@@ -241,7 +242,7 @@ function useSortingSelection(react:any,active:boolean,session:Session,value:any,
  }};
 }
 function makeToolbar(session:Session,words:()=>Labels,enabled:()=>boolean,canLaunch:(ready:boolean)=>void){
- let entry:{button:HTMLButtonElement;wrap:HTMLElement;main:HTMLButtonElement;list:HTMLButtonElement;status:HTMLElement;message:HTMLElement;label:HTMLElement};
+ let entry:{button:HTMLButtonElement;wrap:HTMLElement;main:HTMLButtonElement;list:HTMLButtonElement;retry:HTMLButtonElement;abandon:HTMLButtonElement;status:HTMLElement;message:HTMLElement;label:HTMLElement};
  let style:HTMLStyleElement,filter:HTMLElement,filterInert=false,frame=0,outdated:HTMLElement;
  function unlock(){
   if(filter){delete filter.dataset.nyaOrderFilter;filter.inert=filterInert;filter=undefined}
@@ -251,17 +252,17 @@ function makeToolbar(session:Session,words:()=>Labels,enabled:()=>boolean,canLau
   entry.wrap.remove();delete entry.button.dataset.nyaOrderNative;entry=undefined;
  }
  function sync(){
-  const snap=session.get(),active=snap.status!=='idle'&&snap.status!=='outdated';
+  const snap=session.get(),recover=snap.status==='failed'||snap.recoverable,obsolete=snap.status==='outdated'&&!snap.recoverable,active=snap.status!=='idle'&&!obsolete;
   const available=page()&&enabled()&&session.available();
   const button=available?nativeLauncher():undefined;
   canLaunch(!!button&&snap.status!=='outdated');
-  if(entry?.button!==button||snap.status==='outdated')remove();
-  if(!button||snap.status!=='outdated'){outdated?.remove();outdated=undefined}
-  if(button&&snap.status==='outdated'&&!outdated){
+  if(entry?.button!==button||obsolete)remove();
+  if(!button||!obsolete){outdated?.remove();outdated=undefined}
+  if(button&&obsolete&&!outdated){
    outdated=document.createElement('small');outdated.dataset.nya='';outdated.setAttribute('role','status');outdated.textContent=words().outdated;
    button.before(outdated);
   }
-  if(!button||snap.status==='outdated'){unlock();if(active)void session.finish();return}
+  if(!button||obsolete){unlock();return}
   if(!entry){
    style??=css(document);
    const wrap=document.createElement('span');wrap.dataset.nya='';wrap.dataset.nyaOrderToolbar='';
@@ -281,7 +282,7 @@ function makeToolbar(session:Session,words:()=>Labels,enabled:()=>boolean,canLau
     if(session.get().status!=='idle'&&!await session.finish())return;
     if(button.isConnected&&nativeLauncher()===button&&!document.querySelector(nativeDialog))button.click();
    };
-   entry={button,wrap,main,list,status,message,label};
+   const retry=document.createElement('button'),abandon=document.createElement('button');retry.type=abandon.type='button';retry.onclick=()=>void session.retry();abandon.onclick=()=>session.abandon();controls.append(retry,abandon);entry={button,wrap,main,list,retry,abandon,status,message,label};
   }
   const left=active?document.querySelector<HTMLElement>(scope+' '+filterSelector):undefined;
   if(left!==filter){unlock();if(left){filter=left;filterInert=left.inert;left.inert=true;left.dataset.nyaOrderFilter=''}}
@@ -290,10 +291,13 @@ function makeToolbar(session:Session,words:()=>Labels,enabled:()=>boolean,canLau
   entry.list.title=labels.list;entry.list.setAttribute('aria-label',labels.list);
   if(entry.wrap.dataset.nyaOrderMode!==(active?'active':'idle'))entry.wrap.dataset.nyaOrderMode=active?'active':'idle';
   entry.main.disabled=snap.status==='dragging'||!!snap.groupSaving;entry.list.disabled=entry.main.disabled;
-  const state=snap.saving?'saving':snap.status==='failed'?'failed':'saved';
-  const status=state==='saving'?labels.saving:state==='failed'?(snap.partial?labels.partial:labels.saveFailed):labels.saved;
+  entry.retry.hidden=!recover||!snap.recoverable;entry.abandon.hidden=!recover;entry.retry.textContent=labels.retry;entry.abandon.textContent=labels.abandon;
+  if(recover){entry.main.disabled=true;entry.list.disabled=true}
+  const uncertain=snap.status==='outdated'&&snap.recoverable;
+  const state=snap.saving?'saving':recover?'failed':'saved';
+  const status=state==='saving'?labels.saving:state==='failed'?(uncertain?labels.unconfirmed:snap.partial?labels.partial:labels.saveFailed):labels.saved;
   if(entry.message.textContent!==status)entry.message.textContent=status;
-  const detail=state==='failed'&&!snap.partial?labels.failed:status;
+  const detail=state==='failed'&&!uncertain&&!snap.partial?labels.failed:status;
   if(entry.status.title!==detail)entry.status.title=detail;
   if(entry.status.dataset.nyaOrderSave!==state)entry.status.dataset.nyaOrderSave=state;
  }
@@ -552,7 +556,7 @@ export function installPortfolioAdapter(){
     selected=session;
     toolbar?.dispose();const bar=makeToolbar(session,words,()=>config.enabled,setLaunchReady);
     toolbar=bar;
-    return ()=>{bar.dispose();if(toolbar===bar){toolbar=undefined;selected=undefined;void session.finish()}};
+    return ()=>{bar.dispose();if(toolbar===bar){toolbar=undefined;selected=undefined;session.detach()}};
    },[eligible,session,supported]);
    react.useEffect(()=>{if(eligible)toolbar?.schedule()});
    let items=props.items, renderItem=props.renderItem;
@@ -670,7 +674,7 @@ export function installPortfolioAdapter(){
   const changed=(config.blockTitleTranslation!==false)!==(next.blockTitleTranslation!==false);
   const statsChanged=config.stats!==next.stats||config.labels?.views!==next.labels?.views||config.labels?.likes!==next.labels?.likes||config.labels?.locale!==next.labels?.locale||JSON.stringify(config.labels?.number)!==JSON.stringify(next.labels?.number);
   config=next;if(statsChanged)publicStats(next.stats?words():undefined);if(changed||statsChanged)notifyConfig(changed);toolbar?.sync();
-  if(!next.enabled&&selected)void selected.finish();
+  if(!next.enabled&&selected)selected.detach();
  };
 }
 

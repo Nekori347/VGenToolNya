@@ -1,6 +1,6 @@
 type Resource={id:string;[key:string]:any};
 type Change={id:string;before?:Resource;after?:Resource};
-export type ResourceChanges={items:Change[];order?:string[]};
+export type ResourceChanges={items:Change[];order?:string[];orderBefore?:string[]};
 export function sameResourceValue(a:unknown,b:unknown){
  const canonical=(_key:string,value:unknown)=>value&&typeof value==='object'&&!Array.isArray(value)
   ?Object.fromEntries(Object.entries(value).sort(([first],[second])=>first.localeCompare(second)))
@@ -17,10 +17,20 @@ export function resourceChanges(before:Resource[],after:Resource[]):ResourceChan
  for(const [id,item] of next)if(!equal(previous.get(id),item))items.push({id,before:previous.get(id),after:item});
  const order=after.filter(item=>previous.has(item.id)).map(item=>item.id);
  const changed=!equal(order,before.filter(item=>next.has(item.id)).map(item=>item.id));
- return {items,order:changed?after.map(item=>item.id):undefined};
+ return {items,order:changed?after.map(item=>item.id):undefined,...(changed?{orderBefore:before.filter(item=>next.has(item.id)).map(item=>item.id)}:{})};
 }
 
 export function applyResourceChanges(current:Resource[],change:ResourceChanges){
+ if(change.order){
+  const {order,orderBefore:base}=change;
+  const supplied=new Set(order);
+  if(!Array.isArray(base)||new Set(base).size!==base.length||supplied.size!==order.length||base.some(id=>!supplied.has(id)))throw Error('请刷新资源后再排序，排序依据无效');
+  const ids=new Set(base),existing=new Set(current.map(item=>item.id));
+  const actual=current.filter(item=>ids.has(item.id)).map(item=>item.id);
+  // A concurrent deletion is not an order edit; a newly inserted row keeps its own slot.
+  const expected=base.filter(id=>existing.has(id)),requested=order.filter(id=>ids.has(id)&&existing.has(id));
+  if(!equal(actual,expected)&&!equal(actual,requested))throw Error('请刷新资源后再排序，同组顺序已在其他窗口变更');
+ }
  const result=new Map(current.map(item=>[item.id,item]));
  for(const {id,before,after} of change.items){
   const existing=result.get(id);

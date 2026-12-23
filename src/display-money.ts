@@ -73,7 +73,7 @@ for(const [symbol,code] of [['US$','USD'],['JP¥','JPY'],['NT$','TWD'],['C$','CA
 const amountPattern='(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d{1,4})?';
 const formatted=new RegExp('^(?<prefix>From\\s+)?(?<sign>[−-])?\\s*(?<symbol>[^\\d\\s]+)\\s*(?<number>'+amountPattern+')(?:\\s+(?<code>[A-Z]{3}))?\\s*(?<suffix>\\+)?$','i');
 const suffixCode=new RegExp('^(?<prefix>From\\s+)?(?<sign>[−-])?\\s*(?<number>'+amountPattern+')\\s+(?<code>[A-Z]{3})\\s*(?<suffix>\\+)?$','i');
-export function parseNativeMoney(value:string,templates:MoneyView['priceTemplates']=[]){
+export function parseNativeMoney(value:string,templates:MoneyView['priceTemplates']=[],allowZero=false){
  const raw=value.replace(/[\u00a0\u202f]/g,' ').trim();
  let cleaned=raw,prefix='',after='';
  for(const template of templates){
@@ -88,12 +88,21 @@ export function parseNativeMoney(value:string,templates:MoneyView['priceTemplate
  const source=tagged??inferred;
  if(!source||parts.symbol&&!inferred||tagged&&inferred&&tagged!==inferred)return null;
  const amount=Number(parts.number.replaceAll(',',''))*(parts.sign?-1:1);
- if(!Number.isFinite(amount)||Math.abs(amount)>1e12||amount===0)return null;
+ if(!Number.isFinite(amount)||Math.abs(amount)>1e12||!allowZero&&amount===0)return null;
  return {source,amount,prefix:prefix||parts.prefix||'',suffix:parts.suffix??'',raw,...(after?{after}:{})};
 }
+// Intl formatters are immutable for a (locale, currency) pair. Keep a bounded
+// cache; an unrelated price change must not recreate all visible formatters.
+const moneyFormatters=new Map<string,Intl.NumberFormat>();
 function moneyFormat(value:number,currency:string,locale:string){
- try{return new Intl.NumberFormat(locale,{style:'currency',currency}).format(value)}
- catch{return new Intl.NumberFormat('en-US',{style:'currency',currency}).format(value)}
+ const key=locale+'|'+currency;let format=moneyFormatters.get(key);
+ if(!format){
+  try{format=new Intl.NumberFormat(locale,{style:'currency',currency})}
+  catch{format=new Intl.NumberFormat('en-US',{style:'currency',currency})}
+  if(moneyFormatters.size>=32)moneyFormatters.delete(moneyFormatters.keys().next().value!);
+  moneyFormatters.set(key,format);
+ }
+ return format.format(value);
 }
 function convert(value:number,source:string,target:string,columns:MoneyColumns){
  if(source===target)return value;
@@ -137,18 +146,18 @@ export function installDisplayMoney(document:Document){
   if(!currency||!element.value||!Number.isFinite(amount)||amount===0)return null;
   return {currency,amount,field};
  }
- function refresh(){
+ function refresh(changed?:Set<HTMLElement>){
   if(!settings.main&&!settings.secondary)return;
-  creator.refresh(settings);
-  const active=new Set([...document.querySelectorAll<HTMLElement>(allSlots)].filter(e=>!e.closest(added)&&!ownsCreatorPublicSlot(e,document.location.pathname)&&!(e.matches(receiptSlots)&&(settings.secondary||e.closest(commissionMoneyRoot)))));
-  for(const [native,proxy]of mounts)if(!active.has(native)||!proxy.isConnected)remove(native,proxy);
+  if(!changed)creator.refresh(settings);else for(const n of changed)if(creator.isPlainRow(n))creator.refreshRow(n,settings);
+  const active=new Set([...(changed??document.querySelectorAll<HTMLElement>(allSlots))].filter(e=>e.isConnected&&!e.closest(added)&&!ownsCreatorPublicSlot(e,document.location.pathname)&&!(e.matches(receiptSlots)&&(settings.secondary||e.closest(commissionMoneyRoot)))));
+  if(!changed)for(const [native,proxy]of mounts)if(!active.has(native)||!proxy.isConnected)remove(native,proxy);
   for(const native of active){
    const current=mounts.get(native);
    if(native.matches(receiptSlots)){
     const locked=receipt(native),target=settings.secondary||settings.main;
     const result=locked&&target!==locked.currency?convert(locked.amount,locked.currency,target,settings.columns):null;
     if(!locked||target===''||result===null){if(current)remove(native,current);continue}
-    const output=current??document.createElement('span');output.dataset.nyaMoneyComparison='';output.dataset.nya='';output.translate=false;
+    const output=current??document.createElement('span');if(!current){output.dataset.nyaMoneyComparison='';output.dataset.nya='';output.translate=false}
     const caption='≈ '+moneyFormat(result,target,settings.locale);
     if(output.textContent!==caption)output.textContent=caption;
     if(!current){locked.field.after(output);mounts.set(native,output)}
@@ -159,11 +168,11 @@ export function installDisplayMoney(document:Document){
    const display=displayMoney(value,settings);
    if(!display){if(current)remove(native,current);continue}
    const proxy=current??document.createElement(native.tagName==='P'?'p':'span');
-   proxy.dataset.nyaMoneyProxy='';proxy.dataset.nya='';proxy.translate=false;
+   if(!current){proxy.dataset.nyaMoneyProxy='';proxy.dataset.nya='';proxy.translate=false}
    const classes=native.classList.contains('notranslate')?native.className:native.className+' notranslate';
    if(proxy.className!==classes)proxy.className=classes;
    proxy.toggleAttribute('data-nya-money-two',!!display.secondary);
-   proxy.title=value.raw;
+   if(proxy.title!==value.raw)proxy.title=value.raw;
    const first=proxy.firstElementChild??proxy.appendChild(document.createElement('span'));
    if(first.textContent!==display.main)first.textContent=display.main;
    let second=proxy.querySelector('[data-nya-money-second]');
@@ -174,24 +183,35 @@ export function installDisplayMoney(document:Document){
    if(!current){native.after(proxy);native.dataset.nyaMoneyHidden='';mounts.set(native,proxy)}
   }
  }
- const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;refresh()})};
+ let whole=false;const dirty=new Set<HTMLElement>();
+ const flush=()=>{frame=0;const work=whole?undefined:new Set(dirty);whole=false;dirty.clear();refresh(work)};
+ const schedule=()=>{whole=true;dirty.clear();if(!frame)frame=requestAnimationFrame(flush)};
+ const schedulePrice=(leaf:HTMLElement)=>{if(!whole)dirty.add(leaf);if(!frame)frame=requestAnimationFrame(flush)};
  const onField=(event:Event)=>{if(event.target instanceof Element&&event.target.closest(creatorMoneyFieldScope+",.priceInputContainer"))schedule()};
  const removeListeners=()=>{document.removeEventListener("input",onField,true);document.removeEventListener("change",onField,true)};
  const observer=new MutationObserver(records=>{
-  if(records.some(record=>{
-    const element=record.target instanceof Element?record.target:record.target.parentElement;
-    if(element&&(isPagePluginNode(element)||element.closest(added)))return false;
-    if(element?.closest(allSlots+","+creatorMoneySlots))return true;
-    return [...record.addedNodes,...record.removedNodes].some(node=>node instanceof Element&&!isPagePluginNode(node)&&!node.matches(added)&&
-      (node.matches(allSlots+","+creatorMoneySlots)||!!node.querySelector(allSlots+","+creatorMoneySlots)));
-  }))schedule();
+  for(const record of records){
+   const element=record.target instanceof Element?record.target:record.target.parentElement;
+   if(element&&(isPagePluginNode(element)||element.closest(added)))continue;
+   const native=element?.closest<HTMLElement>(moneySlots);
+   // Only a known public leaf whose own text changed qualifies for the fast
+   // path. Structural, editable, receipt, owner and identity changes rediscover.
+   if(native&&element===native&&!ownsCreatorPublicSlot(native,document.location.pathname)&&
+      (!native.closest(creatorMoneySlots)||creator.isPlainRow(native))&&(record.type==='characterData'||
+       record.type==='childList'&&[...record.addedNodes,...record.removedNodes].every(n=>n.nodeType===Node.TEXT_NODE))){
+    schedulePrice(native);continue;
+   }
+   if(element?.closest(allSlots+","+creatorMoneySlots)||[...record.addedNodes,...record.removedNodes].some(node=>node instanceof Element&&
+    !isPagePluginNode(node)&&!node.matches(added)&&(node.matches(allSlots+","+creatorMoneySlots)||!!node.querySelector(allSlots+","+creatorMoneySlots)))){
+    schedule();break;
+   }
+  }
  });
  return {configure(next:MoneyView){
   settings=next;
-  if(!settings.main&&!settings.secondary){observer.disconnect();removeListeners();observing=false;cancelAnimationFrame(frame);frame=0;clear();return}
+  if(!settings.main&&!settings.secondary){observer.disconnect();removeListeners();observing=false;cancelAnimationFrame(frame);frame=0;whole=false;dirty.clear();clear();return}
   if(!style){style=document.createElement('style');style.dataset.nya='';style.textContent=css+creatorMoneyCSS;document.head?.append(style)}
   if(!observing){observing=true;document.addEventListener('input',onField,true);document.addEventListener('change',onField,true);observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['readonly','disabled','value']})}
   schedule();
- },schedule,dispose(){observer.disconnect();removeListeners();cancelAnimationFrame(frame);clear();style?.remove()}};
+ },schedule,dispose(){observer.disconnect();removeListeners();cancelAnimationFrame(frame);dirty.clear();clear();style?.remove()}};
 }
-

@@ -1,6 +1,6 @@
 /** Read-only React host metadata. Match the current host props rather than an old alternate. */
 export function hostProps(e:Element):any{const key=Object.keys(e).find(k=>k.startsWith('__reactProps$'));return key?(e as any)[key]:null}
-export function hostFiber(e:Element):any{const key=Object.keys(e).find(k=>k.startsWith('__reactFiber$'));const fiber=key?(e as any)[key]:null,props=hostProps(e);return props&&fiber?.alternate?.memoizedProps===props&&fiber.memoizedProps!==props?fiber.alternate:fiber}
+export {committedOwnerCursor as hostFiber} from '../react-committed';
 /** Source schemas: Notification activityCode 29 and 30. Unknown DOM wrappers fail closed. */
 export function notificationSlot(node:Text,activity:number,foreign:string){const title=node.parentElement?.closest('.notificationTitle'),root=title?.querySelector<HTMLElement>(':scope > span:not(.inlineSubtitle):not([data-nya-i18n])');if(!root||!root.contains(node))return null;const raw=hostProps(root)?.children;if(!Array.isArray(raw))return {unknown:true} as const;let expected:Array<{kind:'parameter'|'ui';value:any}>=[];
  const actor=(value:any)=>({kind:'parameter' as const,value}),ui=(value:any)=>({kind:'ui' as const,value});

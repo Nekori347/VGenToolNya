@@ -7,6 +7,7 @@ import {setIcon,labelIcon} from './icons';
 import {menuItem} from './chat-controls';
 import {clientSizeEditor,type ClientManagerOptions} from './settings-client-preview';
 
+import {clientHandle,retargetClient,withClientNote,unverifyConflict,verifiedClient,resolvedClient,visibleClientNote,sameClientTarget} from './client-binding';
 import {profileSlug,remoteImage,PROFILE_CACHE_MS} from './client-profile';
 export {profileSlug,remoteImage,refreshProfile,PROFILE_CACHE_MS} from './client-profile';
 export function reorder<T>(items:T[],from:number,to:number){if(from<0||to<0||from>=items.length||to>=items.length)return items;const next=[...items];next.splice(to,0,next.splice(from,1)[0]);return next}
@@ -16,7 +17,7 @@ function hasClient(clients:Config['clients'],username:string,userID?:string,exce
   !!userID&&c.userID===userID));
 }
 function newClient(username:string){
- return {id:crypto.randomUUID(),username,note:'',createdAt:new Date().toISOString()};
+ return {id:crypto.randomUUID(),bindingRevision:crypto.randomUUID(),username,note:'',createdAt:new Date().toISOString()};
 }
 const access=(key:string)=>ui('clients.'+key);
 
@@ -37,17 +38,17 @@ const clientSettingsRosterCSS=`
 
 export function clientManager(parent:Node,cfg:Config,save:()=>Promise<void>,refresh?:(c:any)=>Promise<any>,currentProfile?:()=>Promise<string>,options:ClientManagerOptions={}){
  const root=el('section','',parent);root.className='vgt-client-manager';el('style',clientManagerCSS+clientActionCSS+clientSettingsRosterCSS,root);const body=el('div','',root);body.className='vgt-dialog-body';const dialog=el('dialog','',body) as HTMLDialogElement;const title=el('h3',uiLabel('添加用户'),dialog);title.id='vgt-client-dialog-heading';dialog.setAttribute('aria-labelledby',title.id);const form=el('form','',dialog);form.className='vgt-add-form';
- const handle=el('input','',form);handle.className='vgt-url-input';handle.placeholder=uiLabel('VGen 用户主页链接或 @ID');handle.setAttribute('aria-label',uiLabel('用户主页链接'));const note=el('input','',form);note.className='vgt-add-note';note.placeholder=uiLabel('备注（可选）');note.setAttribute('aria-label',uiLabel('客户备注'));note.maxLength=80;let editing='',initialHandle='',initialNote='';
+ const handle=el('input','',form);handle.className='vgt-url-input';handle.placeholder=uiLabel('VGen 用户主页链接或 @ID');handle.setAttribute('aria-label',uiLabel('用户主页链接'));const note=el('input','',form);note.className='vgt-add-note';note.placeholder=uiLabel('备注（可选）');note.setAttribute('aria-label',uiLabel('客户备注'));note.maxLength=80;let editing='',initialHandle='',initialNote='',editingTarget:any;
  let inlineDraft:{dirty:()=>boolean;finish:(keep:boolean)=>Promise<void>}|undefined;
  const dirty=()=>dialog.open&&(handle.value!==initialHandle||note.value!==initialNote)||!!inlineDraft?.dirty();
  button(form,uiLabel('取消'),()=>dialog.close());
  const commit=async()=>{const old=cfg.clients.find(c=>c.id===editing);
- if(editing&&!old)throw Error('此用户已在其他窗口移除');
- const username=profileSlug(handle.value===initialHandle&&old?old.username||old.handle:handle.value);if(hasClient(cfg.clients,username,undefined,editing))throw Error('该用户已在常用访问中');const client={...(old||newClient(username)),username,note:note.value===initialNote&&old?old.note:note.value};if(editing)cfg.clients=cfg.clients.map(c=>c.id===editing?client:c);else cfg.clients.push(client);await save();editing='';add.textContent=uiLabel('添加');handle.value='';note.value='';dialog.close();render()};const add=button(form,uiLabel('添加'),commit);add.className='vgt-primary';form.onsubmit=e=>{e.preventDefault();add.click()};
+ if(editing&&!sameClientTarget(old,editingTarget))throw Error('此用户已在其他窗口移除');
+ const username=profileSlug(handle.value===initialHandle&&old?old.username||old.handle:handle.value);if(hasClient(cfg.clients,username,undefined,editing))throw Error('该用户已在常用访问中');const next=old?(clientHandle(old)===username.toLowerCase()?old:retargetClient(old,username)):newClient(username);const client=withClientNote(next,note.value===initialNote&&old?old.note:note.value);if(editing)cfg.clients=cfg.clients.map(c=>c.id===editing?client:c);else cfg.clients.push(client);await save();editing='';add.textContent=uiLabel('添加');handle.value='';note.value='';dialog.close();render()};const add=button(form,uiLabel('添加'),commit);add.className='vgt-primary';form.onsubmit=e=>{e.preventDefault();add.click()};
  const toolbar=el('div','',body);
  labelIcon(button(toolbar,'',()=>{editing='';initialHandle=handle.value='';initialNote=note.value='';add.textContent=uiLabel('添加');title.textContent=uiLabel('添加用户');dialog.showModal();handle.focus()}),'add',uiLabel('添加用户'));
  if(currentProfile||location.origin==='https://vgen.co')labelIcon(button(form,'',async()=>{handle.value=profileSlug(currentProfile?await currentProfile():location.href)}),'add',uiLabel('填入当前主页'));
- if(refresh)labelIcon(button(toolbar,'',async()=>{const targets=[...cfg.clients];const all=await Promise.allSettled(targets.map(c=>refresh(c)));const result=new Map(targets.map((c,i)=>[c.id,all[i]]));cfg.clients=cfg.clients.map(c=>{const item=result.get(c.id);return item?.status==='fulfilled'?{...c,...item.value,id:c.id,note:c.note}:c});await save();render()}),'refresh',uiLabel('刷新全部资料'));
+ if(refresh)labelIcon(button(toolbar,'',async()=>{const targets=[...cfg.clients];const all=await Promise.allSettled(targets.map(c=>refresh(c)));const result=new Map(targets.map((c,i)=>[c.id,{before:c,item:all[i]}]));cfg.clients=cfg.clients.map(c=>{const entry=result.get(c.id);return entry?.item.status==='fulfilled'?resolvedClient(c,entry.before,entry.item.value)??c:c});await save();render()}),'refresh',uiLabel('刷新全部资料'));
  const list=el('div','',body);list.className='vgt-manage-list';
  const sizeEditor=clientSizeEditor(options.sizes||body,cfg,save,options);
  const render=()=>{sizeEditor();if(inlineDraft?.dirty())return;list.replaceChildren();if(!cfg.clients.length)el('div',uiLabel('还没有常用访问用户'),list).className='vgt-empty-manage';cfg.clients.forEach((client,index)=>{
@@ -58,6 +59,7 @@ export function clientManager(parent:Node,cfg:Config,save:()=>Promise<void>,refr
   const inlineNote=el('input','',holder) as HTMLInputElement;
   inlineNote.className='vgt-note-input';inlineNote.value=client.note||'';inlineNote.placeholder=uiLabel('添加备注');inlineNote.maxLength=80;
   inlineNote.setAttribute('aria-label','@'+client.username+' '+uiLabel('客户备注'));inlineNote.readOnly=true;
+  if(client.note&&!visibleClientNote(client)){const origin=el('small',ui('clients.noteOrigin',{handle:client.noteOriginHandle||client.username||client.handle}),wrap);origin.className='vgt-original-id'}
   const accept=button(holder,'',()=>finish(true));setIcon(accept,'copyConfirmed',uiLabel('保存修改'));accept.hidden=true;
   accept.onpointerdown=(e:PointerEvent)=>e.preventDefault();
   let initial=inlineNote.value,editingNote=false,saving=false;
@@ -65,15 +67,16 @@ export function clientManager(parent:Node,cfg:Config,save:()=>Promise<void>,refr
   function begin(){
    if(editingNote||saving)return;
    if(inlineDraft&&inlineDraft!==draft){if(inlineDraft.dirty())return;void inlineDraft.finish(false)}
-   const saved=cfg.clients.find(item=>item.id===client.id);if(!saved)return;
+   const saved=cfg.clients.find(item=>item.id===client.id);if(!sameClientTarget(saved,client))return;
    inlineDraft=draft;initial=inlineNote.value=saved.note||'';editingNote=true;inlineNote.readOnly=false;accept.hidden=false;holder.dataset.editing='';
   }
   async function finish(keep:boolean){
    if(!editingNote||saving)return;
    const next=inlineNote.value,saved=cfg.clients.find(item=>item.id===client.id);
    if(keep&&next!==initial&&saved){
+    if(!sameClientTarget(saved,client))throw Error(access('chat.identity'));
     saving=true;inlineNote.readOnly=true;
-    cfg.clients=cfg.clients.map(item=>item.id===client.id?{...item,note:next}:item);
+    cfg.clients=cfg.clients.map(item=>item.id===client.id?withClientNote(item,next):item);
     try{await save()}catch(error){
      inlineNote.readOnly=false;throw error;
     }finally{saving=false}
@@ -93,9 +96,9 @@ export function clientManager(parent:Node,cfg:Config,save:()=>Promise<void>,refr
   };
   const link=el('a',ui('clientVisits.originalId',{handle:'@'+(client.username||client.handle)}),wrap);link.className='vgt-original-id';link.href='https://vgen.co/'+encodeURIComponent(profileSlug(client.username||client.handle));link.target='_blank';link.rel='noreferrer';
   const userActions=uiLabel('用户操作');
-  const trigger=el('button','',row);setIcon(trigger,'more',userActions);const menu=anchoredPopover(trigger,row,userActions);trigger.onclick=()=>menu.open();const actions=menu.panel;setIcon(button(actions,'',()=>{editing=client.id;initialHandle=handle.value=client.username||client.handle;initialNote=note.value=client.note||'';add.textContent=uiLabel('保存修改');title.textContent=uiLabel('编辑用户');dialog.showModal();handle.focus()}),'edit',uiLabel('编辑用户'));
+  const trigger=el('button','',row);setIcon(trigger,'more',userActions);const menu=anchoredPopover(trigger,row,userActions);trigger.onclick=()=>menu.open();const actions=menu.panel;setIcon(button(actions,'',()=>{editing=client.id;editingTarget={...client};initialHandle=handle.value=client.username||client.handle;initialNote=note.value=client.note||'';add.textContent=uiLabel('保存修改');title.textContent=uiLabel('编辑用户');dialog.showModal();handle.focus()}),'edit',uiLabel('编辑用户'));
   for(const [icon,to]of [['up',index-1],['down',index+1]]as [string,number][])setIcon(button(actions,'',async()=>{cfg.clients=reorder(cfg.clients,index,to);await save();render()}),icon,icon==='up'?uiLabel('上移'):uiLabel('下移'));
-  if(refresh)setIcon(button(actions,'',async()=>{const updated=await refresh(client);cfg.clients=cfg.clients.map(c=>c.id===client.id?{...c,...updated,id:c.id,note:c.note}:c);await save();render()}),'refresh',uiLabel('刷新资料'));
+  if(refresh)setIcon(button(actions,'',async()=>{const updated=await refresh(client);const live=cfg.clients.find(c=>c.id===client.id);if(!sameClientTarget(live,client))throw Error(access('chat.identity'));let row=resolvedClient(live,client,updated);if(!row&&live.userID&&live.userID!==updated.userID&&confirm(ui('clients.rebind',{handle:live.username||live.handle})))row=resolvedClient(live,client,updated,true);if(!row)throw Error(access('chat.identity'));cfg.clients=cfg.clients.map(c=>c.id===client.id?row:c);await save();render()}),'refresh',uiLabel('刷新资料'));
   labelIcon(button(actions,'',async()=>{if(!confirm(uiLabel('从常用访问中移除此用户？')))return;cfg.clients=cfg.clients.filter(c=>c.id!==client.id);await save();render()}),'delete',uiLabel('删除'));
  })};
  render();return Object.assign(render,{dirty,commit:async()=>{if(inlineDraft?.dirty())await inlineDraft.finish(true);if(dialog.open&&(handle.value!==initialHandle||note.value!==initialNote))await commit()}});
@@ -155,9 +158,32 @@ export class ClientsPanel{
   if(panel)panel.dataset.theme=this.host.hasAttribute('data-dark')?'dark':'light';
   if(this.root.querySelector('.vgt-quick-add:popover-open,.vgt-access-menu:popover-open'))return;
   const signature=JSON.stringify([this.cfg.clients,this.cfg.clientsSettings,uiLabel('常用访问'),innerHeight]);if(signature===this.signature)return;this.signature=signature;this.render();
-  if(this.cfg.clients.some(c=>!c.profileFetchedAt||Date.now()-c.profileFetchedAt>=PROFILE_CACHE_MS))void this.refresh(false);
+  if(this.cfg.clients.some(c=>verifiedClient(c)&&Date.now()-(c.profileFetchedAt||0)>=PROFILE_CACHE_MS))void this.refresh(false);
  }
- async refresh(force:boolean){if(this.refreshing)return;this.refreshing=true;this.refreshButton();try{for(const c of [...this.cfg.clients]){if(!force&&c.profileFetchedAt&&Date.now()-c.profileFetchedAt<PROFILE_CACHE_MS)continue;try{const value=await this.bridge('profile',{value:{username:c.username||c.handle}});this.cfg.clients=this.cfg.clients.map(old=>old.id===c.id?{...old,...Object.fromEntries(Object.entries(value).filter(([,v])=>v!==undefined)),id:old.id,note:old.note}:old)}catch(e){c.refreshError=e.message;c.profileFetchedAt=Date.now()-PROFILE_CACHE_MS+15*60000}}await this.save();this.signature='';this.sync()}finally{this.refreshing=false;this.refreshButton()}}
+ private async actor(){try{return String((await this.bridge('communication-context',{value:{identityOnly:true}}))?.account||'')}catch{return ''}}
+ async refresh(force:boolean){
+  if(this.refreshing)return;this.refreshing=true;this.refreshButton();
+  try{
+   const actor=await this.actor();if(!actor)return;
+   const results=new Map<string,{before:any;value?:any;error?:string}>();
+   for(const c of [...this.cfg.clients]){
+    if(!force&&(!verifiedClient(c)||Date.now()-(c.profileFetchedAt||0)<PROFILE_CACHE_MS))continue;
+    if(!this.host?.isConnected||!this.cfg.modules.clients||await this.actor()!==actor)return;
+    try{results.set(c.id,{before:c,value:await this.bridge('profile',{value:{username:c.username||c.handle}})})}
+    catch(e){results.set(c.id,{before:c,error:String(e.message||e)})}
+   }
+   if(!results.size||!this.host?.isConnected||!this.cfg.modules.clients||await this.actor()!==actor)return;
+   const original=this.cfg.clients,next=original.map(c=>{
+    const r=results.get(c.id);if(!r||!sameClientTarget(c,r.before))return c;
+    if(r.error)return verifiedClient(c)?{...c,refreshError:r.error,profileFetchedAt:Date.now()-PROFILE_CACHE_MS+15*60000}:c;
+    return resolvedClient(c,r.before,r.value)??unverifyConflict(c,r.before,r.value)??c;
+   });
+   if(!next.some((v,i)=>v!==original[i]))return;
+   this.cfg.clients=next;
+   try{await this.save()}catch(e){if(this.cfg.clients===next)this.cfg.clients=original;throw e}
+   this.signature='';this.sync();
+  }finally{this.refreshing=false;this.refreshButton()}
+ }
  refreshButton(){
   const button=this.root?.querySelector<HTMLButtonElement>('.vgt-refresh');
   if(button){button.disabled=this.refreshing;button.setAttribute('aria-busy',String(this.refreshing))}
@@ -187,15 +213,16 @@ export class ClientsPanel{
    if(hasClient(this.cfg.clients,username)){showError('duplicate');return}
    add.disabled=true;input.readOnly=true;form.setAttribute('aria-busy','true');
    try{
-    let profile;
+    const actor=await this.actor();let profile;
     try{profile=await this.bridge('profile',{value:{username}})}
     catch(error){
      if(popup.panel.matches(':popover-open'))showError(/HTTP 404/.test(String(error))?'notFound':'lookupFailed');
      return;
     }
     if(!popup.panel.matches(':popover-open'))return;
+    if(await this.actor()!==actor){showError('lookupFailed');return}
     if(hasClient(this.cfg.clients,profile.username||username,profile.userID)){showError('duplicate');return}
-    const client={...profile,...newClient(profile.username||username)};
+    const fresh=newClient(username),client=resolvedClient(fresh,fresh,profile);if(!client){showError('lookupFailed');return}
     this.cfg.clients=[...this.cfg.clients,client];
     try{await this.save()}catch{
      this.cfg.clients=this.cfg.clients.filter(c=>c.id!==client.id);
@@ -241,7 +268,7 @@ export class ClientsPanel{
    const cover=remoteImage(c.bannerURL);
    if(cover){row.dataset.cover='';row.style.setProperty('--vgt-cover-image',`url("${cover}")`)}
 
-   const username=c.username||c.handle, chatKey=c.userID||username.toLowerCase();
+   const username=c.username||c.handle,chatKey=c.id+':'+(c.bindingRevision||username.toLowerCase());
    const talkLabel=ui('clients.chat');
    const chat=el('button','',row) as HTMLButtonElement;chat.type='button';
    chat.onclick=async event=>{
@@ -249,9 +276,25 @@ export class ClientsPanel{
     chat.disabled=true;
     this.chatPending.add(chatKey);chat.setAttribute('aria-busy','true');
     try{
-     const result=await rpc('native-profile-chat-open',{payload:{userID:c.userID,username}}).catch(()=>'failed');
+     const getAccount=()=>this.actor();
+     const actor=await getAccount();if(!actor){this.chatFeedback(access('chat.signIn'));return}
+     let live=this.cfg.clients.find(row=>row.id===c.id);if(!sameClientTarget(live,c)){this.chatFeedback(access('chat.identity'));return}
+     if(!verifiedClient(live)||Date.now()-(live.profileFetchedAt||0)>=PROFILE_CACHE_MS){
+      const publicProfile=await rpc('native',{op:'profile',value:{username}}),current=this.cfg.clients.find(row=>row.id===c.id);
+      const rebound=resolvedClient(current,c,publicProfile);
+      if(await getAccount()!==actor){this.chatFeedback(access('chat.identity'));return}
+      if(!rebound){
+       const now=this.cfg.clients.find(row=>row.id===c.id),conflict=now&&unverifyConflict(now,c,publicProfile);
+       if(conflict){const prior=this.cfg.clients,next=prior.map(row=>row.id===c.id?conflict:row);this.cfg.clients=next;try{await this.save()}catch{if(this.cfg.clients===next)this.cfg.clients=prior}}
+       this.chatFeedback(access('chat.identity'));return;
+      }
+      if(!sameClientTarget(this.cfg.clients.find(row=>row.id===c.id),c)){this.chatFeedback(access('chat.identity'));return}
+      this.cfg.clients=this.cfg.clients.map(row=>row.id===c.id?rebound:row);await this.save();live=rebound;
+     }
+     if(!this.host?.isConnected||!this.cfg.modules.clients||!sameClientTarget(this.cfg.clients.find(row=>row.id===c.id),c)||await getAccount()!==actor){this.chatFeedback(access('chat.identity'));return}
+     const result=await rpc('native-profile-chat-open',{payload:{userID:live.userID,expectedAccount:actor,contact:live.bindingProof}}).catch(()=>'failed');
      if(result!=='opened')this.chatFeedback(access('chat.'+result));
-    }finally{
+    }catch{this.chatFeedback(access('chat.failed'))}finally{
      this.chatPending.delete(chatKey);
      for(const trigger of this.root?.querySelectorAll<HTMLButtonElement>('.vgt-avatar-chat')||[]){
       if(trigger.dataset.chatKey===chatKey){trigger.disabled=false;trigger.removeAttribute('aria-busy')}
@@ -276,9 +319,9 @@ export class ClientsPanel{
    const identity=el('span','',meta);identity.className='vgt-client-identity';
    el('span',c.displayName||handle,identity).className='vgt-client-name';
    el('span',handle,identity).className='vgt-client-handle';
-   const summary=c.note||c.announcementMessage;
+   const summary=visibleClientNote(c)||c.announcementMessage;
    el('span',summary||'',meta).className='vgt-client-hint';
-   const date=(v:any)=>v?uiDate(new Date(v),'date')||'—':'—';el('span',ui('clientVisits.updates',{service:date(c.lastServiceUpdate),portfolio:date(c.lastPortfolioUpdate)}),meta).className='vgt-client-updates';row.title=[c.displayName,handle,c.note,c.announcementMessage,c.userID?ui('clientVisits.userId',{id:c.userID}):'',c.refreshError].filter(Boolean).join('\n');
+   const date=(v:any)=>v?uiDate(new Date(v),'date')||'—':'—';el('span',ui('clientVisits.updates',{service:date(c.lastServiceUpdate),portfolio:date(c.lastPortfolioUpdate)}),meta).className='vgt-client-updates';row.title=[c.displayName,handle,visibleClientNote(c),c.announcementMessage,c.userID?ui('clientVisits.userId',{id:c.userID}):'',c.refreshError].filter(Boolean).join('\n');
   });
  }
 }

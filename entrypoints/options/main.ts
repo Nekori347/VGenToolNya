@@ -12,11 +12,12 @@ import {buildLabel} from '../../src/build-info';
 import {resourceChanges} from '../../src/resource-changes';
 import {installUIFonts} from '../../src/ui-appearance';
 import {labelIcon,setIcon} from '../../src/icons';
-import {scriptLanguages,type ScriptLanguage} from '../../src/chat-language';
+import {scriptLanguages,type ScriptLanguage,type ScriptMemberIntent} from '../../src/chat-language';
 import {anchoredPopover} from '../../src/popover';
 import {nativeSettingsPaletteCSS} from '../../src/native-controls';
 import {appendNoticeGroupIcon} from '../../src/notification-group-icon';
 import {orderBusinessRoute,orderManagerFor,settingsRoutes,type OrderBusinessTab,type OrderBusinessView} from './settings-routing';
+import {displayExchangeRateStorageKey} from '../../src/display-exchange-rates';
 import {renderCurrencySettings} from './settings-currency';
 import {renderDataSettings} from './settings-data';
 import {blockText} from '../../src/block-list-ui';
@@ -113,24 +114,27 @@ function refreshWorkResources(){
  workRead=refreshPreferences().finally(()=>{workRead=undefined});
  return workRead;
 }
-const resumeResources=()=>{if(!document.hidden)void refreshWorkResources().catch(()=>{})};
+const wakeCurrency=()=>{if(!document.hidden&&!workFrame&&currentPage.startsWith('currency/'))pages.get(currentPage)?.dispatchEvent(new Event('nya-currency-show'))};
+window.addEventListener('online',wakeCurrency);
+const resumeResources=()=>{if(!document.hidden){void refreshWorkResources().catch(()=>{});wakeCurrency()}};
 window.addEventListener('pageshow',resumeResources);
 document.addEventListener('visibilitychange',resumeResources);
 document.addEventListener('resume',resumeResources);
 const aiPreferenceKeys=['chatAiLocalV1',...aiStorageKeys];
 chrome.storage.onChanged.addListener((changes,area)=>{
  if(area!=='local')return;
+ if(Object.hasOwn(changes,displayExchangeRateStorageKey)&&!workFrame&&currentPage.startsWith('currency/'))pages.get(currentPage)?.dispatchEvent(new CustomEvent('nya-currency-cache',{detail:changes[displayExchangeRateStorageKey].newValue}));
  if(userKeys.some(key=>Object.hasOwn(changes,key)))void refreshPreferences().catch(()=>{});
  // Current page only. Cached pages refresh on activation; replaced language trees leave no global listeners.
  if(!workFrame&&aiPreferenceKeys.some(key=>Object.hasOwn(changes,key)))pages.get(currentPage)?.dispatchEvent(new Event('nya-ai-storage'));
 });
-async function save(patch:Record<string,unknown>,featureChoice?:string){
+async function save(patch:Record<string,unknown>,featureChoice?:string,scriptMember?:ScriptMemberIntent){
  try{
   if(patch.clients===config.clients&&patch.clientsSettings===config.clientsSettings){
    const sizes=Object.fromEntries(Object.entries(config.clientsSettings).filter(([key,val])=>val!==stored.clientsSettings[key]));
    await rpc('save-patch',{config:{clientsSettings:sizes},clientChanges:resourceChanges(stored.clients,config.clients)});
-  }else await rpc('save-patch',{config:patch,featureChoice});
- }catch(error){await refreshPreferences().catch(()=>{});throw error}
+  }else await rpc('save-patch',{config:patch,featureChoice,scriptMember});
+ }catch(error){await refreshPreferences().catch(()=>adopt(structuredClone(stored)));throw error}
  await refreshPreferences();showStatus(uiLabel('已保存'));
 }
 function section(parent:HTMLElement,title:string){
@@ -240,7 +244,7 @@ function chatLanguageSettings(region:HTMLElement){
  const menu=anchoredPopover(add,list,t('addLanguage'));menu.panel.classList.add('sf-settings-popover');
  const nameOf=(key:ScriptLanguage)=>ui('chat.language'+key[0].toUpperCase()+key.slice(1));
  const key=()=>config.chatLanguageMode==='block'?'chatBlockedScripts':'chatAllowedScripts';
- const update=async(patch:Record<string,unknown>)=>{try{await save(patch)}catch(error){report(error);sync()}};
+ const update=async(op:ScriptMemberIntent['op'],member:ScriptLanguage)=>{try{await save({},undefined,{field:key(),op,member})}catch(error){report(error);sync()}};
  const sync=()=>{
   const selected=config[key()];caption.textContent=t(config.chatLanguageMode==='block'?'blockList':'allowList');
   const unused=(Object.keys(scriptLanguages) as ScriptLanguage[]).filter(value=>!selected.includes(value));
@@ -249,11 +253,11 @@ function chatLanguageSettings(region:HTMLElement){
   chips.replaceChildren();menu.panel.replaceChildren();
   for(const value of selected){
    const text=nameOf(value),chip=el('span',text,chips);chip.className='vtq-editor-chip';
-   const remove=button(chip,'',()=>update({[key()]:config[key()].filter(item=>item!==value)}));
+   const remove=button(chip,'',()=>update('remove',value));
    setIcon(remove,'close',ui('chat.languageRemove',{language:text}));remove.disabled=!enables();
   }
   for(const value of unused){
-   const option=button(menu.panel,nameOf(value),async()=>{menu.close();add.focus();await update({[key()]:[...config[key()],value]})});
+   const option=button(menu.panel,nameOf(value),async()=>{menu.close();add.focus();await update('add',value)});
    option.setAttribute('role','menuitem');option.disabled=!enables();
   }
  };
@@ -450,6 +454,7 @@ function activate(){
   const page=el('div','',pane);page.className='sf-page';page.dataset.route=key;pages.set(key,page);renderPage(page,domain,tab,detail,selected);
  }
  for(const [id,element] of pages)element.hidden=id!==key;
+ if(!mountedPage&&domain==='currency'&&(key!==currentPage||wasWork))pages.get(key)?.dispatchEvent(new Event('nya-currency-show'));
  if((mountedPage||key!==currentPage)&&domain==='about')pages.get(key)?.dispatchEvent(new Event('nya-release-update-show'));
  if(key!==currentPage&&(domain==='ai'||domain==='orders'||domain==='chat'||domain==='translation'))pages.get(key)?.dispatchEvent(new Event('nya-ai-show'));
  if(key!==currentPage||wasWork){

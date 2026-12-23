@@ -146,6 +146,7 @@ export function createUpdateNotice(config:()=>Config,open:()=>void){
    revoke();dismiss();target={targetTag,currentVersion,targetVersion};settled=requested=false;retryAt=0;schedule();
   },
   sync(){card?.sync();schedule()},
+  syncTheme(){if(card)theme(card.host,config())},
   dispose(){disposed=true;life.abort();revoke();dismiss()},
  };
 }

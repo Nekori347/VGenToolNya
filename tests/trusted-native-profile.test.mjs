@@ -4,7 +4,7 @@ import {applyNativeProfileOpen,parseNativeProfileOpen,isProfileChatResult} from 
 
 test('profile action parser accepts only the bounded VGen identity selectors and result statuses',()=>{
  assert.deepEqual(parseNativeProfileOpen({username:'@fixture-user'}),{username:'fixture-user'});
- assert.deepEqual(parseNativeProfileOpen({userID:'id_fixture',username:'irrelevant'}),{userID:'id_fixture'});
+ assert.equal(parseNativeProfileOpen({userID:'id_fixture',username:'irrelevant'}),null);
  assert.equal(parseNativeProfileOpen({username:'creator'}),null);
  assert.equal(parseNativeProfileOpen({userID:'x'.repeat(161)}),null);
  assert.equal(isProfileChatResult('verification'),true);
@@ -43,6 +43,7 @@ test('the isolated runner preserves open/create/access and native verification w
  const w={TURBOPACK:{push(entry){if(typeof entry[2]==='function')entry[2]({c:new Map(),i:id=>modules.get(id)})}}};w.top=w;
  Object.assign(globalThis,{location:{origin:'https://vgen.co'},document:{querySelector:()=>element},window:w});
  try{
+  assert.equal(await applyNativeProfileOpen({userID:target,expectedAccount:'other-fixture',contact:{row:'row',revision:'generation',handle:'artist',userID:target}}),'identity');
   assert.equal(await applyNativeProfileOpen({userID:target}),'opened');
   assert.deepEqual(stats,{opens:1,queries:1,requests:0,usedNativeVerification:0});
   assert.equal(await applyNativeProfileOpen({userID:target}),'opened');

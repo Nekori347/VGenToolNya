@@ -1,6 +1,8 @@
+import {phaseForElement} from './workflow-phase-caption';
 import {hostProps,hostFiber} from './react-source';
 import {notificationMessage,dateMessage,commissionCardDateMessage,nativeClockMessage,commissionSubmittedMessage} from './notification-messages';
 import type {MessageDescriptor} from './resources';
+import {referenceUploaderState} from './reference-uploader-state';
 function propsUp(e:Element){const result:any[]=[];let f=hostFiber(e);for(let n=0;f&&n<28;f=f.return,n++)if(f.memoizedProps)result.push(f.memoizedProps);return result}
 function prop(e:Element,key:string){return propsUp(e).find(p=>p[key]!==undefined)?.[key]}
 /** TransactionList (22txdfvstox7e) keys each native li by transactionID and
@@ -59,6 +61,15 @@ function checklistFamily(e:Element){
 function modalPayment(e:Element){const modal=e.closest('[class*="CommissionModal__Container"]');for(const badge of modal?.querySelectorAll('.commissionSideColumn .infoTextGroup [class*="Badge__Container"]')||[]){const status=prop(badge,'paymentStatus');if(typeof status==='string')return status}return null}
 /** Roles are selected by registered component slots. Native enum values/flags select states, never translated captions. */
 export function semanticState(e:Element,role:string,source:string,index?:number):MessageDescriptor|null{
+ if(role.startsWith('reference-uploader-'))return referenceUploaderState(role,source,propsUp(e));
+ if(role==='native-challenge-confirm'){
+  const ancestors=propsUp(e);
+  if(!ancestors.some(p=>p?.contest&&typeof p.contest==='object'&&p.isOpen===true&&typeof p.onRequestClose==='function'&&typeof p.fetchContestSubmissionIDs==='function'))return null;
+  const native=ancestors.find(p=>p?.heading==='Wait! You have unsaved changes!'&&p.subHeading==='Are you sure you want to leave? Unsaved changes will be lost forever.'&&p.confirmButtonLabel==='Continue editing'&&p.cancelButtonLabel==='Discard changes and leave'||p?.heading==='Are you sure?'&&p.subHeading==="Once you save your submission, editing access will be locked again. Please ensure you've updated everything that was required."&&p.confirmButtonLabel==='Submit entry');
+  if(!native)return null;
+  const labels:Record<string,string>={[native.heading]:native.confirmButtonLabel==='Submit entry'?'confirm':'unsaved',[native.subHeading]:native.confirmButtonLabel==='Submit entry'?'lockEdit':'leaveNote',[native.confirmButtonLabel]:native.confirmButtonLabel==='Submit entry'?'submit':'continue'};if(native.cancelButtonLabel)labels[native.cancelButtonLabel]='discard';
+  return Object.hasOwn(labels,source)?bind('challenge.dialog.'+labels[source],source):source==='Cancel'?bind('actions.cancel',source):null;
+ }
  if(role==='native-snackbar-showcase-already-liked'){
   const original=source.trim();
   return original==='Showcase already liked'?bind('portfolio.showcaseCard.alreadyLiked',original):null;
@@ -67,15 +78,7 @@ export function semanticState(e:Element,role:string,source:string,index?:number)
   const original=source.trim(),name=/^Notify me every time (.+)\.\.\.$/u.exec(original)?.[1];
   return name?.trim()?bind('profile.followPreferences.heading',original,{name}):null;
  }
- if(role==='commission-editor-phase'){
-  // Workflow phases are editable. Match complete stock choice sets in the
-  // native phase picker, including its portal, and leave custom sets alone.
-  const p=propsUp(e).find(p=>p.variant==='accent-4-lightest-2'&&p.disableMobileOverlay===true&&p.dropdownPlacement==='bottom-start'&&p.dropdownOffsetRem===.75&&Array.isArray(p.choices));
-  const stock=[['To-decide','Shortlist'],['Waiting','Reminded'],['To-do'],['Working']];
-  const ids:Record<string,string>={'To-decide':'phaseTodecide',Shortlist:'phaseShortlist',Waiting:'phaseWaiting',Reminded:'phaseReminded','To-do':'phaseTodo',Working:'phaseWorking'};
-  const set=p&&stock.find(labels=>labels.length===p.choices.length&&labels.every((name,i)=>p.choices[i]?.label===name&&p.choices[i]?.mobileLabel==='Move to '+name));
-  return set?.includes(source)?bind('commission.editor.'+ids[source],source):null;
- }
+ if(role==='commission-editor-phase')return phaseForElement(e,source);
  if(role==='commission-editor-start-month'&&e instanceof HTMLOptionElement){
   const select=e.closest('select'),p=select&&propsUp(select).find(p=>Array.isArray(p.choices));
   const choice=p?.choices.find(c=>c.value===e.value);
@@ -260,10 +263,16 @@ export function semanticState(e:Element,role:string,source:string,index?:number)
   const date=source.startsWith('Published ')?commissionSubmittedMessage('Submitted '+source.slice(10)):null;return date?bind('discount.publishedAt',source,date.values):null;
  }
  if(role.startsWith('discount-delete-')){
-  const native=propsUp(e).find(p=>p.heading==='Delete discount?'&&p.subHeading==='Deleting this discount will remove it from all Services & Products that are currently using it.');if(!native)return null;
-  if(role==='discount-delete-title')return bind('discount.delete.title',native.heading);
-  if(role==='discount-delete-description')return bind('discount.delete.description',native.subHeading);
-  return source==='Yes, delete'?bind('discount.delete.confirm',source):source==='Cancel'?bind('actions.cancel',source):null;
+  // Both discount dialogs use the same native ConfirmModalContent. Read its
+  // owning React props rather than gate on a text node that other adapters can
+  // alter. Preserve layout identifiers for existing user language packs.
+  const native=propsUp(e).find(p=>p.heading==='Delete discount?'&&p.subHeading==='Deleting this discount will remove it from all Services & Products that are currently using it.'||
+    p.heading==='Are you sure you want to update an active discount?'&&p.subHeading==='This will update all Services & Products that are currently using this discount.'&&p.confirmButtonLabel==='Save');
+  if(!native)return null;
+  const active=native.heading==='Are you sure you want to update an active discount?';
+  if(role==='discount-delete-title')return bind(active?'discount.confirmActive.title':'discount.delete.title',native.heading);
+  if(role==='discount-delete-description')return bind(active?'discount.confirmActive.body':'discount.delete.description',native.subHeading);
+  return active&&source==='Save'?bind('actions.save',source):!active&&source==='Yes, delete'?bind('discount.delete.confirm',source):source==='Cancel'?bind('actions.cancel',source):null;
  }
  if(role==='commission-delivery-date'){
   const updated=source.startsWith('New submissions '),submitted=source.startsWith('Submitted ');if(!updated&&!submitted)return null;
