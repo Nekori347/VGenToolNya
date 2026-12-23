@@ -2,6 +2,7 @@ import {foreignTranslation,protectSurface} from './locale/isolation';
 import {createActionIcon} from './icons';
 import {ui} from './locale/ui-language';
 import {canonicalAiLocale} from './active-ai-locale';
+import {profileBio} from './profile-bio';
 
 export type AiTranslationSurface='chat'|'scope'|'review'|'private'|'profile'|'service'|'delivery'|'background';
 export type AiTranslationMode='off'|'immersive'|'ai';
@@ -18,7 +19,6 @@ const rowSelector='.str-chat__message,.str-chat__message-simple,[data-nya-chat-o
 const chatText=chatRoot+' .str-chat__message-text';
 const persistedAnswer=modal+' .formResponses .questionFields [data-request-form-screen-item] .questionForDisplay > .questionContent';
 const savedScope=modal+' .proposalContainer > .inputSection:first-child';
-const profileBio='[class*="ProfileSidebar__ProfileSectionContent"] pre.bio';
 const serviceDescription=':is([class*="ServiceListing__"],[class*="ServiceScreen__"]) .serviceDescription [data-slate-editor=true][contenteditable=false]';
 const finalDelivery=':is([class*="FinalDeliveryScreen__Container"],.vg__sc-c5258dcf-0) > .sectionContainer > .finalDeliverySection > pre.finalDeliveryMessage';
 const skipText='[data-nya-ai-translation],[data-nya],[data-nya-i18n],button,script,style,svg,[hidden],.bolded,.str-chat__quoted-message,.str-chat__message-mentions, .str-chat__message-timestamp,.str-chat__message-simple-timestamp,'+foreignTranslation;

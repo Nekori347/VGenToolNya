@@ -69,8 +69,8 @@ export function installCommunication({bridge,locale,openSettings,scopeChanged}:{
   try{
    const v=await rpc('chat-ai-status');
    if(closed||token!==requested)return;
-   const oldScope=scopeMode(),oldPrivate=privateImmersive(),oldReview=reviewImmersive();
-   prefs=v;loaded=true;if(oldScope!==scopeMode()||oldPrivate!==privateImmersive()||oldReview!==reviewImmersive())scopeChanged();sync();schedule();
+   const oldScope=scopeMode(),oldPrivate=privateImmersive(),oldReview=reviewImmersive(),oldProfile=profileImmersive();
+   prefs=v;loaded=true;if(oldScope!==scopeMode()||oldPrivate!==privateImmersive()||oldReview!==reviewImmersive()||oldProfile!==profileImmersive())scopeChanged();sync();schedule();
   }catch{/* Existing features do not depend on the new AI service. */}
  }
  const changed:Parameters<typeof chrome.storage.onChanged.addListener>[0]=(delta,area)=>{if(area==='local'&&keys.some(k=>Object.hasOwn(delta,k)))void settings()};
@@ -81,9 +81,9 @@ export function installCommunication({bridge,locale,openSettings,scopeChanged}:{
  document.addEventListener('visibilitychange',visibility);
  void settings();
  function scopeMode(){return prefs.translate.scope==='ai'&&!(prefs.translationReady??prefs.ready)?'immersive':prefs.translate.scope??'immersive'}
- function regionImmersive(region:'private'|'review'){if(!loaded)return false;return prefs.translate[region]==='immersive'||prefs.translate[region]==='ai'&&!(prefs.translationReady??prefs.ready)}
- const privateImmersive=()=>regionImmersive('private'),reviewImmersive=()=>regionImmersive('review');
- return {schedule,scopeMode,privateImmersive,reviewImmersive,localeChanged(){
+ function regionImmersive(region:'private'|'review'|'profile'){if(!loaded)return false;return prefs.translate[region]==='immersive'||prefs.translate[region]==='ai'&&!(prefs.translationReady??prefs.ready)}
+ const privateImmersive=()=>regionImmersive('private'),reviewImmersive=()=>regionImmersive('review'),profileImmersive=()=>regionImmersive('profile');
+ return {schedule,scopeMode,privateImmersive,reviewImmersive,profileImmersive,localeChanged(){
   const next=locale();if(closed)return;
   if(next===currentLocale){dock.sync();return;}
   currentLocale=next;for(const job of active.values())job.abort();

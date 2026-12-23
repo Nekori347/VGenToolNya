@@ -3,6 +3,7 @@ import {isPagePluginNode} from './dom-safe';
 import {foreignTranslation} from './locale/isolation';
 import {hostProps} from './locale/react-source';
 import {createActionIcon,setIcon} from './icons';
+import {profileAboutRoot,profileAboutBio} from './profile-bio';
 
 // The native order's saved customer responses are distinct from the editable
 // request, proposal, final-delivery and artist-note forms.
@@ -44,8 +45,8 @@ const css=`
 [data-nya-order-copy-status]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 [data-nya-order-status]{margin:3px 4px;color:inherit;opacity:.72;font-size:.75rem;line-height:1.3}
 `;
-type Labels={translate:string;inactive:string;empty?:string;present?:string;copyOriginal?:string;copyTranslation?:string;copyUnavailable?:string;copySucceeded?:string;copyFailed?:string};
-type Frame={reviewSurface?:'note'|'review';native:HTMLElement;container:HTMLElement;value:string;prefix:HTMLElement|null;identity:unknown;translated:boolean;multiline:boolean};
+type Labels={profileTranslate?:string;translate:string;inactive:string;empty?:string;present?:string;copyOriginal?:string;copyTranslation?:string;copyUnavailable?:string;copySucceeded?:string;copyFailed?:string};
+type Frame={profileSurface?:true;reviewSurface?:'note'|'review';native:HTMLElement;container:HTMLElement;value:string;prefix:HTMLElement|null;identity:unknown;translated:boolean;multiline:boolean};
 type Mount=Frame&{button:HTMLButtonElement;actions:HTMLElement;original:HTMLButtonElement;translation:HTMLButtonElement;copyStatus:HTMLElement;feedback?:number;copyAttempt:number;results:Set<HTMLElement>;projection?:HTMLParagraphElement;automatic?:boolean;status?:HTMLElement};
 // Long/legacy answer renderers still use a PRE even when the saved text is short.
 const nativeMultiline='textarea,.vg__sc-fa880839-0,.vg__sc-33a02743-0,[class*="LongTextField__Container"],[class*="LegacyTemplateField__Container"]';
@@ -170,7 +171,7 @@ function savedFieldValue(native:HTMLElement){
  const row=native.closest<HTMLElement>('.choiceInputContainer,.customChoiceContainer');
  return !row||row.querySelector(':scope > :is(.choiceCheckbox,.licenseRow) input:checked')?savedAnswer(native):'';
 }
-function frames(document:Document,identity:(element:Element)=>unknown,allowReview:(field:HTMLElement)=>boolean){
+function frames(document:Document,identity:(element:Element)=>unknown,allowReview:(field:HTMLElement)=>boolean,allowProfile:boolean){
  const result=new Map<HTMLElement,Frame>();
  for(const scope of document.querySelectorAll<HTMLElement>(form)){
   const order=scope.closest(modal);
@@ -194,6 +195,12 @@ function frames(document:Document,identity:(element:Element)=>unknown,allowRevie
   const value=savedAnswer(native);
   if(value.trim())result.set(native,{reviewSurface:native.matches(receivedNote)?'note':'review',native,container,value,prefix:null,identity:identity(native)??screen,translated:answerResults(native,container).length>0,multiline:true});
  }
+ if(allowProfile)for(const native of document.querySelectorAll<HTMLElement>(profileAboutBio)){
+  const container=native.parentElement,screen=native.closest(profileAboutRoot);
+  if(!container||!screen||native.closest('[hidden],[inert],[aria-hidden=true],[contenteditable=true]')||!screen.checkVisibility({checkVisibilityCSS:true}))continue;
+  const value=savedAnswer(native);
+  if(value.trim())result.set(native,{profileSurface:true,native,container,value,prefix:null,identity:screen,translated:answerResults(native,container).length>0,multiline:true});
+ }
  return result;
 }
 function pageTranslationIsRunning(document:Document){
@@ -203,7 +210,7 @@ function pageTranslationIsRunning(document:Document){
 }
 export function installOrderAnswerTranslation(document:Document,identity:(element:Element)=>unknown,hasSession:(field:HTMLElement)=>boolean=()=>false){
  const mounted=new Map<HTMLElement,Mount>();
- let privateImmersive=false,reviewImmersive=false,auto=false,immersive=true,labels:Labels={translate:'Translate answer',inactive:'Turn on Immersive Translate for this page first.'};
+ let profileImmersive=false,privateImmersive=false,reviewImmersive=false,auto=false,immersive=true,labels:Labels={translate:'Translate answer',inactive:'Turn on Immersive Translate for this page first.'};
  let style:HTMLStyleElement|undefined;
  // The real answer has its own margins/border and translators may wrap its
  // element. Observe both the source and the current visible projection.
@@ -227,7 +234,7 @@ export function installOrderAnswerTranslation(document:Document,identity:(elemen
   clearSpace(mount.native);mount.native.removeAttribute('data-nya-order-answer');mount.container.removeAttribute('data-nya-order-frame');mount.container.removeAttribute('data-nya-order-flow');
  }
  const allowReview=(field:HTMLElement)=>hasSession(field)&&(field.matches(receivedNote)?privateImmersive:reviewImmersive&&field.matches(receivedReview));
- const canUseImmersive=(mount:Mount)=>(mount.reviewSurface?allowReview(mount.native):immersive)&&!mount.native.hasAttribute('data-nya-ai-original');
+ const canUseImmersive=(mount:Mount)=>(mount.profileSurface?profileImmersive:mount.reviewSurface?allowReview(mount.native):immersive)&&!mount.native.hasAttribute('data-nya-ai-original');
  function activate(mount:Mount,automatic:boolean,pageActive=pageTranslationIsRunning(document)){
   if(!canUseImmersive(mount)||!mount.value.trim()||mount.translated)return;
   if(mount.projection?.isConnected){
@@ -238,7 +245,7 @@ export function installOrderAnswerTranslation(document:Document,identity:(elemen
    if(!automatic&&!mount.status){
     const status=document.createElement('span');status.dataset.nya='';status.dataset.nyaOrderStatus='';
     status.setAttribute('role','status');status.translate=false;status.textContent=labels.inactive;
-    mount.container.after(status);mount.status=status;
+    if(mount.profileSurface)mount.native.after(status);else mount.container.after(status);mount.status=status;
    }
    return;
   }
@@ -300,7 +307,7 @@ export function installOrderAnswerTranslation(document:Document,identity:(elemen
    event.preventDefault();event.stopPropagation();
    // Read current values only after an explicit click. Do not copy a replaced
    // answer while the order is being switched or substitute the original for a translation.
-   if(state.reviewSurface&&!allowReview(state.native))return;
+   if(state.profileSurface||state.reviewSurface&&!allowReview(state.native))return;
    const order=state.native.closest(state.reviewSurface?review:modal);
    if(!state.native.isConnected||!order||order.closest('[hidden],[inert]'))return;
    const currentIdentity=identity(state.native)??order;
@@ -330,7 +337,7 @@ export function installOrderAnswerTranslation(document:Document,identity:(elemen
   });
  }
  function sync(){
-  const active=frames(document,identity,allowReview);
+  const active=frames(document,identity,allowReview,profileImmersive);
   for(const [key,state] of mounted){
    const next=active.get(key);
    if(!next||next.container!==state.container||next.identity!==state.identity||!state.button.isConnected){
@@ -366,21 +373,23 @@ export function installOrderAnswerTranslation(document:Document,identity:(elemen
     resize.observe(frame.native);resize.observe(frame.container);resize.observe(actions);
    }
    const useImmersive=canUseImmersive(state);
-   state.button.hidden=!useImmersive;state.translation.hidden=!useImmersive;
+   state.button.hidden=!useImmersive;state.original.hidden=!!state.profileSurface;state.translation.hidden=!!state.profileSurface||!useImmersive;
    state.button.disabled=!state.value.trim()||state.translated;
-   state.button.title=state.translated?(labels.present??labels.translate):!state.value.trim()?(labels.empty??labels.translate):labels.translate;
-   state.button.setAttribute('aria-label',labels.translate);
+   const translateLabel=state.profileSurface?labels.profileTranslate??labels.translate:labels.translate;
+   state.button.title=state.translated?(labels.present??translateLabel):!state.value.trim()?(labels.empty??translateLabel):translateLabel;
+   state.button.setAttribute('aria-label',translateLabel);
    state.original.disabled=!state.value.trim();
    if(state.projection&&!state.projection.isConnected)resetProjection(state);
    if(state.projection&&(!useImmersive||!auto&&state.automatic||!ready))resetProjection(state);
    // Only saved form answers opt into this setting. Private notes have their own AI consent.
-   if(!state.reviewSurface&&auto&&ready)activate(state,true,true);
+   if(!state.reviewSurface&&!state.profileSurface&&auto&&ready)activate(state,true,true);
    layout(state);
   }
  }
  function relevant(record:MutationRecord){
   const element=record.target instanceof Element?record.target:record.target.parentElement;
-  if(element&&!isPagePluginNode(element)&&!element.closest('[data-nya]')&&element.closest(modal+','+review)){
+  if(profileImmersive&&record.type==='attributes'&&['hidden','aria-hidden','inert'].includes(record.attributeName??'')&&element?.querySelector(profileAboutRoot))return true;
+  if(element&&!isPagePluginNode(element)&&!element.closest('[data-nya]')&&element.closest(modal+','+review+(profileImmersive?','+profileAboutRoot:''))){
    if(element.closest(review)&&record.attributeName==='class')return true;
    if(element.closest('[data-nya-order-projection]'))return record.type!=='attributes'||record.attributeName!=='class'||element.matches(foreignTranslation)||record.oldValue?.includes('immersive-translate')===true;
    // Other attributes are state-bearing; class changes only matter on translator output.
@@ -389,7 +398,7 @@ export function installOrderAnswerTranslation(document:Document,identity:(elemen
   if(record.type!=='childList')return false;
   for(const node of [...record.addedNodes,...record.removedNodes]){
    if(!(node instanceof Element)||isPagePluginNode(node)||node.matches('[data-nya],[data-nya-order-projection]'))continue;
-   if(node.matches(review)||node.matches(modal)||(node.matches(portal)&&!!node.querySelector(modal)))return true;
+   if(profileImmersive&&(node.matches(profileAboutRoot)||node.querySelector(profileAboutRoot))||node.matches(review)||node.matches(modal)||(node.matches(portal)&&!!node.querySelector(modal)))return true;
    if(mounted.size&&([...mounted.keys()].some(field=>!field.isConnected)||node.matches(translated)||!!node.querySelector(translated)))return true;
   }
   return false;
@@ -404,7 +413,7 @@ export function installOrderAnswerTranslation(document:Document,identity:(elemen
  // A server-rendered review can precede React attaching its session props.
  document.addEventListener('DOMContentLoaded',schedule,{once:true});
  const reset=()=>{for(const state of mounted.values())cleanup(state);mounted.clear()};
- return {configure(next:{auto:boolean;labels:Labels;immersive?:boolean;privateImmersive?:boolean;reviewImmersive?:boolean}){privateImmersive=next.privateImmersive===true;reviewImmersive=next.reviewImmersive===true;auto=next.auto;immersive=next.immersive!==false;labels=next.labels;schedule()},schedule,reset,
+ return {configure(next:{auto:boolean;labels:Labels;immersive?:boolean;privateImmersive?:boolean;reviewImmersive?:boolean;profileImmersive?:boolean}){profileImmersive=next.profileImmersive===true;privateImmersive=next.privateImmersive===true;reviewImmersive=next.reviewImmersive===true;auto=next.auto;immersive=next.immersive!==false;labels=next.labels;schedule()},schedule,reset,
   dispose(){document.removeEventListener('DOMContentLoaded',schedule);observer.disconnect();resize.disconnect();reset();style?.remove()}};
 }
 
