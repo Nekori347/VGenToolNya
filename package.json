@@ -1,6 +1,6 @@
 {
   "name": "vgentoolnya",
-  "version": "0.3.7-demo.6",
+  "version": "0.3.7-demo.7",
   "type": "module",
   "private": true,
   "license": "WTFPL",
@@ -29,7 +29,7 @@
   },
   "config": {
     "channel": "dev",
-    "manifestBuild": 146
+    "manifestBuild": 147
   },
   "dependencies": {
     "@formatjs/icu-messageformat-parser": "^3.5.23",

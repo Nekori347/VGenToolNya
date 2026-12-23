@@ -2283,6 +2283,9 @@ export const adapters:Adapter[]=[
     ],
     "exclude": ".str-chat__message-text,.str-chat__quoted-message-text,.username,.displayName"
   },
+  {"id":"chat-quoted-message-heading","roots":"[class*=\"ChatQuotedMessage__YouRepliedToUserMessageContainer\"],.vg__sc-8b9bca8f-5","source":"VGen 4987da1 1m-oj8ywhpgcm.js ChatQuotedMessage: committed reply direction and user parameter.","slots":[{"selector":":scope > :is(span,p)","state":"chat-reply-heading","layout":"description","componentId":"chat-ui.description"}]},
+  {"id":"chat-quoted-message-media","roots":"[class*=\"ChatQuotedMessage__ChatQuotedMessageMediaContainer\"],.vg__sc-8b9bca8f-1","source":"VGen 4987da1 1m-oj8ywhpgcm.js: fixed attachment caption, distinct from quoted user text.","slots":[{"selector":":scope > :is(span,p)","messageId":"chat.reply.attachment","expected":"Click to see attachment","layout":"description","componentId":"chat-ui.description"}]},
+  {"id":"chat-quoted-message-composer","roots":"[class*=\"ChatQuotedMessagePreview__QuotedMessageHeader\"],.vg__sc-7549cecf-1","source":"VGen 4987da1 1m-oj8ywhpgcm.js ChatQuotedMessagePreview: reply draft target.","slots":[{"selector":":scope","state":"chat-reply-composer","layout":"description","componentId":"chat-ui.description"}]},
   {
     "id": "account-menu",
     "roots": "[class*=\"ExpandedCreatorNavMenu__Container\"],[class*=\"ExpandedProfileNavMenu__Container\"],[class*=\"NavMenuFooter__Container\"],[class*=\"ExpandedMobileCreatorMenu__Container\"]",

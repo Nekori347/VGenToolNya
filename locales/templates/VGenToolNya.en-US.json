@@ -2110,6 +2110,14 @@
     "notification.category.characters": "Characters",
     "notification.category.challenges": "Challenges",
     "chat.composer.placeholder": "Type your message",
+    "chat.reply.fromOtherToYou": "Replied to you",
+    "chat.reply.fromOtherToSelf": "Replied to themselves",
+    "chat.reply.fromYouToSelf": "You replied to yourself",
+    "chat.reply.fromYouToName": "You replied to {name}",
+    "chat.reply.fromYouToUnknown": "You replied to someone",
+    "chat.reply.attachment": "Click to see attachment",
+    "chat.reply.composerSelf": "Replying to yourself",
+    "chat.reply.composerName": "Replying to {name}",
     "chat.deleted": "This message was deleted...",
     "account.menu.dashboard": "Artist dashboard",
     "account.menu.settings": "Settings",
@@ -21925,6 +21933,66 @@
           "chat-ui"
         ],
         "parameters": {}
+      },
+      "chat.reply.fromOtherToYou": {
+        "source": "Replied to you",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.fromOtherToSelf": {
+        "source": "Replied to themselves",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.fromYouToSelf": {
+        "source": "You replied to yourself",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.fromYouToName": {
+        "source": "You replied to {name}",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {
+          "name": "string"
+        }
+      },
+      "chat.reply.fromYouToUnknown": {
+        "source": "You replied to someone",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.attachment": {
+        "source": "Click to see attachment",
+        "context": [
+          "chat-quoted-message-media"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.composerSelf": {
+        "source": "Replying to yourself",
+        "context": [
+          "chat-quoted-message-composer"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.composerName": {
+        "source": "Replying to {name}",
+        "context": [
+          "chat-quoted-message-composer"
+        ],
+        "parameters": {
+          "name": "string"
+        }
       },
       "chat.deleted": {
         "source": "This message was deleted...",

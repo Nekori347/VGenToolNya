@@ -1,3 +1,4 @@
+import {chatReplyCaption} from './chat-reply-captions';
 import {phaseForElement} from './workflow-phase-caption';
 import {hostProps,hostFiber} from './react-source';
 import {notificationMessage,dateMessage,commissionCardDateMessage,nativeClockMessage,commissionSubmittedMessage} from './notification-messages';
@@ -61,6 +62,7 @@ function checklistFamily(e:Element){
 function modalPayment(e:Element){const modal=e.closest('[class*="CommissionModal__Container"]');for(const badge of modal?.querySelectorAll('.commissionSideColumn .infoTextGroup [class*="Badge__Container"]')||[]){const status=prop(badge,'paymentStatus');if(typeof status==='string')return status}return null}
 /** Roles are selected by registered component slots. Native enum values/flags select states, never translated captions. */
 export function semanticState(e:Element,role:string,source:string,index?:number):MessageDescriptor|null{
+ if(role.startsWith('chat-reply-'))return chatReplyCaption(role,source,propsUp(e));
  if(role.startsWith('reference-uploader-'))return referenceUploaderState(role,source,propsUp(e));
  if(role==='native-challenge-confirm'){
   const ancestors=propsUp(e);
