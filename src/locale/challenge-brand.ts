@@ -10,7 +10,7 @@ export const challengeTypographyCSS=(roundedURL?'@font-face{font-family:NyaChall
  [class*="challenge__Container"] [class*="ContestStatusBadge__Container"] .contestRowIcon:has(>span.text>p[data-nya-locale-component="public-challenge-status"]){inline-size:max-content}
  [class*="challenge__Container"] [class*="ContestStatusBadge__Container"] .contestRowIcon > span.text:has(>p[data-nya-locale-component="public-challenge-status"]){flex:0 0 auto}
  [class*="challenge__Container"] [class*="ContestStatusBadge__Container"] .contestRowIcon > span.text > p[data-nya-locale-component="public-challenge-status"]{align-items:center!important;white-space:nowrap!important;overflow-wrap:normal}
- [class*="challenge__Container"] :is(.prompt,.subPrompt,.contestMessage,.heading-title)[lang|="zh"]{font-family:NyaChallengeRounded,"Sarasa UI SC", "Noto Sans SC",sans-serif!important; font-weight:900}
+ :root[data-nya-challenge-stock-type] [class*="challenge__Container"] :is(.prompt,.subPrompt,.contestMessage,.heading-title)[lang|="zh"]{font-family:NyaChallengeRounded,"Sarasa UI SC", "Noto Sans SC",sans-serif!important; font-weight:900}
  [class*="challenge__Container"] span.prompt[lang|="zh"]{letter-spacing:.025em;white-space:nowrap}
  [class*="challenge__Container"] [class*="challenge__AllChallengesContainer"] .allChallengesHeader .heading-title[lang|="zh"]{font-size:clamp(2rem,5.3vw,4.3rem);line-height:1.2;background:none!important;color:#b8ff26!important;-webkit-text-fill-color:currentColor!important;-webkit-text-stroke:.18em #0c090d!important;paint-order:stroke fill!important}
  [class*="challenge__Container"] [class*="challenge__AllChallengesContainer"] .allChallengesHeader .heading-title[lang|="zh"]::before,[class*="challenge__Container"] [class*="challenge__AllChallengesContainer"] .allChallengesHeader .heading-title[lang|="zh"]::after{content:none!important}
@@ -23,7 +23,7 @@ export const challengeTypographyCSS=(roundedURL?'@font-face{font-family:NyaChall
  [class*="challenge__Container"] img[data-nya-challenge-brand-src]{clip-path:inset(-35% 48% -35% -4%)}
  [class*="challenge__Container"] img[data-nya-challenge-brand-src][src$="-mobile.webp"]{clip-path:polygon(0 0,100% 0,100% 52%,25% 52%,25% 100%,0 100%)}
 
- [class*="contestSlug-__Container"] :is(.heroPrompt > .promptText,.subPrompt,.heading-title,.myBallotsHeading)[lang|="zh"]{font-family:NyaChallengeRounded,"Sarasa UI SC","Noto Sans SC",sans-serif!important;font-weight:900;line-height:1.15}
+ :root[data-nya-challenge-stock-type] [class*="contestSlug-__Container"] :is(.heroPrompt > .promptText,.subPrompt,.heading-title,.myBallotsHeading)[lang|="zh"]{font-family:NyaChallengeRounded,"Sarasa UI SC","Noto Sans SC",sans-serif!important;font-weight:900;line-height:1.15}
  [class*="contestSlug-__Container"] .heroPrompt > .promptText[lang|="zh"]{font-size:clamp(2.4rem,8vw,8rem);white-space:nowrap}
  [class*="contestSlug-__Container"] .subPrompt[lang|="zh"]{font-size:clamp(1.3rem,3.2vw,2.8rem);letter-spacing:.05em}
  [class*="contestSlug-__Container"] [class*="ContestSubmissionsScreen__Container"] .heading-title[lang|="zh"]{background:none!important;color:#b8ff26!important;-webkit-text-fill-color:currentColor!important;-webkit-text-stroke:.18em #0c090d!important;paint-order:stroke fill!important;overflow:visible;line-height:1.06;height:auto;font-size:clamp(2.1rem,5.3vw,4.25rem)}
@@ -33,19 +33,21 @@ export const challengeTypographyCSS=(roundedURL?'@font-face{font-family:NyaChall
  [class*="contestSlug-__Container"] img[data-nya-challenge-brand-src]{clip-path:inset(-35% 48% -35% -4%)}
  [class*="contestSlug-__Container"] img[data-nya-challenge-brand-src][src$="-mobile.webp"]{clip-path:polygon(0 0,100% 0,100% 52%,25% 52%,25% 100%,0 100%)}
  :is([class*="challenge__Container"],[class*="contestSlug-__Container"]) [data-nya-challenge-brand-copy]{position:absolute;display:block;white-space:nowrap;line-height:1;pointer-events:none;
- font-family:NyaChallengeRounded,"Sarasa UI SC","Noto Sans SC",sans-serif;font-weight:900;color:#fff;-webkit-text-stroke:.23em #0c090d;paint-order:stroke fill;
+ font-family:var(--nya-challenge-family,inherit);font-weight:900;color:#fff;-webkit-text-stroke:.23em #0c090d;paint-order:stroke fill;
  transform:rotate(-2deg) translateY(-50%);transform-origin:left top;letter-spacing:.045em;z-index:1}
 `;
-export function syncChallengeBrand(localized:boolean,word?:string,alt?:string){
+export function syncChallengeBrand(localized:boolean,word?:string,alt?:string,type?:{stock:boolean;family:string;locale:string}){
  const active=localized&&Boolean(word)&&/^\/challenge(?:\/[a-z]{3}-\d{4})?\/?$/i.test(location.pathname);
+ const html=document.documentElement;if(html)html.toggleAttribute('data-nya-challenge-stock-type',active&&!!type?.stock);
+ const family=type?.stock?'NyaChallengeRounded,"Sarasa UI SC","Noto Sans SC",sans-serif':type?.family||'inherit';
  for(const [img,unmount] of mounted)if(!active||!img.isConnected){unmount();mounted.delete(img);}
  if(!active||!word)return;
  for(const img of document.querySelectorAll<HTMLImageElement>(picture)){
   const old=img.parentElement?.querySelector<HTMLElement>(':scope > [data-nya-challenge-brand-copy]');
-  if(old){if(old.textContent!==word)old.textContent=word;if(alt&&img.alt!==alt)img.alt=alt;continue;}
+  if(old){if(old.style.getPropertyValue('--nya-challenge-family')!==family)old.style.setProperty('--nya-challenge-family',family);if(old.lang!==(type?.locale||'zh-CN'))old.lang=type?.locale||'zh-CN';if(old.textContent!==word)old.textContent=word;if(alt&&img.alt!==alt)img.alt=alt;continue;}
   const parent=img.parentElement;if(!parent)continue;
   const copy=document.createElement('span');copy.dataset.nya='';copy.dataset.nyaChallengeBrandCopy='';copy.translate=false;
-  copy.lang='zh-CN';copy.textContent=word;copy.setAttribute('aria-hidden','true');
+  copy.lang=type?.locale||'zh-CN';copy.style.setProperty('--nya-challenge-family',family);copy.textContent=word;copy.setAttribute('aria-hidden','true');
   const previousAlt=img.getAttribute('alt');if(alt)img.alt=alt;
   parent.dataset.nyaChallengeBrand='';img.dataset.nyaChallengeBrandSrc='';img.after(copy);
   const measure=()=>{

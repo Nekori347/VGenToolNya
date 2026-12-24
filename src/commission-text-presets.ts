@@ -10,6 +10,7 @@ import {findClientReviewForms,readClientReview,clientReviewRootSelector,applyCli
 import {writingPointForPreset} from './review-ai-tag-resource';
 import {decodeClientReview} from './review-preset-state';
 import {createReviewAiTags,reviewAiTagSelection,selectedReviewAiTagIds,setSelectedReviewAiTagIds,selectedWritingPointIds,setSelectedWritingPointIds,writingPointsVisible} from './review-ai-tags';
+import {reviewDraftScope} from './review-ai-identity';
 import type {ResourceChanges} from './resource-changes';
 
 const proposal=':is([class*="CommissionModal__Container"],.vg__sc-4c2cde4-1) .proposalContainer > .inputSection';
@@ -92,25 +93,28 @@ export function createCommissionTextPresets({config,manage,refreshResources,save
   const box=el('div','',view.root);box.className='wp order-text-tools';
   let selected:string|undefined;
   const words=orderPickerWords(kind);
+  const viewValue=()=>JSON.stringify(kind==='orderReview'&&surface.review?readClientReview(surface.review):field.value);
+  let selection:{scope:string;value:string}|undefined;
   const entries=()=>orderPresetEntries(res(),kind);
   const picker=createWorkPicker({kind:'description',plainText:true,caption:entry=>orderPresetCaption(kind,entry),alignAnchor:'right',list:entries,selected:()=>{
     const form=surface.review&&currentClientReviewForm(surface.review);
     return kind==='orderReview'?form&&matchingClientReviewPreset(entries(),{...readClientReview(form),localTagIds:selectedReviewAiTagIds(form)},selected,res()):matchingOrderPreset(entries(),field.value,selected,point&&selectedWritingPointIds(point,field),res(),kind);
    },
-   t:words,onOpen:refreshResources,onSelect:async entry=>{
+   t:words,beforeOpen:()=>{selection={scope:reviewDraftScope(field),value:viewValue()}},onOpen:refreshResources,onSelect:async entry=>{
     // Recheck this exact native field in case screen state changed while popup was open.
     const current=orderPresetFields(field.ownerDocument).find(item=>item.field===field&&item.kind===kind);
-    if(!current||!orderPresetEnabled(config(),kind))throw Error(words('unavailable'));
-    selected=entry.id;
+    const intent=selection;selection=undefined;const valid=()=>!!intent?.scope&&field.isConnected&&reviewDraftScope(field)===intent.scope&&orderPresetEnabled(config(),kind);
+    if(!current||!valid()||viewValue()!==intent.value)throw Error(words('unavailable'));
     if(kind==='orderReview'){
      const review=decodeClientReview(entry.resource.text);
-     if(!review||!current.review||!await applyClientReviewPreset(current.review,review))throw Error(words('unavailable'));
-     setSelectedReviewAiTagIds(current.review,review.localTagIds??[]);
+     if(!review||!current.review||!await applyClientReviewPreset(current.review,review,valid))throw Error(words('unavailable'));
+     if(!valid())throw Error(words('unavailable'));setSelectedReviewAiTagIds(current.review,review.localTagIds??[]);
     }else {
      if(entry.resource.text.trim()&&!fillNativeText(field,entry.resource.text))throw Error(words('unavailable'));
+     if(!valid()||entry.resource.text.trim()&&field.value!==entry.resource.text)throw Error(words('unavailable'));
      if(point)setSelectedWritingPointIds(point,field,entry.resource.pointIds??[]);
     }
-    picker.refresh();
+    selected=entry.id;picker.refresh();
    },
   });
   box.append(picker.root);

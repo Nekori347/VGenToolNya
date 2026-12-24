@@ -1,5 +1,6 @@
 import {parseNativeChatWrite,applyNativeChatWrite,type NativeChatWriteResult} from './native-chat-write';
 import {checkedTrustedWorkWrite,type NativeWorkResult} from './trusted-native-work';
+import {joinStoredClient,currentClientIdentity} from './client-binding';
 import {parseNativeProfileOpen,isProfileChatResult} from './trusted-native-profile-runner';
 import {createBlockListSessions,parseBlockListSessionRequest} from './block-list-session';
 import {isNativeBlockListURL} from './block-list-data';
@@ -21,7 +22,7 @@ function safeWorkResult(result:unknown,group:boolean):result is NativeWorkResult
  return Array.isArray(value.applied)&&value.applied.length<=8&&value.applied.every(key=>workFields.has(key))&&
   Array.isArray(value.skipped)&&value.skipped.length<=24&&value.skipped.every(row=>workFields.has(row?.field)&&typeof row.reason==='string'&&row.reason.length<=160);
 }
-export function registerTrustedNativeWriteWorker(){
+export function registerTrustedNativeWriteWorker(onMembership?:(result:NativeChatWriteResult)=>Promise<void>){
  const blockSessions=createBlockListSessions();
  const queue=new Map<string,Promise<unknown>>();
  chrome.runtime.onMessage.addListener((message,sender,reply)=>{
@@ -45,7 +46,10 @@ export function registerTrustedNativeWriteWorker(){
     if(!result||result.account!==command.account||result.cid!==command.cid||typeof result.archived!=='boolean'||
      !Number.isFinite(result.pinned)||result.pinned<0||
      (command.action==='pin'?!!result.pinned:result.archived)!==command.enabled)return null;
-    return {account:result.account,cid:result.cid,archived:result.archived,pinned:result.pinned};
+    const confirmed={account:result.account,cid:result.cid,archived:result.archived,pinned:result.pinned};
+    // A local cache failure never replays an already committed native action.
+    try{await onMembership?.(confirmed)}catch{return {...confirmed,cacheStale:true}}
+    return confirmed;
    };
   }else if(message.type==='native-work-write'){
    const command=checkedTrustedWorkWrite(message.payload);
@@ -65,10 +69,15 @@ export function registerTrustedNativeWriteWorker(){
    return true;
   }else{
    const command=parseNativeProfileOpen(message.payload);
-   if(!command){fail();return}
+   const proof=command?.contact;if(!proof){fail();return}
    key=JSON.stringify(['profile',target.documentIds[0]]);
    operate=async()=>{
-    const result=await run(trustedNativeProfile,command);
+    const stored=await chrome.storage.local.get(['userResources','clientProfileCache']);
+     const record=(stored.userResources as {clients?:any[]})?.clients?.find((row:any)=>row.id===proof.row);
+     const live=record&&joinStoredClient(record,stored.clientProfileCache?.[proof.row]);
+     if(!live||!currentClientIdentity(live)||live.userID!==proof.userID||live.bindingProof.revision!==proof.revision||live.bindingProof.handle!==proof.handle)return 'identity';
+    // Reparse at ingress stripped caller timestamps. Only this storage read supplies the native action deadline.
+    const result=await run(trustedNativeProfile,{...command,identityCheckedAt:live.identityVerifiedAt});
     if(!isProfileChatResult(result))throw Error('Invalid profile result');
     return result;
    };

@@ -1,3 +1,4 @@
+import {committedHost} from './committed-host-fixture.mjs';
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {extractUILiterals,publicAssetURL} from '../scripts/lib/source-extractor.ts';
 import {message} from '../src/locale/resources.ts';
@@ -5,7 +6,7 @@ import {migrateOverrides} from '../src/locale/override-migration.ts';
 import {semanticState} from '../src/locale/semantic-state.ts';
 test('委托申请预览仅翻译原生系统事件，并保留申请人和链接槽位',()=>{
  const messageState={type:'system',activityCode:29};
- const root={__reactFiber$fixture:{memoizedProps:{lastMessage:messageState}}};
+ const root=committedHost({},{lastMessage:messageState});
  const slot={closest:()=>root};
  const translate=(text)=>{const result=semanticState(slot,'chat-system-preview',text);return result&&message(result.messageId,result.values)};
  assert.equal(translate('Guest Demo submitted a '),'Guest Demo 提交了');
@@ -13,7 +14,7 @@ test('委托申请预览仅翻译原生系统事件，并保留申请人和链�
  assert.equal(translate('Guest Demo submitted a Request'),'Guest Demo 提交了委托申请');
  messageState.type='regular';
  assert.equal(translate('Guest Demo submitted a Request'),null);
- slot.__reactFiber$fixture={memoizedProps:{message:{type:'system',activityCode:29}}};
+ committedHost(slot,{message:{type:'system',activityCode:29}});
  assert.equal(translate('Guest Demo submitted a Request'),'Guest Demo 提交了委托申请');
 });
 test('聊天时间保留原生本地时刻，支持相对日期和列表缩写',()=>{

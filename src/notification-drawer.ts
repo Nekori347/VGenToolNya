@@ -1,4 +1,4 @@
-import {hostFiber} from './locale/react-source';
+import {notificationOf,notificationsOf,pureNoticeKind} from './notification-activity';
 import {configureNoticePages,fillNoticePanel,noticePanelClosed,noticePanelOpened,noticeStoreFor,noticePanelState,reconnectNoticePages,retryNoticePanel,watchNoticePages} from './notification-pages';
 import {createDrawerListState,drawerStateCSS,type DrawerStateLabels,type DrawerStatus} from './drawer-list-state';
 
@@ -41,12 +41,8 @@ button[data-nya-notice-group]:focus-visible{outline:2px solid currentColor;outli
 [data-nya-notice-group][aria-expanded=true] .nya-arrow{transform:rotate(45deg)}
 `;
 const mark=(e:HTMLElement,k:string,v:string)=>{if(e.getAttribute(k)!==v)e.setAttribute(k,v)};
-function modelFor(row:HTMLElement){
- if(!row)return null;
- const card=row.querySelector('[class*="Notification__Container"],.vg__sc-50fe9bb-1')??row;
- for(let f=hostFiber(card),i=0;f&&i<24;f=f.return,i++){const n=f.memoizedProps?.notification;if(n&&typeof n.activityCode==='number')return n}
- return null;
-}
+const cardFor=(row:HTMLElement)=>row.querySelector('[class*="Notification__Container"],.vg__sc-50fe9bb-1')??row;
+const modelFor=(row:HTMLElement)=>row?notificationOf(cardFor(row)):null;
 function clearRow(el:HTMLElement){el.removeAttribute('data-nya-folded');el.removeAttribute('data-nya-notice-row')}
 function groupButton(kind:Kind){
  const b=document.createElement('button');b.type='button';b.dataset.nyaNoticeGroup=kind;b.dataset.nya='';
@@ -165,9 +161,10 @@ export function createNotificationDrawer(){
    const nativeRows=Array.isArray(source)?new Map(source.map(n=>[n?.notificationID,n])):null;
    type Group={kind:Kind,items:HTMLElement[],count:number,time:number,first:number,date:string,unread:boolean};
    const groups=new Map<Kind,Group>(),seen=new Set<string|number>();
+   const models=notificationsOf(rows.map(cardFor));
    for(const [i,row]of rows.entries()){
-    const n=modelFor(row);const kind:Kind=n?.activityCode===76?'likes':n?.activityCode===107?'follows':null;
-    if(!kind||!cfg[kind]){clearRow(row);continue}
+    const n=models[i];const kind=pureNoticeKind(n);
+    if(!kind||!cfg[kind]||(nativeRows&&pureNoticeKind(nativeRows.get(n.notificationID))!==kind)){clearRow(row);continue}
     let g=groups.get(kind);if(!g){g={kind,items:[],count:0,time:-1,first:i,date:'',unread:false};groups.set(kind,g)}
     g.items.push(row);
     const current=nativeRows?nativeRows.get(n.notificationID):n;

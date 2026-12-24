@@ -1,6 +1,6 @@
 {
   "name": "vgentoolnya",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "type": "module",
   "private": true,
   "license": "WTFPL",
@@ -13,20 +13,23 @@
     "locale:generate": "node --import tsx scripts/generate-locale-contracts.mts",
     "release:verify-index": "node --import tsx scripts/verify-release-index.mjs",
     "release:prepare-proof": "node --import tsx scripts/prepare-release-proof.mts",
-    "release:verify-proof": "node --import tsx scripts/prepare-release-proof.mts --verify"
+    "release:verify-proof": "node --import tsx scripts/prepare-release-proof.mts --verify",
+    "test:notices": "node scripts/notification-regression/run.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
     "@types/chrome": "^0.1.0",
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
     "wxt": "^0.20.0"
   },
   "config": {
     "channel": "stable",
-    "manifestBuild": 140
+    "manifestBuild": 148
   },
   "dependencies": {
     "@formatjs/icu-messageformat-parser": "^3.5.23",

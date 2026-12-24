@@ -1107,6 +1107,10 @@
           "description": "native-error-snackbar · action",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
+        "native-error-snackbar.plain": {
+          "description": "native-error-snackbar · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
         "commission-account-restriction-banner.status": {
           "description": "commission-account-restriction-banner · status",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
@@ -1171,6 +1175,14 @@
           "description": "native-reference-actions · action",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
+        "native-reference-actions.heading": {
+          "description": "native-reference-actions · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "native-reference-actions.description": {
+          "description": "native-reference-actions · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
         "commission-editor-tax-menu.description": {
           "description": "commission-editor-tax-menu · description",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
@@ -1181,6 +1193,54 @@
         },
         "commission-editor-start-month.field": {
           "description": "commission-editor-start-month · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "delivery-add-file-dialog.heading": {
+          "description": "delivery-add-file-dialog · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "delivery-add-file-dialog.action": {
+          "description": "delivery-add-file-dialog · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "delivery-add-file-dialog.field": {
+          "description": "delivery-add-file-dialog · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "delivery-add-link-dialog.heading": {
+          "description": "delivery-add-link-dialog · heading",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "delivery-add-link-dialog.action": {
+          "description": "delivery-add-link-dialog · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "delivery-add-link-dialog.field": {
+          "description": "delivery-add-link-dialog · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "delivery-add-link-dialog.description": {
+          "description": "delivery-add-link-dialog · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "reference-attachment-menu.menu": {
+          "description": "reference-attachment-menu · menu",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "reference-attachment-mobile-menu.menu": {
+          "description": "reference-attachment-mobile-menu · menu",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "reference-archive-confirm.modal-title": {
+          "description": "reference-archive-confirm · modal-title",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "reference-archive-confirm.description": {
+          "description": "reference-archive-confirm · description",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "reference-archive-confirm.action": {
+          "description": "reference-archive-confirm · action",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
         "vsona-discovery-navbar.action": {
@@ -1711,10 +1771,6 @@
           "description": "public-challenge-detail-results · description",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
-        "public-challenge-detail-search.plain": {
-          "description": "public-challenge-detail-search · plain",
-          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
-        },
         "public-challenge-submit-copy.plain": {
           "description": "public-challenge-submit-copy · plain",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
@@ -1967,8 +2023,8 @@
           "description": "public-discovery-signup · plain",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
-        "home-header-actions.plain": {
-          "description": "home-header-actions · plain",
+        "discovery-navbar-actions.plain": {
+          "description": "discovery-navbar-actions · plain",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
         "home-card-metadata.compactBadge": {
@@ -2275,10 +2331,6 @@
           "description": "feedback-review-placeholder-and-thumbs · plain",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
-        "feedback-deadline-passed-notification.notification": {
-          "description": "feedback-deadline-passed-notification · notification",
-          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
-        },
         "feedback-final-delivery-help.description": {
           "description": "feedback-final-delivery-help · description",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
@@ -2541,6 +2593,26 @@
         },
         "artist-invite-note.plain": {
           "description": "artist-invite-note · plain",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-follow-preferences.modal-title": {
+          "description": "profile-follow-preferences · modal-title",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-follow-preferences.field": {
+          "description": "profile-follow-preferences · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-follow-preferences.action": {
+          "description": "profile-follow-preferences · action",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-follower-preferences.field": {
+          "description": "profile-follower-preferences · field",
+          "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
+        },
+        "profile-follower-preferences.action": {
+          "description": "profile-follower-preferences · action",
           "$ref": "#/$defs/inlineSize,minInlineSize,maxInlineSize,blockSize,minBlockSize,maxBlockSize,paddingInline,paddingBlock,gap,fontScale,secondaryFontScale,lineHeight,whiteSpace,overflowWrap,textAlign,displayMode"
         },
         "native-profile-copy-notice.action": {

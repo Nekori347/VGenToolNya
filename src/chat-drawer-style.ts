@@ -61,9 +61,9 @@ export const drawerCSS=`
 .conversation>.conversation-more{opacity:0}
 .conversation:is(:hover,:focus-within)>.conversation-more,.conversation-more[aria-expanded=true]{opacity:1}
 @media(hover:none),(pointer:coarse){.conversation>.conversation-more{opacity:1}}
-.avatar{position:relative;display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;overflow:hidden;background:var(--drawer-field);font-weight:600}
-.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-[data-unread] .avatar::after{content:'';position:absolute;inset:2px 2px auto auto;border:2px solid var(--drawer-surface);background:var(--nya-accent-text);width:9px;height:9px;border-radius:50%}
+.avatar{position:relative;display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:50%;overflow:visible;background:var(--drawer-field);font-weight:600}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+[data-unread] .avatar::after{content:'';box-sizing:content-box;position:absolute;inset:2px 2px auto auto;border:2px solid var(--drawer-surface);background:var(--nya-accent-text);width:9px;height:9px;border-radius:50%;pointer-events:none}
 .conversation-info{display:grid;gap:4px;min-width:0;padding-inline-end:5px}
 .name-time{display:grid;grid-template-columns:minmax(0,1fr) fit-content(44%);gap:4px;align-items:center}
 .conversation-timing{display:flex;align-items:center;justify-content:flex-end;gap:3px;min-width:0}

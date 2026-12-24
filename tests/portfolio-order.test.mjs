@@ -143,3 +143,30 @@ test('packed Turbopack groups preserve shape and wrap only the exact Masonry exp
  assert.equal(findMasonryFactory(['asset',packed,[681031,identicalExportUnderAnotherId]]),undefined);
  assert.equal(findMasonryFactory(['asset',{record:packed}]),undefined);
 });
+
+test('lost acknowledgement never repeats a confirmed native reorder',async()=>{
+ const {session:s,native,calls,actions}=setup(),persist=native.save;
+ native.save=async(...args)=>{await persist(...args);throw Error('reply lost')};
+ s.open();s.start('last');s.over(0);await s.release();
+ assert.equal(s.get().status,'active');assert.deepEqual(calls,[['last',0]]);assert.equal(await s.finish(),true);
+ assert.deepEqual(actions.map(x=>x.kind),['set','native-finish']);
+});
+test('done does not swallow rejection; explicit retry rereads before one new write',async()=>{
+ const {session:s,native,control,calls,actions}=setup();control.reject=true;
+ s.open();s.start('last');s.over(0);await s.release();assert.equal(await s.finish(),false);
+ assert.equal(s.get().recoverable,true);assert.equal(s.start('small'),false);assert.deepEqual(actions,[]);
+ control.reject=false;assert.equal(await s.retry(),true);assert.equal(calls.length,2);assert.equal(await s.finish(),true);
+});
+test('when readback recovers, match after ambiguous write is confirmed without replay',async()=>{
+ const {session:s,control,calls,actions}=setup();control.unreachable=true;
+ s.open();s.start('last');s.over(0);await s.release();assert.equal(s.get().recoverable,true);
+ assert.equal(await s.retry(),false);assert.equal(calls.length,1);control.unreachable=false;
+ assert.equal(await s.retry(),true);assert.equal(calls.length,1);assert.equal(await s.finish(),true);
+});
+test('unmount while saving cancels finish and ignores late work; abandoning a failure does not dispatch finish',async()=>{
+ const {session:s,control,actions}=setup();let release;control.wait=new Promise(r=>release=r);
+ s.open();s.start('last');s.over(0);const save=s.release(),finish=s.finish();s.detach();release();
+ await save;assert.equal(await finish,false);assert.deepEqual(actions,[]);
+ const m=setup();m.control.reject=true;m.session.open();m.session.start('last');m.session.over(0);await m.session.release();
+ assert(m.session.abandon());assert.deepEqual(m.actions,[]);assert.equal(m.session.get().status,'idle');
+});

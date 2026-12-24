@@ -41,6 +41,18 @@ try{
  const enabledStart=await page.evaluate(()=>window.chatRecordTimes.length);
  await page.waitForTimeout(3800);
  const enabled=(await page.evaluate(()=>window.chatRecordTimes.length))-enabledStart;
- assert.ok(enabled>=2,'enabled visible caching keeps the existing fallback');
- console.log(JSON.stringify({idle,enabled,windowMs:3800,synthetic:true,result:'PASS'}));
+ assert.equal(enabled,0,'enabled but static visible page must not collect periodic records');
+ await page.evaluate(()=>{const chat=document.createElement('section');chat.className='str-chat__channel';chat.style='width:100px;height:100px';document.body.append(chat)});
+ await page.waitForTimeout(350);
+ const activeStart=await page.evaluate(()=>window.chatRecordTimes.length);
+ await page.waitForTimeout(3800);
+ const active=(await page.evaluate(()=>window.chatRecordTimes.length))-activeStart;
+ assert.ok(active>=2,'visible chat surface keeps fallback snapshots');
+ await page.evaluate(()=>document.querySelector('.str-chat__channel').remove());
+ await page.waitForTimeout(350);
+ const closedStart=await page.evaluate(()=>window.chatRecordTimes.length);
+ await page.waitForTimeout(3800);
+ const closed=(await page.evaluate(()=>window.chatRecordTimes.length))-closedStart;
+ assert.equal(closed,0,'closed chat surface returns to zero periodic records');
+ console.log(JSON.stringify({idle,enabled,active,closed,windowMs:3800,synthetic:true,result:'PASS'}));
 }finally{await browser.close();await fs.rm(trial,{recursive:true,force:true,maxRetries:3,retryDelay:100})}

@@ -14,7 +14,7 @@ export type Conversation={
 export type ChatFilter='all'|'unread'|'clients'|'requests'|'archived';
 export type ChatConnection={account:string;filters:ChatFilter[];canArchive:boolean};
 export type ChatPage={account:string;rows:Conversation[];next:number|null;generation:number};
-export type ConversationSnapshot={rows:Conversation[];at:number;next:number|null};
+export type ConversationSnapshot={rows:Conversation[];at:number;next:number|null;generation?:string;filter?:ChatFilter;stale?:boolean};
 
 const systemLabels:Record<number,string>={
  1:'started',2:'proposal',3:'declined',13:'waitlisted',18:'payment',21:'delivered',22:'verified',23:'published',

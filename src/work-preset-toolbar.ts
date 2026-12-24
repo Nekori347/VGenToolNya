@@ -3,7 +3,7 @@ import {setIcon} from './icons';
 import {workName,wp} from './work-preset-copy';
 import {attachWorkStyle,workAction,workError,workMessage,type WorkUI} from './work-preset-editor';
 import {createWorkPicker} from './work-preset-picker';
-import {discoveryKeys,discoveryFromKeys,checkedTags,enabledWorkFields,json,matchedWork,normalizeWork,serializeWork,tagKey,tagNames,storedTagRecords,validSearchTag,workEntries,workEntryNote,workFromPreset,type TagRecord,type WorkEntry,type WorkKind,type WorkValues} from './work-presets';
+import {discoveryKeys,discoveryFromKeys,checkedTags,enabledWorkFields,json,matchedWork,normalizeWork,serializeWork,tagKey,tagNames,storedTagRecords,validSearchTag,sameDraftField,type NativeDraftKey,workEntries,workEntryNote,workFromPreset,type TagRecord,type WorkEntry,type WorkKind,type WorkValues} from './work-presets';
 
 export type SiteField={bulk?:boolean;id:string;kind:WorkKind;value:string;schema?:any[];limit?:number|null};
 type NativeResult={applied:string[];skipped:{field:string;reason:string}[]};
@@ -205,6 +205,8 @@ export function mountWorkPresetField(element:HTMLElement,field:SiteField,deps:To
   });
   return matches.length===1?matches[0]:undefined;
  };
+ let retry:{id:string;text:string;failed:Set<string>;snapshot:WorkValues}|undefined;
+ const property=(key:string)=>(key==='discovery'?'discoveryValues':key) as NativeDraftKey;
  const picker=createWorkPicker({
   kind:form.kind,list:entries,selected,trustedSelection:true,matchAnchor:form.kind==='global',onOpen:deps.refreshResources,
   onEdit:target=>deps.workspace(form.kind,manage,current(),target),
@@ -213,15 +215,29 @@ export function mountWorkPresetField(element:HTMLElement,field:SiteField,deps:To
    if(busy)return;
    busy=true;picker.refresh();workMessage(status);
    try{
-    const {text}=serializeWork(form.kind,target.value), kind=form.kind;
-    const result=await deps.write(form.id,text) as NativeResult|string;
+    const kind=form.kind,ident=target.resource.text,rest=kind==='global'&&retry?.id===target.id&&retry.text===ident?retry:undefined;
+    let toApply=target.value;
+    const protectedFields:{field:string;reason:string}[]=[];
+    if(rest){
+     const now=currentValue(form,await deps.read(form.id));toApply={};
+     for(const key of rest.failed){const k=property(key);
+      if(sameDraftField(k,target.value,now))continue;
+      if(!sameDraftField(k,rest.snapshot,now)){protectedFields.push({field:key,reason:'fieldChanged'});continue}
+      Object.assign(toApply,{[k]:target.value[k]});
+     }
+    }
+    const {text}=serializeWork(form.kind,toApply);
+    const result=rest&&!enabledWorkFields(toApply).length?{applied:[],skipped:[]}:await deps.write(form.id,text) as NativeResult|string;
     // A stale selection is never reported as applied: read from the native adapter
     // after the reducer/layout commits instead of trusting our input.
     form={...form,value:typeof result==='string'?result:await deps.read(form.id)};
     if(kind==='global'&&typeof result!=='string'){
-     if(result.skipped.length) {
-      const reasons=result.skipped.map(i=>wp(nameFor(i.field))+': '+(wp(i.reason)===i.reason?wp('unavailable'):wp(i.reason)));
-      status.textContent=reasons.join(' · ');status.dataset.error='true';
+     const skipped=[...result.skipped,...protectedFields];
+     retry=skipped.length?{id:target.id,text:ident,failed:new Set(skipped.map(x=>x.field)),snapshot:rest?.snapshot??current()}:undefined;
+     if(skipped.length) {
+      const reasons=skipped.map(i=>{const word=wp(i.reason);return wp(nameFor(i.field))+': '+(word===i.reason||word==='workPresets.'+i.reason?wp('unavailable'):word)});
+      if(result.applied.length)workMessage(status,'partial',true,{applied:result.applied.map(k=>wp(nameFor(k))).join(', '),skipped:reasons.join('; ')});
+      else {status.textContent=reasons.join('; ');status.dataset.error='true'}
      }else workMessage(status,'applied');
     }else if(form.bulk||matchedWork([target],current()))workMessage(status,'applied');
     else workMessage(status,'unavailable',true);

@@ -1,3 +1,4 @@
+import {committedPathForFiber} from './react-committed.ts';
 import {workModalSelector as MODAL_SELECTOR} from './work-scan-surface';
 import {checkedTags,discoveryFromKeys,discoveryKeys,normalizeSchema} from './work-presets';
 import {safeWorkDocument} from './work-safe-link';
@@ -137,29 +138,7 @@ export function walkAncestorProps(element, visitor) {
 // other tree too. Read only the discovery props actually linked to HostRoot.current
 // (including a shared child list after React bails out), never speculative pendingProps.
 export function committedDiscoveryProps(fiber) {
-    // Commission editors sit under portals and can be deeper than the portfolio
-    // editor. Verify actual parent membership all the way to the current root.
-    function mounted(start) {
-        const pending = [start], seen = new Set();
-        while (pending.length) {
-            const node = pending.pop();
-            if (seen.has(node)) continue;
-            seen.add(node);
-            if (node.tag === 3) {
-                if (node.stateNode?.current === node) return true;
-                continue;
-            }
-            for (const parent of fiberCandidates(node.return)) {
-                if (seen.has(parent)) continue;
-                for (let child = parent.child; child; child = child.sibling) {
-                    if (child === node) { pending.push(parent); break; }
-                }
-            }
-        }
-        return false;
-    }
-    const active = fiber.alternate ? fiberCandidates(fiber).find(candidate => mounted(candidate)) : fiber;
-    return active?.memoizedProps;
+    return committedPathForFiber(fiber)[0]?.memoizedProps;
 }
 
 function findDiscoveryBridge(surface) {

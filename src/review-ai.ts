@@ -1,3 +1,4 @@
+import {detachExtensionListener} from './extension-lifecycle';
 
 import {supportsAutoGeneration} from './ai-business';
 import type {Config} from './core';
@@ -9,7 +10,7 @@ import {currentClientReviewForm,findClientReviewForms,readClientReview,type Clie
 import {fillOrderText} from './commission-text-presets';
 import type {ReviewAiKind,ReviewAiRequest} from './review-ai-service';
 import {extensionAccentCSS} from './native-accent';
-import {reviewDraftScope} from './review-ai-identity';
+import {draftScopeKey,reviewDraftScope} from './review-ai-identity';
 import {protectSurface} from './locale/isolation';
 import {selectedWritingPoints,setWritingPointsVisible,createWritingPointsView,reviewAiTagsCSS} from './review-ai-tags';
 import {deliveryTargets,readDeliveryFacts,finalDeliveryRootSelector,type DeliveryTarget} from './native-delivery-draft';
@@ -21,7 +22,7 @@ const off:BusinessFlags={enabled:false,autoGenerate:false,autoTranslate:false,tr
 const kinds=['review','private','delivery','scope'] as const;
 type Target={review:ClientReviewForm}|{delivery:DeliveryTarget}|{scope:NonNullable<ReturnType<typeof scopeTarget>>};
 type Draft={text:string;translations?:Record<string,string>};
-type Task={draft?:Draft;started?:boolean;edited?:boolean;suppressRestore?:boolean};
+type Task={editor?:string;draft?:Draft;started?:boolean;edited?:boolean;suppressRestore?:boolean};
 export const canReplaceReviewDraft=(start:string,current:string,alive:boolean)=>alive&&start===current;
 const nativeRoot=finalDeliveryRootSelector+',[class*="ReviewScreen__Container"],[class*="ReviewScreen__BoundingContainer"],.vg__sc-95584d9d-0,.vg__sc-95584d9d-1,.proposalContainer';
 
@@ -92,7 +93,7 @@ function field(target:Target,kind:ReviewAiKind,config:()=>Config,available:()=>A
  const currentLocale=()=>activeUserLocale(config());
  let lastLocale=currentLocale();
  const showBack=()=>{backText.lang=currentLocale();drawBack(matched.text===input.value?matched.translations?.[currentLocale()]||'':'')};
- const canWrite=()=>live&&(form?!!currentClientReviewForm(form):proposal?!!scope&&scopeTarget(input)?.uploader===proposal.uploader:deliveryTargets(input.ownerDocument).some(t=>t.input===input&&t.uploader===delivery?.uploader))&&scope===reviewDraftScope(input);
+ const canWrite=()=>!!scope&&live&&(form?!!currentClientReviewForm(form):proposal?!!scope&&scopeTarget(input)?.uploader===proposal.uploader:deliveryTargets(input.ownerDocument).some(t=>t.input===input&&t.uploader===delivery?.uploader))&&scope===reviewDraftScope(input);
  const cancel=(id?:string)=>{if(id)void rpc('review-ai-cancel',{id}).catch(()=>{})};
  const clearBack=()=>{clearTimeout(backTimer);++translateSeq;cancel(backId);backId=undefined};
  const stopGeneration=()=>{if(genId){++generateSeq;cancel(genId);genId=undefined;generatingAutomatically=false;say()}};
@@ -144,18 +145,21 @@ function field(target:Target,kind:ReviewAiKind,config:()=>Config,available:()=>A
  async function generate(auto:boolean){
   const a=available();
   if(auto&&proposal)return;
+  if(!canWrite()){if(!auto)say(message('scopeLoading'));return}
   if(genId||!canWrite()||!a.ready||!a.business[kind].enabled||auto&&(!supportsAutoGeneration(kind)||!a.business[kind].autoGenerate||!scope||task.started||task.edited||touched||!!input.value.trim()))return;
   const native=form?readClientReview(form):undefined;
   if(form&&typeof native?.wouldRecommend!=='boolean'&&(auto||kind==='review')){if(!auto)say(message('needOpinion'));return}
-  if(auto)task.started=true;
   const prior=snapshot(),instruction=note.value.trim(),revise=!!prior.text.trim()&&(!!proposal||!!instruction);
   const scopeContext=proposal?readScopeDraft(input):undefined;
   if(proposal&&scopeContext?.identity!==scope){say(message('scopeLoading'));return}
+  const deliveryContext=delivery?readDeliveryFacts(input):undefined;
+  if(delivery&&(!deliveryContext?.scope||deliveryContext.scope!==scope)){if(!auto)say(message('scopeLoading'));return}
   const localTags=selectedWritingPoints(kind,input);
   const facts=()=>{const f=form?readClientReview(form):undefined;return JSON.stringify([f?.wouldRecommend,f?.notables,f?.difficulties,delivery?readDeliveryFacts(input):undefined,proposal?readScopeDraft(input)?.facts:undefined,selectedWritingPoints(kind,input),note.value.trim()])};
   const startingFacts=facts();
   const request:ReviewAiRequest={kind,action:revise?'revise':'generate',draft:revise?prior.text:'',note:instruction,
-   opinion:native?.wouldRecommend??undefined,positive:native?.notables,negative:native?.difficulties,delivery:delivery?readDeliveryFacts(input):undefined,scope:scopeContext?.facts,localTags,variation:auto?undefined:variation++};
+   opinion:native?.wouldRecommend??undefined,positive:native?.notables,negative:native?.difficulties,delivery:deliveryContext?{files:deliveryContext.files,links:deliveryContext.links,context:deliveryContext.context}:undefined,scope:scopeContext?.facts,localTags,variation:auto?undefined:variation++};
+  if(auto)task.started=true;
   clearBack();const seq=++generateSeq,id=genId=crypto.randomUUID(),locale=currentLocale();generatingAutomatically=auto;state();say();
   try{
    const result=await rpc('review-ai-run',{id,locale,automatic:auto?'prefill':undefined,request});
@@ -172,7 +176,7 @@ function field(target:Target,kind:ReviewAiKind,config:()=>Config,available:()=>A
  const onClick=(e:MouseEvent)=>{if(e.isTrusted&&e.button===0)void generate(true)};
  const onFocus=(e:FocusEvent)=>{if(e.isTrusted&&keyboardEntry())void generate(true)};
  const onInput=(e:Event)=>{
-  if(writing)return;
+  if(writing)return;if(!canWrite()){clearBack();stopGeneration();return}
   clearBack();stopGeneration();touched=true;task.edited=true;task.suppressRestore=false;edited=e.isTrusted;matched=snapshot();
   task.draft=matched;showBack();state();
  };
@@ -182,7 +186,7 @@ function field(target:Target,kind:ReviewAiKind,config:()=>Config,available:()=>A
  };
  input.addEventListener('input',onInput);input.addEventListener('blur',onBlur);
  if(supportsAutoGeneration(kind)){input.addEventListener('click',onClick);input.addEventListener('focus',onFocus)}
- note.addEventListener('input',state);
+ const noteInput=()=>{stopGeneration();state()};note.addEventListener('input',noteInput);
  if(supportsAutoGeneration(kind))note.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();generateButton.click()}};
  function restoreTask(){
   if(task.draft&&scope&&canWrite()&&!task.suppressRestore){
@@ -198,7 +202,7 @@ function field(target:Target,kind:ReviewAiKind,config:()=>Config,available:()=>A
   state();
  },dispose(disabled=false){
   if(disabled)task.suppressRestore=true;
-  live=false;stopGeneration();clearBack();input.removeEventListener('input',onInput);input.removeEventListener('blur',onBlur);
+  note.removeEventListener('input',noteInput);live=false;stopGeneration();clearBack();input.removeEventListener('input',onInput);input.removeEventListener('blur',onBlur);
   input.removeEventListener('click',onClick);input.removeEventListener('focus',onFocus);
   points?.dispose();panel?.host.remove();toolbarHost.remove();if(!panelTarget)nativeLabel?.removeAttribute('data-nya-review-ai-row');bottom.host.remove();
  }};
@@ -218,9 +222,10 @@ export function createReviewAi(config:()=>Config,openSettings:(button:HTMLElemen
  let available:Availability={ready:false,business:{review:off,private:off,delivery:off,scope:off}},disposed=false,paused=false,queued=false,statusSeq=0;
  const mounted=new Map<HTMLTextAreaElement,NonNullable<ReturnType<typeof field>>>(),tasks=new Map<string,Task>();
  function getTask(key:string,kind:ReviewAiKind){
-  if(!key)return {};
-  const k=key+':'+kind,prior=tasks.get(k);if(prior)return prior;
-  const value={};tasks.set(k,value);if(tasks.size>100)tasks.delete(tasks.keys().next().value!);return value;
+  const partition=draftScopeKey(key,true);if(!partition)return {};
+  const k=partition+':'+kind,prior=tasks.get(k);if(prior?.editor===key)return prior;
+  // Same active order and proposal, new native textarea: keep accepted edits, not an old pending job.
+  const value:Task=prior?.draft?{editor:key,draft:prior.draft,edited:prior.edited,suppressRestore:prior.suppressRestore}:{editor:key};tasks.set(k,value);if(tasks.size>100)tasks.delete(tasks.keys().next().value!);return value;
  }
  let tabAt=-Infinity;
  const tabNavigation=(e:KeyboardEvent)=>{tabAt=e.isTrusted&&e.key==='Tab'?performance.now():-Infinity};
@@ -254,7 +259,7 @@ export function createReviewAi(config:()=>Config,openSettings:(button:HTMLElemen
  refresh();sync();
  return {sync,changes(records:MutationRecord[]){
   if(records.some(r=>r.target instanceof Element&&!r.target.closest('[data-nya]')&&(r.target===document.documentElement||r.target===document.body&&r.type==='attributes'||r.target.closest(nativeRoot)||[...r.addedNodes,...r.removedNodes].some(n=>n instanceof Element&&(n.matches(nativeRoot)||n.querySelector(nativeRoot))))))schedule()
- },route(){clean();schedule()},dispose(){disposed=true;for(const kind of kinds)setWritingPointsVisible(kind,false);document.removeEventListener('keydown',tabNavigation,true);document.removeEventListener('pointerdown',pointerNavigation,true);clean();layout.remove();osTheme.removeEventListener('change',schedule);window.removeEventListener('focus',wake);document.removeEventListener('visibilitychange',wake);window.removeEventListener('pagehide',pageHidden);window.removeEventListener('pageshow',pageRestored);chrome.runtime.onMessage.removeListener(changed)}};
+ },route(){clean();schedule()},dispose(){disposed=true;for(const kind of kinds)setWritingPointsVisible(kind,false);document.removeEventListener('keydown',tabNavigation,true);document.removeEventListener('pointerdown',pointerNavigation,true);clean();layout.remove();osTheme.removeEventListener('change',schedule);window.removeEventListener('focus',wake);document.removeEventListener('visibilitychange',wake);window.removeEventListener('pagehide',pageHidden);window.removeEventListener('pageshow',pageRestored);detachExtensionListener(()=>chrome.runtime.onMessage.removeListener(changed))}};
 }
 
 

@@ -110,11 +110,6 @@ export const detailAdapters:Adapter[]=[
   fixed(':scope > .heading-title.mentions','mentions','heading'),fixed(':scope > .heading-title','thanks','heading'),
   param(':scope > .sub-heading','aggregate','description'),
  ]},
- {id:'public-challenge-detail-search',roots:'body:has('+detailRoot+') .headerContent',source:'Existing shared site search and anonymous artist shortcuts.',slots:[
-  {selector:'a.forArtistsButton .text,a.forArtistsButton',messageId:'home.nav.artist',expected:"I'm an artist+",layout:'plain'},
-  {selector:'button.hideOnMobile .text',messageId:'home.nav.signup',expected:'Sign up',layout:'plain'},
-  {selector:'input.searchBar[placeholder]',messageId:'home.nav.search',expected:'Search',layout:'plain',attributes:['placeholder']},
- ]},
 ];
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 export function resolveChallengeDetail(state:string,original:string,tx:(id:string)=>string|null):MessageDescriptor|null{

@@ -1,3 +1,4 @@
+import {onAiDocumentExit} from './ai-document-lifecycle';
 import {assertAiRequestLocale,readActiveUserLocale} from './active-ai-locale';
 import {requestAiText,testAiConnection,type AiConnection} from './ai-service';
 import {aiConnectionReady,aiReviewKey,aiServiceKey,aiStorageKeys,aiString,aiTarget,changeConnection,connectionFor,legacyAiKey,readAiState,
@@ -44,10 +45,7 @@ export function registerAiBackground(){
  });
  chrome.permissions?.onRemoved?.addListener(()=>{void recheck().catch(()=>{})});
  function abortTab(tab:number){tabLeases.delete(tab);for(const [id,job] of active)if(id.startsWith(tab+':'))job.controller.abort()}
- chrome.tabs?.onRemoved?.addListener(abortTab);
- // A reload or full navigation leaves the same tab ID. Do not let the former
- // document keep spending on a request if its content-side cancel is lost.
- chrome.tabs?.onUpdated?.addListener((tab,change)=>{if(change.status==='loading')abortTab(tab)});
+ onAiDocumentExit(abortTab);
  const probes=new Map<AiProvider,{key:string;controller:AbortController;task:Promise<AiState>}>();
  function change<T>(doIt:(s:AiState)=>Promise<T>){return writeAiSettings(async()=>doIt(await read()))}
  const snapshot=(s:AiState)=>safeAiStatus(s,(id,key)=>probes.get(id)?.key===key);

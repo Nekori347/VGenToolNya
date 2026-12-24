@@ -109,6 +109,7 @@ test('the real worker RPC uses dedicated data storage without rewriting settings
  const priorChrome=Object.getOwnPropertyDescriptor(globalThis,'chrome'),priorFetch=globalThis.fetch;
  Object.defineProperty(globalThis,'chrome',{configurable:true,value:{
   runtime:{id:'fixture',onMessage:{addListener:fn=>{listener=fn}}},
+  tabs:{onRemoved:{addListener(){}}},
   storage:{local:{
    get:async key=>({[key]:stored[key]}),
    set:async data=>{writes.push(Object.keys(data));Object.assign(stored,data)},

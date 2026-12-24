@@ -174,7 +174,11 @@ export function orderedWork(before:Preset[],kind:WorkKind,fromId:string,toId:str
 export const enabledWorkFields=(value:WorkValues)=>propertyOrder.filter(key=>Object.hasOwn(value,key));
 export function workMatches(saved:WorkValues,current:WorkValues){
  const fields=enabledWorkFields(saved);
- return fields.length>0&&fields.every(key=>Object.hasOwn(current,key)&&sameResourceValue(workComparable(saved,key),workComparable(current,key)));
+ return fields.length>0&&fields.every(key=>sameDraftField(key,saved,current));
+}
+export type NativeDraftKey=typeof propertyOrder[number];
+export function sameDraftField(key:NativeDraftKey,expected:WorkValues,actual:WorkValues){
+ return Object.hasOwn(expected,key)&&Object.hasOwn(actual,key)&&sameResourceValue(workComparable(expected,key),workComparable(actual,key));
 }
 function workComparable(values:WorkValues,key:typeof propertyOrder[number]):unknown{
  switch(key){

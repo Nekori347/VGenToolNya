@@ -10,5 +10,5 @@ export function reorderQuickPhrase(items:Preset[],source:string,target:string,af
  const order=before.filter(id=>id!==source);
  order.splice(order.indexOf(target)+(after?1:0),0,source);
  if(order.every((id,i)=>id===before[i]))return;
- return {items:[],order};
+ return {items:[],order,orderBefore:before};
 }

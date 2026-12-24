@@ -25,7 +25,7 @@ test('rejects unknown controls and keeps ordered reviews, private notes and togg
  const config=configWithDefaults({presets:rows,orderReviewPresets:false});
  assert.deepEqual(orderPresetTabs('orderScope'),['orderScope','scopeWritingPoint']);
  assert.deepEqual(orderPresetTabs('orderReview'),['orderReview','reviewAiTag']);
- assert.deepEqual(changeOrderPreset(rows,'orderReview','b','a',false).order,['b','note','a']);
+ assert.deepEqual(changeOrderPreset(rows,'orderReview','b','a',false).order,['b','a']);
  const backup=inspectUserBackup(createUserBackup(config,[],'test'));
  assert.throws(()=>inspectUserBackup({...createUserBackup(config,[],'test'),presets:[record('bad',{...base,wouldRecommend:undefined})]}));
  const restored=restoreUserBackup(configWithDefaults(),backup);

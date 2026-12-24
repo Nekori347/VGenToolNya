@@ -1,7 +1,7 @@
-import {hostFiber} from './locale/react-source';
+import {committedOwnerCursor} from './react-committed';
 
 /** Field-level, read-only MAIN/ISOLATED adapter. No account reads, downloads or page-wide scraping. */
-export type AttachmentBatch = {buyerHandle:string; files:Array<{url:string; filename:string}>};
+export type AttachmentBatch = {buyerHandle:string; source:{order:string;account:string}; files:Array<{url:string; filename:string}>};
 const readEvent='nya-attachment-field-read', resultEvent='nya-attachment-field-result';
 const fieldSelector='[data-request-form-screen-item][class*="FileLinkUploadField__Container"]';
 const refsSelector='[class*="References__Container"]';
@@ -38,10 +38,11 @@ function orderHandle(fiber:any,id:string){
   for(let c=f.dependencies?.firstContext,level=0;c&&level++<24;c=c.next)candidates.push(c.memoizedValue?.store);
   for(const store of candidates){
    if(!store||seen.has(store)||typeof store.getState!=='function'||typeof store.subscribe!=='function')continue;
-   seen.add(store);const order=store.getState()?.commission, user=order?.clientUser;
+   seen.add(store);const state=store.getState(),order=state?.commission,user=order?.clientUser,account=state?.session?.userID;
+   if(typeof account!=='string'||!/^[\w-]{1,100}$/.test(account)||order?.isModalOpen===false||!([order?.body?.userID,order?.body?.clientUserID].includes(account)))continue;
    if(order?.body?.commissionID!==id||!order.body.clientUserID||!user?.username||
     (user.userID&&user.userID!==order.body.clientUserID))continue;
-   if(typeof user.username==='string'&&/^[\w.-]{1,100}$/.test(user.username)&&!/^\.+$/.test(user.username))return '@'+user.username;
+   if(typeof user.username==='string'&&/^[\w.-]{1,100}$/.test(user.username)&&!/^\.+$/.test(user.username))return {buyerHandle:'@'+user.username,source:{account,order:id}};
   }
  }
 }
@@ -51,10 +52,10 @@ export function nativeAttachmentBatch(button:Element):AttachmentBatch|undefined{
   const refs=button.closest(refsSelector),field=refs?.closest(fieldSelector);
   if(!refs||!field)return;
   // Match native References -> FileLinkUploadField by object identity; never borrow a neighbouring answer.
-  const fiber=hostFiber(button);
+  const fiber=committedOwnerCursor(button);
   // Root the two reads in the actual References and field DOM containers. The button's
   // retained Fiber can belong to a previous render when SizeBound reuses the host node.
-  const fieldFiber=hostFiber(field), refsFiber=hostFiber(refs);
+  const fieldFiber=committedOwnerCursor(field), refsFiber=committedOwnerCursor(refs);
   function find(start:any,key:string,limit:number){
    for(let f=start,i=0;f&&i++<limit;f=f.return){const v=f.memoizedProps?.[key];if(Array.isArray(v))return v}
   }
@@ -65,10 +66,10 @@ export function nativeAttachmentBatch(button:Element):AttachmentBatch|undefined{
   const nativeFiles=items.filter(e=>e?.type==='FILE');
   const id=nativeFiles[0]?.extraIdentifiers?.commissionID;
   if(nativeFiles.length<2||typeof id!=='string'||!id)return;
-  const buyerHandle=orderHandle(fiber,id)??orderHandle(hostFiber(field),id)??orderHandle(hostFiber(refs),id);if(!buyerHandle)return;
+  const identity=orderHandle(fiber,id)??orderHandle(committedOwnerCursor(field),id)??orderHandle(committedOwnerCursor(refs),id);if(!identity)return;
   const files:AttachmentBatch['files']=[];
   for(const item of nativeFiles){const value=fileEntry(item,id);if(!value)return;files.push(value)}
-  return {buyerHandle,files};
+  return {...identity,files};
  }catch{return}
 }
 export function installNativeAttachmentReader(doc:Document){

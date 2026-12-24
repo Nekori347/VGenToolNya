@@ -24,3 +24,10 @@ test('rejects unbounded native draft data before page execution',()=>{
  }
 });
 
+
+test('accepts field-scoped relative tag intent without broad editor locks',()=>{
+ const tags={...title,kind:'tags',value:'["one","new"]',tagBefore:'["one"]'};
+ assert.deepEqual(checkedTrustedWorkWrite(tags),tags);
+ for(const tagBefore of ['null','[3]','not json',Array(100002).join(' ')])assert.equal(checkedTrustedWorkWrite({...tags,tagBefore}),null);
+ assert.equal(checkedTrustedWorkWrite({...title,tagBefore:'[]'}),null);
+});

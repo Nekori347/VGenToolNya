@@ -1,4 +1,4 @@
-import {hostFiber} from './locale/react-source';
+import {orderDraftOwner} from './order-draft-owner';
 import {clientReviewRootSelector} from './native-review-form';
 import {readScopeDraft,scopeTarget} from './native-proposal-draft';
 const ask='nya-review-draft-scope',answer='nya-review-draft-scope-result';
@@ -6,27 +6,19 @@ export function installReviewDraftScope(doc:Document){
  doc.addEventListener(ask,e=>{
   const node=e.target;
   if(!(node instanceof HTMLTextAreaElement)||!(node.closest(clientReviewRootSelector)&&node.closest('.clientReview,.privateNote')||node.closest('.finalDeliverySection')))return;
-  const seen=new Set<unknown>();
-  for(let f=hostFiber(node),i=0;f&&i++<100;f=f.return){
-   const p=f.memoizedProps,b=[p?.value?.store,p?.store];
-   for(let c=f.dependencies?.firstContext,j=0;c&&j++<25;c=c.next)b.push(c.memoizedValue?.store);
-   for(const store of b){
-    if(!store||seen.has(store)||typeof store.getState!=='function'||typeof store.subscribe!=='function')continue;
-    seen.add(store);
-    try{
-     const entry=store.getState()?.commission,order=entry?.body?.commissionID;
-     if(entry?.isModalOpen!==false&&typeof order==='string'&&/^[\w-]{1,100}$/.test(order)){
-      node.dispatchEvent(new CustomEvent(answer,{detail:order}));return
-     }
-    }catch{}
-   }
-  }
+  const owner=orderDraftOwner(node);if(owner)node.dispatchEvent(new CustomEvent(answer,{detail:owner.scope}));
  });
+}
+// A bounded cache key is not permission to write. Active/late writes always recheck the full editor lease.
+export function draftScopeKey(scope:string,includeGeneration=false){
+ const [actor,order,generation,field,...proposal]=scope.split(':');
+ if(!actor||!order||!generation||!field)return '';
+ return [actor,order,...(includeGeneration?[generation]:[]),...proposal].join(':');
 }
 export function reviewDraftScope(node:HTMLTextAreaElement){
  if(scopeTarget(node))return readScopeDraft(node,true)?.identity||'';
  let value='';
- const receive=(e:Event)=>{const id=(e as CustomEvent).detail;if(typeof id==='string'&&/^[\w-]{1,100}$/.test(id))value=id};
+ const receive=(e:Event)=>{const id=(e as CustomEvent).detail;if(typeof id==='string'&&/^[\w-]{1,100}:[\w-]{1,100}:\d+:\d+$/.test(id))value=id};
  node.addEventListener(answer,receive);
  try{node.dispatchEvent(new Event(ask,{bubbles:true}))}finally{node.removeEventListener(answer,receive)}
  return value;

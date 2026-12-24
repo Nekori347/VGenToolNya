@@ -66,27 +66,65 @@ async function enqueue(file:FieldFile,path:string){
  }finally{installing--}
 }
 const prefix='vgFieldDownload:';
-export async function startFieldDownload(tabId:number,client:unknown,files:unknown){
+type BatchRecord={tabId:number;fingerprint?:string;slots?:number[];items:(Ticket&{unknown?:boolean})[]};
+type Receipt={batch:string;slots:number[];items:{index:number;state:string}[]};
+const creating=new Map<string,Promise<Receipt>>();
+const validId=(s:unknown)=>typeof s==='string'&&/^[\w-]{1,100}$/.test(s);
+export function validAttachmentSource(source:unknown):source is {account:string;order:string}{const s=source as {account?:unknown;order?:unknown}|undefined;return !!s&&validId(s.account)&&validId(s.order)}
+const sourceURL=(raw:string)=>{const u=new URL(raw);if(u.hostname==='storage.googleapis.com')for(const key of [...u.searchParams.keys()])if(/^x-goog-(?:algorithm|credential|date|expires|signedheaders|signature|security-token)$/i.test(key))u.searchParams.delete(key);u.searchParams.sort();return u.href};
+export function attachmentManifest(files:FieldFile[]){return files.map((f,i)=>({key:JSON.stringify([f.name,sourceURL(f.url)]),i})).sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:a.i-b.i)}
+async function fingerprint(client:unknown,manifest:ReturnType<typeof attachmentManifest>,source:unknown){
+ if(!validAttachmentSource(source))return undefined;const owner=source;
+ const bytes=new TextEncoder().encode(JSON.stringify([owner.account,owner.order,client,manifest.map(m=>m.key)]));
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+const inspect=async(items:BatchRecord['items'])=>Promise.all(items.map(async({index,id,unknown,expectedHtml})=>{
+ if(id==null)return {index,state:unknown?'unknown':'failed'};
+ try{
+  const [file]=await chrome.downloads.search({id});if(!file)return {index,state:'unknown'};
+  return {index,state:file.state==='in_progress'?'started':file.state==='complete'&&!invalidResponse(file,expectedHtml===true)?'complete':'failed'};
+ }catch{return {index,state:'unknown'}}
+}));
+const pending=(items:{state:string}[])=>items.some(i=>i.state==='started'||i.state==='unknown');
+export async function startFieldDownload(tabId:number,client:unknown,files:unknown,source?:unknown){
  if(!fieldValid(client,files)||!await chrome.permissions.contains({permissions:['downloads']}))return {native:true};
- const session=chrome.storage.session,batch=crypto.randomUUID(),items:Ticket[]=[];
- // Bound stale session records even when tabs are closed before polling finishes.
- const keys=await session.getKeys();const stale=keys.filter(k=>k.startsWith(prefix)&&Number(k.slice(prefix.length).split(':')[0])<Date.now()-86400000);
- if(stale.length)await session.remove(stale);
- const key=Date.now()+':'+batch;
- for(const [index,file] of files.entries()){
-  try{const id=await enqueue(file,client+'/'+file.name);items.push({index,id,expectedHtml:/\.(?:html?|xhtml?|shtml)$/i.test(file.name)})}catch{items.push({index})}
- }
- await session.set({[prefix+key]:{tabId,items}});
- return {batch:key,items:items.map(({index,id})=>({index,state:id==null?'failed':'started'}))};
+ // Scope to the requesting browser tab too: another tab cannot inspect its tickets.
+ const manifest=attachmentManifest(files),slots=files.map(()=>0);manifest.forEach(({i},rank)=>slots[i]=rank);
+ const toCaller=(r:Receipt)=>({batch:r.batch,items:r.items,positions:r.slots.map(rank=>manifest[rank].i)});
+ const fp=await fingerprint(client,manifest,source);if(!fp)return {native:true};
+ const lock=tabId+':'+fp;
+ const ongoing=creating.get(lock);if(ongoing)return toCaller(await ongoing);
+ const run=async()=>{
+  const session=chrome.storage.session,keys=(await session.getKeys()).filter(k=>k.startsWith(prefix));
+  const cutoff=Date.now()-86400000,stale=keys.filter(k=>Number(k.slice(prefix.length).split(':')[0])<cutoff);
+  if(stale.length)await session.remove(stale);
+  if(fp){const fresh=keys.filter(k=>!stale.includes(k));if(fresh.length){const candidates=await session.get(fresh);
+   for(const k of fresh){const record=candidates[k] as BatchRecord|undefined;
+    if(record?.tabId!==tabId||record.fingerprint!==fp)continue;
+    const items=await inspect(record.items);if(pending(items))return {batch:k.slice(prefix.length),items,slots:record.slots??slots};
+    await session.remove(k);
+   }
+  }}
+  const batch=Date.now()+':'+crypto.randomUUID(),key=prefix+batch;
+  const record:BatchRecord={tabId,fingerprint:fp,slots,items:files.map((_,index)=>({index,unknown:true}))};
+  // Reserve before the browser call. If its worker dies between acceptance and receipt,
+  // retain an unknown ticket rather than submitting the same batch again.
+  await session.set({[key]:record});
+  for(const [index,file] of files.entries()){
+   try{const id=await enqueue(file,client+'/'+file.name);record.items[index]={index,id,expectedHtml:/\.(?:html?|xhtml?|shtml)$/i.test(file.name)}}
+   catch{record.items[index]={index}}
+   await session.set({[key]:record});
+  }
+  return {batch,slots,items:record.items.map(({index,id})=>({index,state:id==null?'failed':'started'}))};
+ };
+ const job=run();creating.set(lock,job);
+ try{return toCaller(await job)}finally{if(creating.get(lock)===job)creating.delete(lock)}
 }
 export async function fieldDownloadStatus(tabId:number,batch:unknown){
  if(typeof batch!=='string'||!/^\d{13}:[a-f0-9-]{36}$/i.test(batch))return null;
- const key=prefix+batch,record=(await chrome.storage.session.get(key))[key] as {tabId:number,items:Ticket[]}|undefined;
+ const key=prefix+batch,record=(await chrome.storage.session.get(key))[key] as BatchRecord|undefined;
  if(!record||record.tabId!==tabId)return null;
- const items=await Promise.all(record.items.map(async({index,id,expectedHtml})=>{
-  if(id==null)return {index,state:'failed'};
-  try{const [file]=await chrome.downloads.search({id});return {index,state:file?.state==='in_progress'?'started':file?.state==='complete'&&!invalidResponse(file,expectedHtml===true)?'complete':'failed'}}catch{return {index,state:'failed'}}
- }));
- if(items.every(x=>x.state!=='started'))await chrome.storage.session.remove(key);
+ const items=await inspect(record.items);
+ if(!pending(items))await chrome.storage.session.remove(key);
  return {items};
 }

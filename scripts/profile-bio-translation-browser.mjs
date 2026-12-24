@@ -1,0 +1,55 @@
+
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {build} from 'esbuild';
+const ext=path.resolve('.output/chrome-mv3'),out=path.resolve(process.argv[2]);
+await fs.mkdir(out,{recursive:true});
+const url='https://vgen.co/fixture-profile-bio';
+const bio='I draw fantasy characters.\nCommissions are open.';
+const card='<div class="ProfileAboutModal__Container-vg__sc-2fbe9f16-0"><div class="mainModalContent"><h2>Example Artist</h2><div class="subHeadings"><p class="subHeading">@example</p><p class="subHeading"> · Joined Dec 2026</p></div><pre class="bio">'+bio+'</pre><p class="sectionHeading">Languages</p><div class="languages"><p class="language">English</p></div><div class="socialLinks">External link</div></div></div>';
+const html='<!doctype html><meta charset="utf-8"><style>body{background:#17151c;color:#f7f6ff;font:16px Arial;margin:0}.ProfileAboutModal__Container-vg__sc-2fbe9f16-0{position:relative;box-sizing:border-box;background:#22222f;border-radius:20px;width:min(600px,calc(100vw - 30px));padding:24px 32px;margin:35px auto}.mainModalContent{margin-bottom:2.5rem;padding-top:.25rem}h2{margin:0;font-size:32px;line-height:2.625rem}.subHeadings{margin:12px 0 1.5rem}.subHeading{display:inline-block;color:#9695a3;font-size:14px;font-weight:bold;margin:0 4px 0 0;line-height:1.25rem}.bio{font-family:inherit;font-size:16px;line-height:1.5rem;margin:0 0 1.5rem;overflow-wrap:anywhere;white-space:break-spaces}.sectionHeading{margin-bottom:.75rem}.socialLinks{margin:1.5rem 0 0}.immersive-translate-target-wrapper{display:block;color:#aac4bc}</style><header class="Navbar__Container"></header><div class="ProfileSidebar__ProfileSectionContent"> <pre class="bio">Short sidebar preview.</pre></div><main id="modal">'+card+'</main><pre class="bio">Unrelated content</pre>';
+const c=await chromium.launchPersistentContext('',{executablePath:process.env.VGEN_TEST_CHROME,headless:true,viewport:{width:800,height:720},args:['--load-extension='+ext,'--disable-extensions-except='+ext,'--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND']});
+try{
+ await c.route(/^https?:/,r=>r.request().url()===url?r.fulfill({contentType:'text/html; charset=utf-8',body:html}):r.abort());
+ const opts=await c.newPage();await opts.goto('chrome-extension://bcnlejchifdbkmmbfgehcdoibdcmbnni/options.html#translation/regions/profile');await opts.locator('[data-settings-shell]').waitFor();
+ const region=opts.locator('[data-nya-translation-region="profile"]');
+ const mode=async m=>{await region.locator('[data-mode="'+m+'"]').click();await opts.waitForTimeout(250)};
+ await mode('immersive');
+ const page=await c.newPage();page.setDefaultTimeout(7000);await page.goto(url);const btn=page.locator('#modal [data-nya-order-translate]');await btn.waitFor();
+ assert.equal(await page.locator('[data-nya-order-translate]').count(),1);
+ assert.equal(await page.locator('#modal [data-nya-order-copy]:visible').count(),0);
+ assert.equal(await page.locator('#modal [data-nya-order-projection]').count(),0);
+ await page.locator('#modal').screenshot({path:path.join(out,'profile-manual-before.png')});
+ await btn.click();await page.locator('#modal [data-nya-order-status]').waitFor();
+ assert.equal(await page.locator('#modal [data-nya-order-projection]').count(),0);
+ await page.evaluate(()=>{const x=document.createElement('span');x.className='immersive-translate-target-wrapper';x.textContent='Fixture page translator';document.body.append(x)});
+ await btn.click();const projection=page.locator('#modal [data-nya-order-projection]');await projection.waitFor();
+ assert.equal(await projection.textContent(),bio);
+ await projection.evaluate(e=>{const x=document.createElement('span');x.className='immersive-translate-target-wrapper';x.textContent='Mock translated profile content.';e.append(x)});
+ await page.waitForTimeout(180);
+ assert.equal(await page.locator('#modal [data-nya-order-translate]').count(),1);
+ await page.locator('#modal').screenshot({path:path.join(out,'profile-manual-translated.png')});
+ assert.equal(await page.locator('#modal pre.bio').textContent(),bio);
+ await page.setViewportSize({width:360,height:720});await page.waitForTimeout(140);
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.locator('#modal').screenshot({path:path.join(out,'profile-manual-mobile.png')});
+ await mode('off');await btn.waitFor({state:'detached'});assert.equal(await projection.count(),0);assert.equal(await page.locator('#modal pre.bio:visible').textContent(),bio);
+ await mode('immersive');await btn.waitFor();
+ await page.evaluate(()=>document.getElementById('modal').setAttribute('hidden',''));await btn.waitFor({state:'detached'});
+ await page.evaluate(()=>document.getElementById('modal').removeAttribute('hidden'));await btn.waitFor();assert.equal(await btn.count(),1);
+ await mode('off');
+ // Real public AI surface renderer, stub translation backend; never call an AI provider.
+ const js=(await build({stdin:{resolveDir:process.cwd(),contents:"import {createAiTranslationSurfaces} from './src/ai-translation-surfaces'; window.start=createAiTranslationSurfaces;"},bundle:true,write:false,format:'iife'})).outputFiles[0].text;
+ await page.goto(url);await page.setViewportSize({width:800,height:720});await page.addScriptTag({content:js});
+ await page.evaluate(()=>{window.calls=[];window.config={translate:{profile:'ai'},ready:true,autoTranslateSurfaces:{profile:false},targetLanguage:'zh-CN'};window.app=start({account:()=>'',config:()=>config,translate:async x=>{calls.push(x);return 'Mock AI translation';}});app.sync()});
+ const ai=page.locator('#modal [data-nya-ai-translation="profile"]');await ai.waitFor();assert.equal(await ai.count(),1);assert.equal(await page.locator('[data-nya-ai-translation="profile"]').count(),2);
+ assert.deepEqual(await page.evaluate(()=>calls),[]);
+ await ai.click({position:{x:25,y:8}});await page.waitForTimeout(240);
+ const calls=await page.evaluate(()=>calls);assert.equal(calls.length,1);assert.equal(calls[0].text,bio);assert.equal(calls[0].surface,'profile');assert.equal(calls[0].region,'profile-bio');assert.equal(calls[0].automatic,false);
+ await page.locator('#modal').screenshot({path:path.join(out,'profile-ai-translated.png')});
+ await page.evaluate(()=>{config.translate.profile='off';app.sync()});await ai.waitFor({state:'detached'});
+ assert.equal(await page.locator('#modal pre.bio').textContent(),bio);assert.equal(await page.locator('#modal pre.bio').getAttribute('data-nya-ai-original'),null);
+ console.log('PASS packed immersive manual, inactive/active, no auto, no unrelated mounts, full text, narrow layout, close/reopen, off; AI profile manual, existing sidebar, same region, restore');
+}finally{await c.close()}

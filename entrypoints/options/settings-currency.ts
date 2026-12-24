@@ -5,7 +5,7 @@ import {ui} from '../../src/locale/ui-language';
 import {el,rpc} from '../../src/ui';
 import {setIcon} from '../../src/icons';
 import {anchoredPopover} from '../../src/popover';
-import {convertDisplayAmount,displayExchangeSelectableCurrencies,formatDisplayAmount,type DisplayExchangeRateTable} from '../../src/display-exchange-rates';
+import {convertDisplayAmount,displayExchangeFreshMs,normalizeDisplayExchangeCache,displayExchangeSelectableCurrencies,formatDisplayAmount,type DisplayExchangeRateTable} from '../../src/display-exchange-rates';
 import styles from './settings-currency.css?inline';
 
 type CurrencyDeps={
@@ -163,13 +163,18 @@ export function renderCurrencySettings(parent:HTMLElement,{config,changes,save,r
  };
  changes.addEventListener('change',render);
  render();
- let requested=false;
+ let pending:Promise<void>|undefined,revision=0;
  const requestRates=()=>{
-  if(requested||!config.currencySecondary)return;
-  requested=true;
-  void rpc('display-exchange-rates').then(r=>{table=r},()=>{}).finally(()=>{loaded=true;render()});
+  if(pending||!config.currencySecondary||table&&Date.now()-table.fetchedAt>=0&&Date.now()-table.fetchedAt<displayExchangeFreshMs)return;
+  const rev=revision;
+  pending=rpc('display-exchange-rates').then(r=>{if(rev===revision&&r)table=r},()=>{}).finally(()=>{pending=undefined;loaded=true;render()});
  };
- changes.addEventListener('change',requestRates);
+ changes.addEventListener('change',()=>{if(!parent.hidden)requestRates()});
+ parent.addEventListener('nya-currency-show',requestRates);
+ parent.addEventListener('nya-currency-cache',e=>{
+  const next=normalizeDisplayExchangeCache((e as CustomEvent).detail);
+  if(next.table&&(!table||next.table.fetchedAt>=table.fetchedAt)){revision++;table=next.table;loaded=true;render()}
+ });
  requestRates();
 }
 

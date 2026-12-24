@@ -27,6 +27,9 @@ const nativeChatPreview='[class*="ChatChannelListPreview__Container"]';
 
 /** Only inspected component slots are adjusted; document/root geometry is untouched. */
 export const nativeLayoutCSS=`
+/* The native attachment quote clips at 2.5rem; grow only its localized bilingual caption. */
+[data-nya-language="bilingual"] :is([class*="ChatQuotedMessage__QuotedMessageContainer"],.vg__sc-8b9bca8f-7):has(:is([class*="ChatQuotedMessage__ChatQuotedMessageMediaContainer"],.vg__sc-8b9bca8f-1) > [data-nya-localized] > [data-nya-i18n]){max-height:none;min-width:0}
+
 /* Boost shadows and icons intentionally bleed beyond their own card. When the
    upload helper makes the sticky sidebar a scrollport, reserve only that card's
    paint area inside the clip; keep the native frame, toggle and scroll behavior. */

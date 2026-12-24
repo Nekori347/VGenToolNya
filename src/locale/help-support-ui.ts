@@ -1,4 +1,5 @@
-import {helpSarasaFontFaces,helpSarasaFamily} from '../ui-appearance';
+import {helpSarasaFontFaces} from '../ui-appearance';
+import type {HelpDisplay} from './help-projection';
 import type {DisplayMode} from './contracts';
 
 const frameKind=(title:string)=>toastTitles.has(title)?'toast':chatTitles.has(title)?'chat':null;
@@ -20,7 +21,7 @@ type FrameState={observer?:MutationObserver;doc?:Document;style?:HTMLStyleElemen
 
 export function mountHelpSupportLabel(doc:Document,fontUrl?:(name:string)=>string){
  const frames=new Map<HTMLIFrameElement,FrameState>();
- let mode:DisplayMode='original';
+ let mode:DisplayMode='original',roles:HelpDisplay['roles'];
  function release(state:RecordState){
   if(state.node.data===state.rendered&&state.rendered!==state.source)state.node.data=state.source;
   state.extra?.remove();state.target.removeAttribute(mark);state.target.removeAttribute(variant);
@@ -86,12 +87,13 @@ export function mountHelpSupportLabel(doc:Document,fontUrl?:(name:string)=>strin
   if(!item.style){
    const style=item.doc.createElement('style');
    style.textContent=(fontUrl?helpSarasaFontFaces(fontUrl):'')+`
-    [${mark}=localized],[${secondary}]{font-family:${helpSarasaFamily}!important}
+    [${mark}=localized]{font-family:${roles?.native?.family||'inherit'}!important;zoom:${roles?.native?.scale??1};font-synthesis:${roles?.native?.synthesis??'auto'};${roles?.native?.lineHeight?'line-height:'+roles.native.lineHeight+';':''}}
+    [${secondary}]{font-family:${roles?.secondary?.family||'inherit'}!important}
     [${mark}] :is(${foreign}){display:none!important}
     [${mark}]+:is(${foreign}){display:none!important}
     [${variant}=bubble],[${variant}=reply],[${secondary}]{white-space:normal!important;overflow-wrap:anywhere}
     [${variant}=reply]{height:auto!important;min-width:0;max-width:100%}
-    [${secondary}]{display:block;line-height:1.45;opacity:.84;margin-top:.22em;font-size:.93em;pointer-events:none}
+    [${secondary}]{display:block;line-height:${roles?.secondary?.lineHeight??1.45};opacity:.84;margin-top:.22em;font-size:calc(1em * ${roles?.secondary?.scale??.93});pointer-events:none}
    `;
    (item.doc.head||item.doc.documentElement).append(style);item.style=style;
   }
@@ -139,7 +141,7 @@ export function mountHelpSupportLabel(doc:Document,fontUrl?:(name:string)=>strin
  });
  observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['title']});
  return {
-  set(next:DisplayMode){if(next===mode)return;mode=next;for(const item of frames.values())clear(item);if(mode==='original')return;discover();for(const [frame,item] of frames)schedule(frame,item);},
+  set(next:DisplayMode,nextRoles?:HelpDisplay['roles']){if(next===mode&&JSON.stringify(nextRoles)===JSON.stringify(roles))return;mode=next;roles=nextRoles;for(const item of frames.values())clear(item);if(mode==='original')return;discover();for(const [frame,item] of frames)schedule(frame,item);},
   dispose(){observer.disconnect();mode='original';for(const [frame,item] of frames){frame.removeEventListener('load',item.load);item.observer?.disconnect();clear(item)}frames.clear()},
  };
 }

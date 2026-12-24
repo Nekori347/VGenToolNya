@@ -17,7 +17,7 @@ export function resolveHelpPolicyDiagram(page:string,src:string):Kind|undefined{
  }catch{return;}
 }
 const CSS=`
-[data-nya-policy]{container-type:inline-size;margin:1.25rem 0;color:#f5f7fc;overflow-wrap:anywhere;isolation:isolate;font-family:system-ui,'Microsoft YaHei','PingFang SC',sans-serif}
+[data-nya-policy]{container-type:inline-size;margin:1.25rem 0;color:#f5f7fc;overflow-wrap:anywhere;isolation:isolate;font-family:var(--nya-help-native-family,inherit)}
 [data-nya-policy] .nya-policy-inner{background:#303f69;border-radius:1.35rem;padding:clamp(1rem,4cqi,2.2rem);color:#f5f7fc;line-height:1.62}
 [data-nya-policy] .nya-policy-inner :is(h2,h3,h4,p,li){color:inherit;margin:0}
 [data-nya-policy] .nya-policy-inner p+p,[data-nya-policy] .nya-policy-inner ul{margin-top:.45em}

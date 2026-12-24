@@ -1,3 +1,4 @@
+import {onAiDocumentExit} from './ai-document-lifecycle';
 import {assertAiRequestLocale,canonicalAiLocale,languageName,readActiveUserLocale} from './active-ai-locale';
 import { requestAiText, type AiConnection, type AiTextTask } from './ai-service';
 import { aiConnectionReady, aiServiceKey, aiStorageKeys, aiString, aiTarget, connectionFor, readAiState } from './ai-settings-store';
@@ -187,11 +188,10 @@ export function registerCommunicationBackground(){
   }
  });
  chrome.permissions?.onRemoved?.addListener(()=>{void recheck().catch(()=>{})});
- chrome.tabs?.onRemoved?.addListener(tab=>{
-  for(const work of active.values())if(work.page.startsWith(tab+':'))work.controller.abort();
+ onAiDocumentExit(tab=>{
+  // Registered synchronously before the first await and kept through final delivery.
   for(const [key,controller] of preparing)if(key.startsWith(tab+':'))controller.abort();
-  automaticBudget.delete(String(tab));
- });
+ },tab=>automaticBudget.delete(String(tab)));
  chrome.runtime.onMessage.addListener((m,sender,reply)=>{
   if(sender.id!==chrome.runtime.id||!isCommunicationMessage(m?.type))return;
   const url=sender.url?.split(/[?#]/)[0],options=chrome.runtime.getURL('options.html');
@@ -273,10 +273,11 @@ export function registerCommunicationBackground(){
     if(hit!==undefined&&unchangedCache()&&modeAllows((await getCommunicationState()).saved)){
      preparingController.signal.throwIfAborted();
      assertAiRequestLocale(locale,await readActiveUserLocale());
+     preparingController.signal.throwIfAborted();
      if(unchangedCache())return hit;
     }
    }
-   if(cachedPlan&&input.cacheOnly===true){assertAiRequestLocale(locale,await readActiveUserLocale());return null;}
+   if(cachedPlan&&input.cacheOnly===true){assertAiRequestLocale(locale,await readActiveUserLocale());preparingController.signal.throwIfAborted();return null;}
    if(!permitted(action,plan,saved,aiTarget(connection)))throw Error('请启用此功能并确认发送权限');
    if(!connectionReady(connection,plan.useTranslationModel)||!await authorize(connection))throw Error('请先配置 AI 服务及访问权限');
    const latest=await getCommunicationState();
@@ -306,6 +307,7 @@ export function registerCommunicationBackground(){
      if(!sameConnection(end.connection,connection,plan.useTranslationModel)||!await authorize(end.connection)||
       (shared&&surface?end.saved.prefs.translate[surface]!=='ai':!permitted(action,plan,end.saved,aiTarget(connection))))
       throw new DOMException('Aborted','AbortError');
+     signal.throwIfAborted();
     };
     // The credential separates in-flight work only; the persisted identity is provider-neutral.
     const result=identity&&surface?await translateOnce(

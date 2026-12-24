@@ -1,9 +1,11 @@
 import {detailKind,publicBrowsePath} from '../src/browse-contract';
+import {createHelpSubscriptions} from '../src/help-center-subscriptions';
+import {helpLocaleProjection} from '../src/locale/help-projection';
 import {helpCenterOrigin,helpCenterPublicRoute} from '../src/help-center-routes';
 import {chatAiStorageKey,isCommunicationMessage,registerCommunicationBackground} from '../src/ai-communication';
 import {aiStorageKeys} from '../src/ai-settings-store';
 import {applyAiConfigBackup,exportAiConfigBackup} from '../src/ai-config-backup';
-import {writeAiSettings} from '../src/ai-settings-queue';
+import {setAiStorageGuard,writeAiSettings} from '../src/ai-settings-queue';
 import {isAiMessage,registerAiBackground} from '../src/ai-background';
 import {isReleaseUpdateMessage,registerReleaseUpdateWorker} from '../src/release-update-worker';
 import {isTrustedNativeWrite,registerTrustedNativeWriteWorker} from '../src/trusted-native-write-worker';
@@ -19,8 +21,11 @@ import {activePack,displayModes,builtinPacks,browserLocalePackId,defaultPackId,i
 import {vsonaLayoutIds,vsonaMessageIds} from '../src/locale/vsona-adapters';
 import {defineBackground} from 'wxt/utils/define-background';
 import {chatCacheLimit,configWithDefaults,defaults} from '../src/core';
+import {createRestoreCoordinator,restoreFingerprint} from '../src/user-restore-coordinator';
+import {applyScriptMember} from '../src/chat-language';
 import {ChatStorage} from '../src/chat-storage';
 import {refreshProfile} from '../src/client-profile';
+import {applyClientChanges,newImportedClient} from '../src/client-binding';
 import {applyResourceChanges} from '../src/resource-changes';
 import {createDisplayExchangeRateCache,displayExchangeRateStorageKey} from '../src/display-exchange-rates';
 export default defineBackground(()=>{
@@ -28,6 +33,12 @@ export default defineBackground(()=>{
  // Serialize the one-time semantic override migration before configuration reads/saves.
  let writes=Promise.resolve();
  const chats=new ChatStorage();
+ const restoreScope=createRestoreCoordinator({get:keys=>chrome.storage.local.get(keys),set:patch=>chrome.storage.local.set(patch),remove:keys=>chrome.storage.local.remove(keys),
+  capacity:async()=>chrome.storage.local.getBytesInUse&&Number.isFinite(chrome.storage.local.QUOTA_BYTES)&&!chrome.runtime.getManifest().permissions?.includes('unlimitedStorage')?
+   {used:await chrome.storage.local.getBytesInUse(null),max:chrome.storage.local.QUOTA_BYTES}:null,
+  hidden:()=>chats.exportHidden(),replace:entries=>chats.replaceHidden(entries)},[...userKeys,chatAiStorageKey,...aiStorageKeys,'workPresetImportSchema']);
+ const settled=()=>restoreScope.shared(async()=>{});
+ setAiStorageGuard(settled);
  const exchangeRates=createDisplayExchangeRateCache({
   read:async()=>(await chrome.storage.local.get(displayExchangeRateStorageKey))[displayExchangeRateStorageKey],
   write:cache=>chrome.storage.local.set({[displayExchangeRateStorageKey]:cache}),
@@ -37,38 +48,53 @@ export default defineBackground(()=>{
   const tabs=await chrome.tabs.query({url:'https://vgen.co/*'});
   await Promise.all(tabs.map(tab=>chrome.tabs.sendMessage(tab.id,{type:'chat-cache-changed',action}).catch(()=>null)));
  };
- const ready=chrome.storage.local.get('userDataSchema').then(async saved=>{
+ let initializing:Promise<void>|undefined;
+ const ready=()=>initializing??=settled().then(()=>chrome.storage.local.get('userDataSchema')).then(async saved=>{
   if(saved.userDataSchema===undefined){
    const legacy=await chrome.storage.local.get('config');
    const source=legacy.config??{activeLocalePack:browserLocalePackId()};
    const cfg=configWithDefaults(source);
    await chrome.storage.local.set({...splitUserData(cfg),userSettings:migrateUserSettings(cfg,legacy.config),userDataSchema});
   }
- });
+ }).catch(err=>{initializing=undefined;throw err});
+ void ready().catch(()=>{});
  const load=async()=>readUserData(await chrome.storage.local.get([...userKeys]));
+ const helpSubscriptions=createHelpSubscriptions();
+ let previousHelpProjection:{signature:string}|undefined;
  const publish=async(next:any,wait=false)=>{
   const tabs=await chrome.tabs.query({url:'https://vgen.co/*'});
   const updates=tabs.map(tab=>chrome.tabs.sendMessage(tab.id,{type:'config-updated',config:next}).catch(()=>null));
   const vsona=(await chrome.tabs.query({url:'https://vsona.vgen.co/*'})).filter(tab=>tab.id!=null&&tab.url?.startsWith('https://vsona.vgen.co/'));
   updates.push(...vsona.map(tab=>chrome.tabs.sendMessage(tab.id!,{type:'vsona-locale-updated'}).catch(()=>null)));
+  const helpSignature=JSON.stringify(helpLocaleProjection(next));
+  if(helpSignature!==previousHelpProjection?.signature){
+   const attempt=previousHelpProjection={signature:helpSignature};
+   // The config was saved. A transient session-index failure must not reject
+   // it or strand its signature as already delivered. Retry on a later publish.
+   updates.push(helpSubscriptions.invalidate().catch(()=>{if(previousHelpProjection===attempt)previousHelpProjection=undefined}));
+  }
   if(wait)await Promise.all(updates);
  };
  registerAiBackground();
  registerCommunicationBackground();
  registerReleaseUpdateWorker();
- registerTrustedNativeWriteWorker();
+ registerTrustedNativeWriteWorker(async result=>{
+  await restoreScope.shared(()=>chats.confirmedMembership(result.account,result.cid,result.pinned,result.archived));
+  // No identity or private chat data in the cross-tab invalidation.
+  void chatUpdates('membership').catch(()=>{});
+ });
  chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   if(sender.id!==chrome.runtime.id||isAiMessage(msg?.type)||isCommunicationMessage(msg?.type)||isReleaseUpdateMessage(msg?.type)||isTrustedNativeWrite(msg?.type))return;
   if(msg?.type===releaseRuntimeStatusMessage){
    if(sender.url?.split(/[?#]/,1)[0]!==chrome.runtime.getURL('options.html')||sender.frameId!==0||typeof msg.includePages!=='boolean')return;
-   ready.then(()=>currentReleaseRuntimeStatus(msg.includePages)).then(value=>reply({ok:true,value}),()=>reply({ok:false}));
+   ready().then(()=>currentReleaseRuntimeStatus(msg.includePages)).then(value=>reply({ok:true,value}),()=>reply({ok:false}));
    return true;
   }
   if(msg?.type==='browse-open'){
    const kind=detailKind(msg.url);
    if(!kind||sender.frameId!==0||sender.tab?.id==null||!sender.url?.startsWith('https://vgen.co/')||!publicBrowsePath(new URL(sender.url).pathname))return;
-   chrome.storage.local.get('userSettings').then(({userSettings})=>{
+   settled().then(()=>chrome.storage.local.get('userSettings')).then(({userSettings})=>{
     const mode=userSettings?.[kind==='service'?'browseServiceOpen':'browseProductOpen'];
     if(mode!=='foreground'&&mode!=='background')throw Error('Native browsing');
     return chrome.tabs.create({url:msg.url,openerTabId:sender.tab.id,windowId:sender.tab.windowId,active:mode==='foreground'});
@@ -83,15 +109,15 @@ export default defineBackground(()=>{
    // Request before awaiting storage: preserve the initiating click's transient gesture.
    const action=msg.type==='attachment-download-permission'?chrome.permissions.request({permissions:['downloads']}):
      msg.type==='attachment-download-status'?fieldDownloadStatus(tabId,msg.batch):
-     msg.type==='attachment-download-start'?ready.then(async()=>{
+     msg.type==='attachment-download-start'?ready().then(async()=>{
       const {userSettings}=await chrome.storage.local.get<{userSettings?:{attachmentBatchDownloads?:boolean}}>('userSettings');
       if(userSettings?.attachmentBatchDownloads===false)return {native:true};
-      return startFieldDownload(tabId,msg.client,msg.files);
+      return startFieldDownload(tabId,msg.client,msg.files,msg.source);
      }):Promise.resolve(null);
    action.then(value=>reply({ok:true,value}),()=>reply({ok:false}));return true;
   }
   (async()=>{
-   await ready;
+   await ready();await settled();
    if(sender.url?.startsWith('https://vsona.vgen.co/')){
     if(msg.type!=='vsona-locale'||sender.frameId!==0||sender.tab?.id==null)throw Error('Unsupported VSona command');
     const {userSettings}=await chrome.storage.local.get<{userSettings?:Partial<LocalePreferences>}>('userSettings');
@@ -110,6 +136,8 @@ export default defineBackground(()=>{
    if(sender.url?.startsWith(helpCenterOrigin+'/')||helpCommand){
     if(!helpCommand||sender.frameId!==0||sender.tab?.id==null||!sender.url||!helpCenterPublicRoute(sender.url))throw Error('Unsupported help center command');
     const keys=Object.keys(msg);
+    // Subscription bookkeeping must not prevent the authorized read or mode change.
+    await helpSubscriptions.remember(sender.tab.id,sender.documentId).catch(()=>false);
     if(msg.type==='help-center-options'&&keys.length===1){await chrome.runtime.openOptionsPage();return true;}
     if(msg.type==='help-center-display-mode'&&keys.length===2&&keys.includes('displayMode')&&displayModes.includes(msg.displayMode)){
      const write=writes.then(async()=>{
@@ -125,12 +153,11 @@ export default defineBackground(()=>{
     const select=typeof activeLocalePack==='string'?activeLocalePack:browserLocalePackId();
     const resources=Object.hasOwn(builtinPacks,select)?undefined:(await chrome.storage.local.get<{userResources?:{localePacks?:LocalePreferences['localePacks']}}>('userResources')).userResources;
     const config=migrateLocalePreferences({displayMode,activeLocalePack:select,localePacks:resources?.localePacks});
-    const manifest=activePack(config).manifest;
-    return {displayMode:config.displayMode,locale:manifest.locale};
+    return helpLocaleProjection(config);
    }
    if(msg.type==='load')return load();
    if(msg.type==='display-exchange-rates')return exchangeRates.get();
-   if(msg.type==='chat-storage'){
+   if(msg.type==='chat-storage')return restoreScope.shared(async()=>{
     if(!sender.tab?.id||!sender.url?.startsWith('https://vgen.co/')||typeof msg.account!=='string'||!msg.account)throw Error('Chat account unavailable');
     const {account,cid,action}=msg;
     if(action==='update'){
@@ -140,11 +167,12 @@ export default defineBackground(()=>{
      return chats.update(account,clearing?[]:msg.items.filter(item=>item.account===account),msg.boundaries,msg.opened,chatCacheLimit(userSettings?.chatCacheLimit),(userSettings?.chatMessageCache??defaults.chatMessageCache)&&!clearing);
     }
     if(action==='drawer')return chats.drawer(account);
+    if(action==='drawer-checkpoint')return chats.drawerCheckpoint(account);
     if(action==='drawer-save'){
      const {snapshot}=msg;
      if(!Number.isFinite(snapshot?.at)||!Array.isArray(snapshot.rows)||!snapshot.rows.every(row=>typeof row?.cid==='string'))throw Error('Invalid conversation snapshot');
-     await chats.saveDrawer(account,{at:snapshot.at,next:snapshot.next,rows:snapshot.rows.slice(0,20).map(snapshotRow)});
-     return true;
+     return chats.saveDrawer(account,{at:snapshot.at,next:snapshot.next,generation:typeof snapshot.generation==='string'?snapshot.generation:'',
+      filter:['clients','requests','unread','archived'].includes(snapshot.filter)?snapshot.filter:'all',rows:snapshot.rows.slice(0,20).map(snapshotRow)});
     }
     if(action==='hide'){await chats.hide({account,cid,conversation:msg.conversation,boundary:msg.boundary,row:msg.row?.cid===cid?snapshotRow(msg.row):undefined});await chatUpdates('hidden');return true}
     if(action==='restore'){await chats.restore(account,cid);await chatUpdates('hidden');return true}
@@ -157,7 +185,7 @@ export default defineBackground(()=>{
      return true;
     }
     throw Error('Unknown chat storage action');
-   }
+   });
    if(msg.type==='chat-maintenance'){
     const tabs=await chrome.tabs.query({url:'https://vgen.co/*'});
     const tab=tabs.find(tab=>tab.id===sender.tab?.id)||tabs.sort((a,b)=>(b.lastAccessed||0)-(a.lastAccessed||0))[0];
@@ -189,13 +217,13 @@ export default defineBackground(()=>{
     }
     return native.length?native:imported;
    }
-   if(['save','save-patch','work-presets-import','locale-pack','data-export','data-restore','data-import-legacy','data-reset-settings'].includes(msg.type)){
+   if(['save','save-patch','work-presets-import','locale-pack','data-export','data-restore-preview','data-restore','data-import-legacy','data-reset-settings'].includes(msg.type)){
     const write=writes.then(async()=>{
      const record=await chrome.storage.local.get([...userKeys]);
      const current=readUserData(record),stored=record.userSettings??{};
-     if(['data-export','data-restore','data-reset-settings'].includes(msg.type)&&sender.url?.split(/[?#]/)[0]!==chrome.runtime.getURL('options.html'))throw Error('Settings page required');
+     if(['data-export','data-restore-preview','data-restore','data-reset-settings'].includes(msg.type)&&sender.url?.split(/[?#]/)[0]!==chrome.runtime.getURL('options.html'))throw Error('Settings page required');
      const aiSnapshot=()=>chrome.storage.local.get([chatAiStorageKey,...aiStorageKeys]);
-     if(msg.type==='data-export')return createUserBackup(current,await chats.exportHidden(),buildInfo.version,stored,await writeAiSettings(async()=>exportAiConfigBackup(await aiSnapshot())));
+     if(msg.type==='data-export')return writeAiSettings(()=>restoreScope.exclusive(async()=>createUserBackup(current,await chats.exportHidden(),buildInfo.version,stored,exportAiConfigBackup(await aiSnapshot()))));
      if(msg.type==='work-presets-import'){
       const options=sender.url?.split(/[?#]/)[0]===chrome.runtime.getURL('options.html');
       if(!options&&(!sender.url?.startsWith('https://vgen.co/')||sender.frameId!==0))throw Error('unavailable');
@@ -210,22 +238,29 @@ export default defineBackground(()=>{
       return {added:imported.added,updated:imported.updated,config:next};
      }
      let next;
-     if(msg.type==='data-restore'){
+     if(msg.type==='data-restore'||msg.type==='data-restore-preview'){
       const backup=inspectUserBackup(msg.backup);
       const incoming=trustedImportedSettings(backup.settings,stored);
       next=applyImportedFeatures(restoreUserBackup(current,backup),current,incoming);
       const restore=async()=>{
+       const scope:Record<string,unknown>={};
+       if(backup.settings!==undefined)scope.settings=stored;
+       if(backup.clients!==undefined)scope.clients=current.clients.map(({id,username,handle,userID,note,noteOriginHandle,noteOwnerID,noteUnbound,bindingRevision,url})=>({id,username,handle,userID,note,noteOriginHandle,noteOwnerID,noteUnbound,bindingRevision,url}));
+       if(backup.presets!==undefined)scope.presets=current.presets;
+       if(backup.localePacks!==undefined)scope.localePacks=current.localePacks;
+       if(backup.hidden!==undefined)scope.hidden=await chats.exportHidden();
+       if(backup.ai!==undefined)scope.ai=exportAiConfigBackup(await aiSnapshot());
+       if(msg.type==='data-restore-preview'||msg.expected!==undefined){
+        const token=await restoreFingerprint(scope);if(msg.type==='data-restore-preview')return token;
+        if(msg.expected!==token)throw Error('请重新预览备份，目标数据已在其他窗口变更');
+       }
+       if(backup.clients!==undefined)next.clients=next.clients.map(newImportedClient);
        const priorAi=backup.ai?await aiSnapshot():undefined;
        const importedAi=backup.ai&&priorAi?applyAiConfigBackup(priorAi,backup.ai):{};
-       await chrome.storage.local.set({...splitUserData(next),userSettings:persistUserSettings(next,stored,incoming),...importedAi});
-       if(backup.hidden!==undefined)try{await chats.replaceHidden(backup.hidden)}
-       catch(error){
-        await chrome.storage.local.set({...splitUserData(current),userSettings:stored,...priorAi});
-        if(priorAi)await chrome.storage.local.remove(Object.keys(importedAi).filter(key=>!Object.hasOwn(priorAi,key)));
-        throw error;
-       }
+       await restoreScope.restore({...splitUserData(next),userSettings:persistUserSettings(next,stored,incoming),...importedAi},backup.hidden);
       };
-      if(backup.ai)await writeAiSettings(restore);else await restore();
+      const preview=await writeAiSettings(()=>restoreScope.exclusive(restore));
+      if(msg.type==='data-restore-preview')return preview;
       await publish(next,true);
       if(backup.hidden!==undefined)await chatUpdates('hidden');
       return next;
@@ -276,9 +311,13 @@ export default defineBackground(()=>{
       patch.displayMode=patch.language==='en'?'original':patch.language==='bilingual'?'bilingual':'localized';
       delete patch.language;
      }
+     if(msg.type==='save-patch'&&msg.scriptMember!==undefined){
+      if(Object.hasOwn(patch,'chatAllowedScripts')||Object.hasOwn(patch,'chatBlockedScripts'))throw Error('请勿同时替换名单和修改成员');
+      Object.assign(patch,applyScriptMember(current,msg.scriptMember));
+     }
      next=settingsPatch(current,patch);
      if(msg.presetChanges)next.presets=applyResourceChanges(current.presets,msg.presetChanges);
-     if(msg.clientChanges)next.clients=applyResourceChanges(current.clients,msg.clientChanges);
+     if(msg.clientChanges)next.clients=applyClientChanges(current.clients,msg.clientChanges);
      if(msg.type==='locale-pack')next=configWithDefaults({...next,localePacks:patch.localePacks,activeToolkitSchema:1});
      const {userResources,clientProfileCache}=splitUserData(next);
      const userSettings=persistUserSettings(next,stored,edits,true);

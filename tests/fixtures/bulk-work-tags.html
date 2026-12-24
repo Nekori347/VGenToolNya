@@ -13,7 +13,7 @@ function openBulk(kind){
  const b={isOpen:true,title,onRequestClose(){},onSave(){saves++}};
  document.querySelector('#save').onclick=b.onSave;
  const child=children=>({props:{children}});
- body.__reactFiber$test={memoizedProps:b,return:{memoizedProps:owner}};
+ const root={tag:3};root.stateNode={current:root};const parent=root.child={tag:0,memoizedProps:owner,return:root};const form=parent.child={tag:0,memoizedProps:b,return:parent};body.__reactFiber$test=form.child={tag:5,stateNode:body,memoizedProps:{},return:form};
  window.items=[['fox','sun'],['fox','moon']];window.draft={subject:'animal'};
  window.paint=()=>{
  if(tags){

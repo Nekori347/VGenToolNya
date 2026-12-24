@@ -9,6 +9,25 @@
     "direction": "ltr"
   },
   "messages": {
+    "uploader.downloadAll": "Download all",
+    "uploader.references.title": "References and files",
+    "uploader.references.description": "Character reference sheets, PSD for rigging, mood boards, sample of poses / angles / expressions, any other relevant files or links.",
+    "uploader.tosWarning": "TOS/Abuse of the image system may result in action taken against the account.",
+    "uploader.nameExample": "Ex. Twitch",
+    "uploader.invalidURL": "Invalid URL.",
+    "uploader.action.open": null,
+    "uploader.action.rename": null,
+    "uploader.action.manageVersions": "Manage versions",
+    "uploader.action.permanentArchive": "Permanently archive",
+    "uploader.archive.heading": "Permanently archive this file?",
+    "uploader.archive.warning": "This cannot be undone.",
+    "uploader.archive.scope": "You and future customers will no longer be able to see or access this file. However, past customers will still be able to see the file as archived and access it indefinitely.",
+    "discount.confirmActive.title": "Are you sure you want to update an active discount?",
+    "discount.confirmActive.body": "This will update all Services & Products that are currently using this discount.",
+    "delivery.addFile.title": "Add file",
+    "delivery.addFile.uploading": "Uploading",
+    "delivery.addFile.file": "File",
+    "delivery.addFile.name": "Name",
     "profile.followPreferences.heading": "Notify me every time {name}...",
     "profile.followPreferences.commissions": "Opens commissions or waitlist",
     "profile.followPreferences.services": "Opens services or waitlist",
@@ -880,6 +899,7 @@
     "extension.options57.currencyRateLoading": "Loading VGen exchange rates…",
     "extension.options57.currencyNoSecondary": "Choose a different secondary currency to preview conversion.",
     "extension.options57.currencyDisplayNotice": "Exchange rates affect display only. Payment, proposal and order currencies are managed by VGen.",
+    "extension.options57.legacyUnstable": "These legacy presets have no stable ID. Reimporting can create new entries even when names match.",
     "extension.options57.legacyOverwriteHelp": "Replacing only removes presets in categories included in the file. Other preset categories are kept.",
     "extension.options57.languageNote": "The check detects writing systems, not specific languages. Numbers, punctuation, and emoji do not affect the check.",
     "vsona.galleryEditor.publishedState": "Published",
@@ -1735,6 +1755,7 @@
     "commission.detail.review": "Review",
     "commission.detail.archive": "Archive",
     "commission.detail.archived": "Archived",
+    "commission.detail.addToPortfolio": "Add to portfolio",
     "commission.detail.showcase": "Edit verified portfolio showcase",
     "commission.detail.download": "Download all files",
     "commission.detail.addDelivery": "Add new",
@@ -2089,6 +2110,14 @@
     "notification.category.characters": "Characters",
     "notification.category.challenges": "Challenges",
     "chat.composer.placeholder": "Type your message",
+    "chat.reply.fromOtherToYou": "Replied to you",
+    "chat.reply.fromOtherToSelf": "Replied to themselves",
+    "chat.reply.fromYouToSelf": "You replied to yourself",
+    "chat.reply.fromYouToName": "You replied to {name}",
+    "chat.reply.fromYouToUnknown": "You replied to someone",
+    "chat.reply.attachment": "Click to see attachment",
+    "chat.reply.composerSelf": "Replying to yourself",
+    "chat.reply.composerName": "Replying to {name}",
     "chat.deleted": "This message was deleted...",
     "account.menu.dashboard": "Artist dashboard",
     "account.menu.settings": "Settings",
@@ -3144,8 +3173,6 @@
     "product.deliverables.instructions": "Instructions",
     "product.deliverables.instructionsHelp": null,
     "uploader.action.download": "Download",
-    "uploader.action.open": null,
-    "uploader.action.rename": null,
     "uploader.action.versions": null,
     "uploader.action.archive": null,
     "uploader.action.delete": "Delete",
@@ -3571,6 +3598,8 @@
     "extension.chat.shelveChat": "Shelve conversation",
     "extension.chat.restoreToList": "Restore to Messages",
     "extension.clients.chat": "Message",
+    "extension.clients.rebind": "@{handle} now resolves to a different VGen user. Rebind? The old note will be kept separately.",
+    "extension.clients.noteOrigin": "Original note: @{handle} (unverified or belongs to the previous contact)",
     "extension.clients.chat.identity": "Could not identify this VGen user.",
     "extension.clients.chat.signIn": "Sign in to VGen to open a chat.",
     "extension.clients.chat.self": "You cannot message yourself.",
@@ -3720,6 +3749,7 @@
     "extension.portfolio.list": "List reorder",
     "extension.portfolio.drag": "Drag to reorder",
     "extension.portfolio.saved": "Autosaved",
+    "extension.portfolio.unconfirmed": "Save not confirmed. Retry to check the current order.",
     "extension.portfolio.saveFailed": "Save failed",
     "extension.portfolio.saving": "Saving order…",
     "extension.portfolio.failed": "Order not confirmed; current order restored.",
@@ -4188,6 +4218,8 @@
     "extension.workPresets.limitTitle": "Showcase titles are limited to 250 characters.",
     "extension.workPresets.limitDescription": "The formatted description is too long.",
     "extension.workPresets.applied": "Preset applied.",
+    "extension.workPresets.fieldChanged": "The field changed. Review the current value and try again.",
+    "extension.workPresets.partial": "Applied: {applied}. Not applied: {skipped}.",
     "extension.workPresets.unavailable": "VGen is not ready for this action. Refresh the form and try again.",
     "extension.workPresetRich.0": "Text formatting",
     "extension.workPresetRich.1": "Heading",
@@ -4581,7 +4613,258 @@
     "service.alert.folderDelete": "Failed to delete service category, please try again later.",
     "extension.userCopy.portfolio": "Copy public portfolio link",
     "extension.browse.extraFee": "Additional fee",
-    "extension.browse.included": "Included"
+    "extension.browse.included": "Included",
+    "extension.quick.copyOnly": "The conversation or draft cannot be verified, or the text is too long. Select and copy the phrase below.",
+    "notification.proposal.new": " sent you a new Proposal ",
+    "notification.action.view": " check it out!",
+    "notification.proposal.reminder": "Reminder to accept your Proposal so {actor} can get started on your commission ASAP!",
+    "notification.review.lastDay": "1 more day to leave a review for {actor}",
+    "notification.wallet.withdrawal": "A withdrawal was initiated to your bank account via Stripe",
+    "notification.alert.required": "ACTION REQUIRED:",
+    "notification.wallet.stripeAlert": " you have an alert from Stripe ",
+    "notification.artist.dashboardSetup": "Ready to open commissions on VGen? Set up your Artist Dashboard!",
+    "notification.artist.unlocked": "You're now an artist on VGen! Head to your newly unlocked artist dashboard to get started~ ✨",
+    "notification.delivery.accepted": "Guaranteed Delivery date was updated to {date}",
+    "notification.delivery.rejected": "Guaranteed Delivery date revision request ({date}) was denied",
+    "notification.delivery.expired": "Guaranteed Delivery date revision request ({date}) was auto-denied",
+    "notification.plan.accepted": "Payment plan was updated",
+    "notification.plan.rejected": "Request to update payment plan was denied",
+    "notification.plan.expired": "Request to update payment plan was auto-denied after {hours} hrs of inaction",
+    "notification.report.ban": "We reviewed your recent report and have issued a ban for violating our terms of service. Thanks for helping keep VGen safe!",
+    "notification.report.scam": "Genie and VG found the scammer you reported. They won't be bothering anyone again... Thanks for keeping VGen safe!",
+    "notification.report.ai": "Your AI report reached Genie's desk. The ban hammer has been deployed... Thanks for protecting human creativity on VGen!",
+    "notification.report.action": "We reviewed your recent report and have taken action according to our terms of service. Thanks for helping keep VGen safe!",
+    "notification.request.waitlist": " moved your Request to their Waitlist",
+    "notification.request.waitlistHelp": "they'll be in touch once they're available but if you can't wait, feel free to cancel your request",
+    "notification.work.finished": " finished your commission ",
+    "notification.work.finalView": " check out your Final Deliverables!",
+    "notification.work.verifiedMedia": " added new Verified Media to your commission ",
+    "notification.work.mediaCheck": " does it look right?",
+    "notification.work.verifiedShowcase": " published your commission as a Verified Showcase",
+    "notification.work.more": " added to your commission ",
+    "notification.work.moreView": " check out your new Final Deliverables!",
+    "notification.artist.inviteUsed": " used your invite code to unlock their artist dashboard!",
+    "notification.work.closed": "Your commission with {actor} was marked as Closed",
+    "notification.refund.client": "You were refunded {amount} for your commission with {actor}",
+    "notification.refund.artist": "{actor} was refunded {amount} via {processor}",
+    "notification.refund.arrival": "You'll see this reflected in 3-5 business days",
+    "notification.refund.wallet": "The funds have been withdrawn from your Wallet",
+    "notification.delivery.requested": "{actor} requested Guaranteed Delivery date to be updated to {date}",
+    "notification.delivery.warnApprove": "1 day until Guaranteed Delivery revision request ({date}) is auto-approved",
+    "notification.delivery.warnDeny": "1 day until Guaranteed Delivery revision request ({date}) is auto-denied",
+    "notification.plan.warnApprove": "1 hour until Payment Plan revision request is auto-approved",
+    "notification.plan.warnDeny": "1 hour until Payment Plan revision request is auto-denied",
+    "notification.funds.released": "{milestone} funds were released to {actor}",
+    "notification.funds.autoTo": "{milestone} funds were auto-released to {actor}",
+    "notification.funds.auto": "{milestone} funds were auto-released",
+    "notification.funds.approved": "{actor} approved your request to release {milestone} funds",
+    "notification.funds.requestIncoming": "{actor} has requested release of {milestone} funds",
+    "notification.funds.requestOutgoing": "{milestone} funds release was requested",
+    "notification.funds.acceptHelp": "Please accept when you feel comfortable doing so.",
+    "notification.funds.releaseHelp": "Funds will release when your client accepts, or auto-release {hours}hrs after commission completion, whichever is sooner.",
+    "notification.verification.resubmit": " There’s an issue with your Verification Application — update and re-submit within 30 days.",
+    "notification.verification.issue": " There’s an issue with your Verification Application — ",
+    "notification.verification.day": "day",
+    "notification.verification.days": "days",
+    "notification.verification.left": " left before auto-rejection.",
+    "notification.swap.update": "You have an update from {event}🎄",
+    "notification.swap.thanks": "Thank you for your interest in participating",
+    "notification.swap.letter": "Dear Santa, you have mail~ come view your {event}🎄 Giftee's letter 💌",
+    "notification.request.declined": " has declined your Request.",
+    "notification.request.declinedReason": " has declined your Request. They said: {reason}...",
+    "notification.request.cancelled": " has cancelled their Request.",
+    "notification.request.cancelledReason": " has cancelled their Request. They said: “{reason}...”",
+    "notification.funding.request": " has requested payment for ",
+    "notification.funding.number": "Milestone {index}",
+    "notification.funding.remind": "Reminder to fund ",
+    "notification.funding.next": "your next milestone",
+    "notification.funding.so": " so ",
+    "notification.funding.continue": " can continue working on your commission!",
+    "notification.funds.denied": "{actor} denied your request to release {milestone} funds",
+    "notification.funds.deniedDefault": "{actor} denied your request to release commission funds",
+    "notification.funds.deniedHelp": "Try requesting again later or funds will auto-release {hours}hrs after commission completion.",
+    "notification.review.replied": "replied",
+    "notification.review.edited": "edited their reply",
+    "notification.review.removed": "removed their reply",
+    "notification.review.your": " to your review",
+    "notification.review.yourReply": " to your review",
+    "notification.shop.listedPreview": " listed a new product preview!",
+    "notification.shop.by": "{actor}’s shop",
+    "notification.shop.look": "We noticed you peepin’ 👀 Want another look at ",
+    "notification.shop.lookEnd": "?",
+    "notification.shop.deletedProduct": "[Deleted Product]",
+    "notification.shop.updatedFiles": " has updated deliverables — get your new files now!",
+    "notification.review.deletedProduct": " left a Review for [Deleted Product]!",
+    "notification.character.deletedPossessive": "[Deleted Character]’s",
+    "notification.character.deleted": "[Deleted Character]",
+    "notification.service.deletedOne": " just opened commissions for [Deleted Service] ",
+    "notification.service.deletedTwo": " just opened commissions for [Deleted Service] + 1 other service! ",
+    "notification.slot.characterPos": "{name}’s",
+    "notification.slot.deletedService": "[Deleted Service]",
+    "notification.slot.submittedFanwork": " submitted fanwork to ",
+    "notification.slot.galleryPublish": " gallery — will you publish it?",
+    "notification.slot.publishedFanwork": " published Fanwork to ",
+    "notification.slot.addedPiece": " added a piece to ",
+    "notification.slot.gallery": " gallery",
+    "notification.slot.fanworkFeatured": "Your fanwork is now featured in ",
+    "notification.slot.addMore": "Add more to ",
+    "notification.slot.addProfile": " profile such as gallery pieces, reference pictures, music, and more — there’s so much you can do!",
+    "notification.slot.creditedPiece": "A piece you were credited for is now featured in ",
+    "notification.slot.deletedProfileUser": "{name}'s",
+    "notification.slot.deletedBy": " character profile has been deleted by ",
+    "notification.slot.madeOwner": " made you the Owner of ",
+    "notification.slot.nowOwner": " is now the Owner of ",
+    "notification.slot.creditCreator": " credited you as the Creator of ",
+    "notification.slot.nowCreator": " is now the Creator of ",
+    "notification.slot.asCurator": " as a Curator ({group}) of ",
+    "notification.slot.characterProfile": " character profile ",
+    "notification.slot.added": " added ",
+    "notification.slot.you": "you",
+    "notification.slot.noOwner": " no longer the Owner of ",
+    "notification.slot.noCreator": " no longer the Creator of ",
+    "notification.slot.noCurator": " no longer a Curator ({group}) of ",
+    "notification.slot.youAre": "You are",
+    "notification.slot.is": " is",
+    "notification.slot.items": "{count} items",
+    "notification.slot.isSpace": " is ",
+    "notification.slot.areSpace": " are ",
+    "notification.slot.download": "ready for download — get your files now!",
+    "notification.slot.daysToReview": "{days} days left to leave a review for",
+    "notification.slot.deletedBundle": "[Deleted Bundle]",
+    "notification.slot.inactiveBundle": " is now inactive because a product in it is sold out — reconfigure your bundle now!",
+    "notification.slot.keepBadge": "You have {days} days left to meet all 4 requirements to keep your ",
+    "notification.slot.starSeller": "Star Seller",
+    "notification.slot.badgeStatus": " status.",
+    "notification.slot.available": " is live and available for purchase! Check it out now.",
+    "notification.slot.deletedUser": "[Deleted User]",
+    "notification.slot.requestRelation": " has requested a relationship between ",
+    "notification.slot.theirCharacter": "their character",
+    "notification.slot.and": " and ",
+    "notification.slot.yourCharacter": "your character",
+    "notification.slot.approveDeny": " - approve or deny?",
+    "notification.slot.theirCharacterPos": "Their character's",
+    "notification.slot.relationWith": " relationship with ",
+    "notification.slot.hasBeen": " has been ",
+    "notification.slot.approved": "approved",
+    "notification.slot.denied": "denied",
+    "notification.slot.deleted": "deleted",
+    "notification.slot.by": " by ",
+    "notification.slot.othersFollow": " and {count} others followed ",
+    "notification.slot.follow": " followed ",
+    "notification.slot.allSlots": "All slots for {name} have been used. Its status has been updated to \"{status}\".",
+    "notification.slot.allSlotsDeleted": "All slots for [Deleted Service] have been used. Its status has been updated to \"{status}\".",
+    "notification.slot.availabilityEnd": "Availability end time for {name} has been reached. Its status has been updated to \"{status}\".",
+    "notification.slot.availabilityEndDeleted": "Availability end time for [Deleted Service] has been reached. Its status has been updated to \"{status}\".",
+    "notification.slot.availabilityStart": "Availability start time for {name} has been reached. Its status has been updated to \"{status}\".",
+    "notification.slot.availabilityStartDeleted": "Availability start time for [Deleted Service] has been reached. Its status has been updated to \"{status}\".",
+    "notification.extra.funding.startHelp": "Be sure to mark as WIP when you start and request the next payment when ready",
+    "notification.extra.funding.yourNamed": "Your {milestone} with ",
+    "notification.extra.funding.yourNumber": "Your Milestone {index} with ",
+    "notification.extra.funding.queued": " is confirmed and in queue",
+    "notification.extra.funding.unlocked": " has been unlocked ",
+    "notification.extra.funding.clientPaid": " it is now {pct}% paid!",
+    "notification.extra.funding.confirmedNamed": " has confirmed their commission by funding {milestone}!",
+    "notification.extra.funding.confirmedNumber": " has confirmed their commission by funding Milestone {index}!",
+    "notification.extra.funding.fundedNamed": " has funded {milestone}",
+    "notification.extra.funding.fundedNumber": " has funded Milestone {index}",
+    "notification.extra.funding.artistPaid": "their commission is now {pct}% paid!",
+    "notification.extra.waitlist.custom": " submitted a Waitlist custom inquiry ",
+    "notification.extra.waitlist.project": " submitted a Waitlist Request for {project} ",
+    "notification.extra.waitlist.customGroup": " and {count} others submitted a Waitlist custom inquiry ",
+    "notification.extra.waitlist.projectGroup": " and {count} others submitted a Waitlist Request for {project} ",
+    "notification.extra.waitlist.check": "– check your Waitlist!",
+    "notification.extra.waitlist.serviceOne": " just opened their waitlist for {service}!",
+    "notification.extra.waitlist.serviceTwo": " just opened their waitlist for {service} + 1 other service!",
+    "notification.extra.waitlist.serviceMany": " just opened their waitlist for {count} services!",
+    "notification.extra.waitlist.serviceDeleted": " just opened their waitlist for [Deleted Service]!",
+    "notification.extra.waitlist.serviceDeletedTwo": " just opened their waitlist for [Deleted Service] + 1 other service!",
+    "notification.extra.plan.requested": " has requested to ",
+    "notification.extra.plan.generic": "update your payment plan",
+    "notification.extra.plan.autoApprove": "If you don’t respond in {hours} hrs, it will be auto-approved.",
+    "notification.extra.plan.autoDeny": "If you don’t respond in {hours} hrs, it will be auto-denied.",
+    "notification.extra.plan.add": "add",
+    "notification.extra.plan.update": "update",
+    "notification.extra.plan.remove": "remove",
+    "notification.extra.plan.one": "{verb0} {named0, select, yes {{name0}} other {Milestone {index0}}}",
+    "notification.extra.plan.two": "{verb0} {named0, select, yes {{name0}} other {Milestone {index0}}} and {verb1} {named1, select, yes {{name1}} other {Milestone {index1}}}",
+    "notification.extra.challenge.voting": "Voting for {subPrompt} #VGenChallenge: {emoji} ",
+    "notification.extra.challenge.votingStart": " has begun — get your ballots in!",
+    "notification.extra.challenge.votingEnd": " has ended — ",
+    "notification.extra.challenge.voterThanks": "thanks for voting!",
+    "notification.extra.challenge.winnersSoon": "stay tuned for the winners!",
+    "notification.extra.challenge.won": "CONGRATS!!! You've won ",
+    "notification.extra.challenge.winners": "Winners are in for ",
+    "notification.extra.challenge.alsoWinners": " Be sure to check out the rest of the amazing winners too~",
+    "notification.extra.challenge.yourResult": " check out how you did~",
+    "notification.extra.challenge.yourVote": " did who you voted for win? 👀",
+    "notification.extra.challenge.seeWinners": " check them out!",
+    "notification.extra.challenge.entry": "Your entry to this month's #VGenChallenge: {emoji} ",
+    "notification.extra.challenge.hasBeen": " has been",
+    "notification.extra.challenge.removed": "removed",
+    "notification.extra.challenge.resubmit": "Please update your submission & resubmit if you'd like",
+    "notification.extra.challenge.edit": "Please edit your submission for this month's #VGenChallenge: {emoji} ",
+    "notification.extra.challenge.mayRemove": " or it might get removed in the next ",
+    "notification.extra.challenge.hours": "48 hours!",
+    "notification.extra.service.deleted": "[Deleted Service]",
+    "notification.extra.service.openAny": " just opened up for commissions – send a request to {actor} while you can!",
+    "notification.extra.service.openOne": " just opened up for commissions – send a request to {actor} while you can – there's only 1 slot left! 👀",
+    "notification.extra.service.openMany": " just opened up for commissions – send a request to {actor} while you can – there's only {count} slots 👀",
+    "notification.extra.service.joinWaitlist": "Join the waitlist for ",
+    "notification.extra.service.waitlistAny": " while you can!",
+    "notification.extra.service.waitlistOne": " while slots last – there's only 1 slot left! 👀",
+    "notification.extra.service.waitlistMany": " while slots last – there's only room for {count} 👀",
+    "notification.extra.ping.oneOther": " and {count} other",
+    "notification.extra.ping.others": " and {count} others",
+    "notification.extra.ping.service": " joined the ping list for {service} – Open or Waitlist it now!",
+    "notification.extra.ping.deletedService": " joined the ping list for [Deleted Service] – Open or Waitlist it now!",
+    "notification.extra.ping.product": " joined the ping list for preview product, ",
+    "notification.extra.shop.items": "{count} items",
+    "notification.extra.shop.cartStart": "You left ",
+    "notification.extra.shop.cartEnd": " from {actor}’s shop — don’t forget to checkout!",
+    "notification.extra.licensing.initialAction": "Update request forms",
+    "notification.extra.licensing.initial": " with new standardized licensing to ensure your services are filterable",
+    "notification.extra.licensing.one": "Hurry! You only have 1 day left to ",
+    "notification.extra.licensing.start": "You have ",
+    "notification.extra.licensing.days": " days left to ",
+    "notification.extra.licensing.action": "update request forms",
+    "notification.extra.licensing.last": " with standardized licensing to ensure your services remain filterable",
+    "notification.extra.quest.congrats": "Congratulations! You’re a ",
+    "notification.extra.quest.verified": "Verified Artist!",
+    "notification.extra.quest.benefits": " Enjoy your new badge and benefits~",
+    "notification.extra.quest.unlocked": "You unlocked the ability to ",
+    "notification.extra.quest.application": "Get Verified!",
+    "notification.extra.quest.apply": " Apply for your badge and benefits now~",
+    "notification.extra.quest.reinstated": "Congrats! You’ve been reinstated as a ",
+    "notification.extra.quest.starSeller": "Star Seller!",
+    "notification.extra.quest.welcomeBack": " Isn’t it great to be back?",
+    "notification.extra.quest.completed": "You completed the Quest: ",
+    "notification.extra.swap.thanksGift": "Thanks for staying on track with your gift",
+    "notification.extra.swap.first": "first",
+    "notification.extra.swap.second": "second",
+    "notification.extra.swap.checkIn": " Check-in",
+    "notification.extra.swap.feedback": "Dear Santa, you've got some feedback for ",
+    "notification.extra.swap.your": "Dear Santa, your ",
+    "notification.extra.swap.possessive": "'s",
+    "notification.extra.swap.viewFeedback": " — check it out~ 📫",
+    "notification.extra.swap.looksGreat": " looks great✨ — keep up the good work~",
+    "notification.extra.swap.finalWarning": "Since you've already missed one Check-in, this is your final warning before being kicked from the event for ghosting.",
+    "notification.extra.swap.tomorrow": "is due tomorrow by ",
+    "notification.extra.swap.reminderUrgent": "Reminder:",
+    "notification.extra.swap.reminder": "Reminder that",
+    "notification.extra.swap.final": "Final Submission",
+    "notification.extra.swap.forEvent": " for ",
+    "notification.extra.swap.doNotMiss": " — be sure not to miss it!",
+    "notification.extra.swap.dueEnd": "~",
+    "notification.extra.swap.checkInNumber": "Check-in ",
+    "notification.extra.swap.checkInReminder": "Reminder that a ",
+    "notification.extra.swap.doNotMissCheckIn": " — be sure not to miss this one!",
+    "notification.extra.swap.finalTomorrow": "is due tomorrow by ",
+    "notification.extra.quest.catalog.personalizeProfile.name": "Personalize your profile",
+    "notification.extra.quest.catalog.personalizeProfile.line": " Start your Grand Opening journey now~",
+    "notification.extra.quest.catalog.discovery.name": "Commission Grand Opening",
+    "notification.extra.quest.catalog.discovery.line": " Congratulations, you're live!",
+    "notification.extra.quest.catalog.shopDiscovery.name": "Shop Grand Opening",
+    "notification.extra.quest.catalog.shopDiscovery.line": " Congratulations, you're live!"
   },
   "formats": {},
   "typography": {
@@ -4595,44 +4878,237 @@
   "layout": {},
   "reference": {
     "messages": {
+      "uploader.downloadAll": {
+        "source": "Download all",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.references.title": {
+        "source": "References and files",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.references.description": {
+        "source": "Character reference sheets, PSD for rigging, mood boards, sample of poses / angles / expressions, any other relevant files or links.",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.tosWarning": {
+        "source": "TOS/Abuse of the image system may result in action taken against the account.",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.nameExample": {
+        "source": "Ex. Twitch",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.invalidURL": {
+        "source": "Invalid URL.",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.action.open": {
+        "source": "",
+        "context": [
+          "uploader.action"
+        ],
+        "parameters": {},
+        "liveOriginal": true
+      },
+      "uploader.action.rename": {
+        "source": "",
+        "context": [
+          "uploader.action"
+        ],
+        "parameters": {},
+        "liveOriginal": true
+      },
+      "uploader.action.manageVersions": {
+        "source": "Manage versions",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.action.permanentArchive": {
+        "source": "Permanently archive",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.archive.heading": {
+        "source": "Permanently archive this file?",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.archive.warning": {
+        "source": "This cannot be undone.",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "uploader.archive.scope": {
+        "source": "You and future customers will no longer be able to see or access this file. However, past customers will still be able to see the file as archived and access it indefinitely.",
+        "context": [
+          "native-reference-actions",
+          "delivery-add-link-dialog",
+          "reference-attachment-menu",
+          "reference-archive-confirm"
+        ],
+        "parameters": {}
+      },
+      "commission.detail.addToPortfolio": {
+        "source": "Add to portfolio",
+        "context": [
+          "commission-completed-detail-actions"
+        ],
+        "parameters": {}
+      },
+      "discount.confirmActive.title": {
+        "source": "Are you sure you want to update an active discount?",
+        "context": [
+          "creator-active-discount-confirm"
+        ],
+        "parameters": {}
+      },
+      "discount.confirmActive.body": {
+        "source": "This will update all Services & Products that are currently using this discount.",
+        "context": [
+          "creator-active-discount-confirm"
+        ],
+        "parameters": {}
+      },
+      "delivery.addFile.title": {
+        "source": "Add file",
+        "context": [
+          "delivery-add-file-dialog"
+        ],
+        "parameters": {}
+      },
+      "delivery.addFile.uploading": {
+        "source": "Uploading",
+        "context": [
+          "delivery-add-file-dialog"
+        ],
+        "parameters": {}
+      },
+      "delivery.addFile.file": {
+        "source": "File",
+        "context": [
+          "delivery-add-file-dialog"
+        ],
+        "parameters": {}
+      },
+      "delivery.addFile.name": {
+        "source": "Name",
+        "context": [
+          "delivery-add-file-dialog"
+        ],
+        "parameters": {}
+      },
       "profile.followPreferences.heading": {
         "source": "Notify me every time {name}...",
-        "context": ["profile-follow-preferences"],
-        "parameters": {"name":"string"}
+        "context": [
+          "profile-follow-preferences"
+        ],
+        "parameters": {
+          "name": "string"
+        }
       },
       "profile.followPreferences.commissions": {
         "source": "Opens commissions or waitlist",
-        "context": ["profile-follow-preferences"],
+        "context": [
+          "profile-follow-preferences"
+        ],
         "parameters": {}
       },
       "profile.followPreferences.services": {
         "source": "Opens services or waitlist",
-        "context": ["profile-follower-preferences"],
+        "context": [
+          "profile-follower-preferences"
+        ],
         "parameters": {}
       },
       "profile.followPreferences.products": {
         "source": "Lists new product",
-        "context": ["profile-follow-preferences"],
+        "context": [
+          "profile-follow-preferences"
+        ],
         "parameters": {}
       },
       "profile.followPreferences.productsPlural": {
         "source": "Lists new products",
-        "context": ["profile-follower-preferences"],
+        "context": [
+          "profile-follower-preferences"
+        ],
         "parameters": {}
       },
       "profile.followPreferences.notifications": {
         "source": "Notifications",
-        "context": ["profile-follower-preferences"],
+        "context": [
+          "profile-follower-preferences"
+        ],
         "parameters": {}
       },
       "profile.followPreferences.update": {
         "source": "Update",
-        "context": ["profile-follow-preferences"],
+        "context": [
+          "profile-follow-preferences"
+        ],
         "parameters": {}
       },
       "portfolio.showcaseCard.alreadyLiked": {
         "source": "Showcase already liked",
-        "context": ["native-error-snackbar"],
+        "context": [
+          "native-error-snackbar"
+        ],
         "parameters": {}
       },
       "extension.options57.nav.browse": {
@@ -10968,6 +11444,13 @@
       },
       "extension.options57.currencyDisplayNotice": {
         "source": "Exchange rates affect display only. Payment, proposal and order currencies are managed by VGen.",
+        "context": [
+          "entrypoints/options"
+        ],
+        "parameters": {}
+      },
+      "extension.options57.legacyUnstable": {
+        "source": "These legacy presets have no stable ID. Reimporting can create new entries even when names match.",
         "context": [
           "entrypoints/options"
         ],
@@ -20060,6 +20543,66 @@
         ],
         "parameters": {}
       },
+      "chat.reply.fromOtherToYou": {
+        "source": "Replied to you",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.fromOtherToSelf": {
+        "source": "Replied to themselves",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.fromYouToSelf": {
+        "source": "You replied to yourself",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.fromYouToName": {
+        "source": "You replied to {name}",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {
+          "name": "string"
+        }
+      },
+      "chat.reply.fromYouToUnknown": {
+        "source": "You replied to someone",
+        "context": [
+          "chat-quoted-message-heading"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.attachment": {
+        "source": "Click to see attachment",
+        "context": [
+          "chat-quoted-message-media"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.composerSelf": {
+        "source": "Replying to yourself",
+        "context": [
+          "chat-quoted-message-composer"
+        ],
+        "parameters": {}
+      },
+      "chat.reply.composerName": {
+        "source": "Replying to {name}",
+        "context": [
+          "chat-quoted-message-composer"
+        ],
+        "parameters": {
+          "name": "string"
+        }
+      },
       "chat.deleted": {
         "source": "This message was deleted...",
         "context": [
@@ -27866,22 +28409,6 @@
         ],
         "parameters": {}
       },
-      "uploader.action.open": {
-        "source": "",
-        "context": [
-          "uploader.action"
-        ],
-        "parameters": {},
-        "liveOriginal": true
-      },
-      "uploader.action.rename": {
-        "source": "",
-        "context": [
-          "uploader.action"
-        ],
-        "parameters": {},
-        "liveOriginal": true
-      },
       "uploader.action.versions": {
         "source": "",
         "context": [
@@ -31170,6 +31697,24 @@
         ],
         "parameters": {}
       },
+      "extension.clients.rebind": {
+        "source": "@{handle} now resolves to a different VGen user. Rebind? The old note will be kept separately.",
+        "context": [
+          "Quick Access contact identity"
+        ],
+        "parameters": {
+          "handle": "string"
+        }
+      },
+      "extension.clients.noteOrigin": {
+        "source": "Original note: @{handle} (unverified or belongs to the previous contact)",
+        "context": [
+          "Quick Access contact identity"
+        ],
+        "parameters": {
+          "handle": "string"
+        }
+      },
       "extension.clients.chat.identity": {
         "source": "Could not identify this VGen user.",
         "context": [
@@ -32177,6 +32722,13 @@
       },
       "extension.portfolio.drag": {
         "source": "Drag to reorder",
+        "context": [
+          "Portfolio reorder"
+        ],
+        "parameters": {}
+      },
+      "extension.portfolio.unconfirmed": {
+        "source": "Save not confirmed. Retry to check the current order.",
         "context": [
           "Portfolio reorder"
         ],
@@ -35746,6 +36298,25 @@
         ],
         "parameters": {}
       },
+      "extension.workPresets.fieldChanged": {
+        "source": "The field changed. Review the current value and try again.",
+        "context": [
+          "extension",
+          "showcase presets"
+        ],
+        "parameters": {}
+      },
+      "extension.workPresets.partial": {
+        "source": "Applied: {applied}. Not applied: {skipped}.",
+        "context": [
+          "extension",
+          "showcase presets"
+        ],
+        "parameters": {
+          "applied": "string",
+          "skipped": "string"
+        }
+      },
       "extension.workPresets.unavailable": {
         "source": "VGen is not ready for this action. Refresh the form and try again.",
         "context": [
@@ -38698,6 +39269,2134 @@
         "parameters": {
           "version": "Extension or program version"
         }
+      },
+      "extension.quick.copyOnly": {
+        "source": "The conversation or draft cannot be verified, or the text is too long. Select and copy the phrase below.",
+        "context": [
+          "Chat quick phrase write refused"
+        ],
+        "parameters": {}
+      },
+      "notification.proposal.new": {
+        "source": " sent you a new Proposal ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.action.view": {
+        "source": " check it out!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.proposal.reminder": {
+        "source": "Reminder to accept your Proposal so {actor} can get started on your commission ASAP!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "actor": "string"
+        }
+      },
+      "notification.review.lastDay": {
+        "source": "1 more day to leave a review for {actor}",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "actor": "string"
+        }
+      },
+      "notification.wallet.withdrawal": {
+        "source": "A withdrawal was initiated to your bank account via Stripe",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.alert.required": {
+        "source": "ACTION REQUIRED:",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.wallet.stripeAlert": {
+        "source": " you have an alert from Stripe ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.artist.dashboardSetup": {
+        "source": "Ready to open commissions on VGen? Set up your Artist Dashboard!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.artist.unlocked": {
+        "source": "You're now an artist on VGen! Head to your newly unlocked artist dashboard to get started~ ✨",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.delivery.accepted": {
+        "source": "Guaranteed Delivery date was updated to {date}",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "date": "date"
+        }
+      },
+      "notification.delivery.rejected": {
+        "source": "Guaranteed Delivery date revision request ({date}) was denied",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "date": "date"
+        }
+      },
+      "notification.delivery.expired": {
+        "source": "Guaranteed Delivery date revision request ({date}) was auto-denied",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "date": "date"
+        }
+      },
+      "notification.plan.accepted": {
+        "source": "Payment plan was updated",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.plan.rejected": {
+        "source": "Request to update payment plan was denied",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.plan.expired": {
+        "source": "Request to update payment plan was auto-denied after {hours} hrs of inaction",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "hours": "string"
+        }
+      },
+      "notification.report.ban": {
+        "source": "We reviewed your recent report and have issued a ban for violating our terms of service. Thanks for helping keep VGen safe!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.report.scam": {
+        "source": "Genie and VG found the scammer you reported. They won't be bothering anyone again... Thanks for keeping VGen safe!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.report.ai": {
+        "source": "Your AI report reached Genie's desk. The ban hammer has been deployed... Thanks for protecting human creativity on VGen!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.report.action": {
+        "source": "We reviewed your recent report and have taken action according to our terms of service. Thanks for helping keep VGen safe!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.request.waitlist": {
+        "source": " moved your Request to their Waitlist",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.request.waitlistHelp": {
+        "source": "they'll be in touch once they're available but if you can't wait, feel free to cancel your request",
+        "context": [
+          "notification.inline"
+        ],
+        "parameters": {}
+      },
+      "notification.work.finished": {
+        "source": " finished your commission ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.work.finalView": {
+        "source": " check out your Final Deliverables!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.work.verifiedMedia": {
+        "source": " added new Verified Media to your commission ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.work.mediaCheck": {
+        "source": " does it look right?",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.work.verifiedShowcase": {
+        "source": " published your commission as a Verified Showcase",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.work.more": {
+        "source": " added to your commission ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.work.moreView": {
+        "source": " check out your new Final Deliverables!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.artist.inviteUsed": {
+        "source": " used your invite code to unlock their artist dashboard!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.work.closed": {
+        "source": "Your commission with {actor} was marked as Closed",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "actor": "string"
+        }
+      },
+      "notification.refund.client": {
+        "source": "You were refunded {amount} for your commission with {actor}",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "amount": "string",
+          "actor": "string"
+        }
+      },
+      "notification.refund.artist": {
+        "source": "{actor} was refunded {amount} via {processor}",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "actor": "string",
+          "amount": "string",
+          "processor": "string"
+        }
+      },
+      "notification.refund.arrival": {
+        "source": "You'll see this reflected in 3-5 business days",
+        "context": [
+          "notification.inline"
+        ],
+        "parameters": {}
+      },
+      "notification.refund.wallet": {
+        "source": "The funds have been withdrawn from your Wallet",
+        "context": [
+          "notification.inline"
+        ],
+        "parameters": {}
+      },
+      "notification.delivery.requested": {
+        "source": "{actor} requested Guaranteed Delivery date to be updated to {date}",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "actor": "string",
+          "date": "string"
+        }
+      },
+      "notification.delivery.warnApprove": {
+        "source": "1 day until Guaranteed Delivery revision request ({date}) is auto-approved",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "date": "string"
+        }
+      },
+      "notification.delivery.warnDeny": {
+        "source": "1 day until Guaranteed Delivery revision request ({date}) is auto-denied",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "date": "string"
+        }
+      },
+      "notification.plan.warnApprove": {
+        "source": "1 hour until Payment Plan revision request is auto-approved",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.plan.warnDeny": {
+        "source": "1 hour until Payment Plan revision request is auto-denied",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.funds.released": {
+        "source": "{milestone} funds were released to {actor}",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "milestone": "string",
+          "actor": "string"
+        }
+      },
+      "notification.funds.autoTo": {
+        "source": "{milestone} funds were auto-released to {actor}",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "milestone": "string",
+          "actor": "string"
+        }
+      },
+      "notification.funds.auto": {
+        "source": "{milestone} funds were auto-released",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "milestone": "string"
+        }
+      },
+      "notification.funds.approved": {
+        "source": "{actor} approved your request to release {milestone} funds",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "actor": "string",
+          "milestone": "string"
+        }
+      },
+      "notification.funds.requestIncoming": {
+        "source": "{actor} has requested release of {milestone} funds",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "actor": "string",
+          "milestone": "string"
+        }
+      },
+      "notification.funds.requestOutgoing": {
+        "source": "{milestone} funds release was requested",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "milestone": "string"
+        }
+      },
+      "notification.funds.acceptHelp": {
+        "source": "Please accept when you feel comfortable doing so.",
+        "context": [
+          "notification.inline"
+        ],
+        "parameters": {}
+      },
+      "notification.funds.releaseHelp": {
+        "source": "Funds will release when your client accepts, or auto-release {hours}hrs after commission completion, whichever is sooner.",
+        "context": [
+          "notification.inline"
+        ],
+        "parameters": {
+          "hours": "string"
+        }
+      },
+      "notification.verification.resubmit": {
+        "source": " There’s an issue with your Verification Application — update and re-submit within 30 days.",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.verification.issue": {
+        "source": " There’s an issue with your Verification Application — ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.verification.day": {
+        "source": "day",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.verification.days": {
+        "source": "days",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.verification.left": {
+        "source": " left before auto-rejection.",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.swap.update": {
+        "source": "You have an update from {event}🎄",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "event": "string"
+        }
+      },
+      "notification.swap.thanks": {
+        "source": "Thank you for your interest in participating",
+        "context": [
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.swap.letter": {
+        "source": "Dear Santa, you have mail~ come view your {event}🎄 Giftee's letter 💌",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "event": "string"
+        }
+      },
+      "notification.request.declined": {
+        "source": " has declined your Request.",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.request.declinedReason": {
+        "source": " has declined your Request. They said: {reason}...",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "reason": "string"
+        }
+      },
+      "notification.request.cancelled": {
+        "source": " has cancelled their Request.",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.request.cancelledReason": {
+        "source": " has cancelled their Request. They said: “{reason}...”",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "reason": "string"
+        }
+      },
+      "notification.funding.request": {
+        "source": " has requested payment for ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.funding.number": {
+        "source": "Milestone {index}",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "index": "string"
+        }
+      },
+      "notification.funding.remind": {
+        "source": "Reminder to fund ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.funding.next": {
+        "source": "your next milestone",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.funding.so": {
+        "source": " so ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.funding.continue": {
+        "source": " can continue working on your commission!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.funds.denied": {
+        "source": "{actor} denied your request to release {milestone} funds",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "actor": "string",
+          "milestone": "string"
+        }
+      },
+      "notification.funds.deniedDefault": {
+        "source": "{actor} denied your request to release commission funds",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "actor": "string"
+        }
+      },
+      "notification.funds.deniedHelp": {
+        "source": "Try requesting again later or funds will auto-release {hours}hrs after commission completion.",
+        "context": [
+          "notification.inline"
+        ],
+        "parameters": {
+          "hours": "string"
+        }
+      },
+      "notification.review.replied": {
+        "source": "replied",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.review.edited": {
+        "source": "edited their reply",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.review.removed": {
+        "source": "removed their reply",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.review.your": {
+        "source": " to your review",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.review.yourReply": {
+        "source": " to your review",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.shop.listedPreview": {
+        "source": " listed a new product preview!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.shop.by": {
+        "source": "{actor}’s shop",
+        "context": [
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "actor": "string"
+        }
+      },
+      "notification.shop.look": {
+        "source": "We noticed you peepin’ 👀 Want another look at ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.shop.lookEnd": {
+        "source": "?",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.shop.deletedProduct": {
+        "source": "[Deleted Product]",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.shop.updatedFiles": {
+        "source": " has updated deliverables — get your new files now!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.review.deletedProduct": {
+        "source": " left a Review for [Deleted Product]!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.character.deletedPossessive": {
+        "source": "[Deleted Character]’s",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.character.deleted": {
+        "source": "[Deleted Character]",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.service.deletedOne": {
+        "source": " just opened commissions for [Deleted Service] ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.service.deletedTwo": {
+        "source": " just opened commissions for [Deleted Service] + 1 other service! ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.characterPos": {
+        "source": "{name}’s",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "name": "string"
+        }
+      },
+      "notification.slot.deletedService": {
+        "source": "[Deleted Service]",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.submittedFanwork": {
+        "source": " submitted fanwork to ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.galleryPublish": {
+        "source": " gallery — will you publish it?",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.publishedFanwork": {
+        "source": " published Fanwork to ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.addedPiece": {
+        "source": " added a piece to ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.gallery": {
+        "source": " gallery",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.fanworkFeatured": {
+        "source": "Your fanwork is now featured in ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.addMore": {
+        "source": "Add more to ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.addProfile": {
+        "source": " profile such as gallery pieces, reference pictures, music, and more — there’s so much you can do!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.creditedPiece": {
+        "source": "A piece you were credited for is now featured in ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.deletedProfileUser": {
+        "source": "{name}'s",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "name": "string"
+        }
+      },
+      "notification.slot.deletedBy": {
+        "source": " character profile has been deleted by ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.madeOwner": {
+        "source": " made you the Owner of ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.nowOwner": {
+        "source": " is now the Owner of ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.creditCreator": {
+        "source": " credited you as the Creator of ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.nowCreator": {
+        "source": " is now the Creator of ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.asCurator": {
+        "source": " as a Curator ({group}) of ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "group": "string"
+        }
+      },
+      "notification.slot.characterProfile": {
+        "source": " character profile ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.added": {
+        "source": " added ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.you": {
+        "source": "you",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.noOwner": {
+        "source": " no longer the Owner of ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.noCreator": {
+        "source": " no longer the Creator of ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.noCurator": {
+        "source": " no longer a Curator ({group}) of ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "group": "string"
+        }
+      },
+      "notification.slot.youAre": {
+        "source": "You are",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.is": {
+        "source": " is",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.items": {
+        "source": "{count} items",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "count": "string"
+        }
+      },
+      "notification.slot.isSpace": {
+        "source": " is ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.areSpace": {
+        "source": " are ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.download": {
+        "source": "ready for download — get your files now!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.daysToReview": {
+        "source": "{days} days left to leave a review for",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "days": "string"
+        }
+      },
+      "notification.slot.deletedBundle": {
+        "source": "[Deleted Bundle]",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.inactiveBundle": {
+        "source": " is now inactive because a product in it is sold out — reconfigure your bundle now!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.keepBadge": {
+        "source": "You have {days} days left to meet all 4 requirements to keep your ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "days": "string"
+        }
+      },
+      "notification.slot.starSeller": {
+        "source": "Star Seller",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.badgeStatus": {
+        "source": " status.",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.available": {
+        "source": " is live and available for purchase! Check it out now.",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.deletedUser": {
+        "source": "[Deleted User]",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.requestRelation": {
+        "source": " has requested a relationship between ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.theirCharacter": {
+        "source": "their character",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.and": {
+        "source": " and ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.yourCharacter": {
+        "source": "your character",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.approveDeny": {
+        "source": " - approve or deny?",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.theirCharacterPos": {
+        "source": "Their character's",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.relationWith": {
+        "source": " relationship with ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.hasBeen": {
+        "source": " has been ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.approved": {
+        "source": "approved",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.denied": {
+        "source": "denied",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.deleted": {
+        "source": "deleted",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.by": {
+        "source": " by ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.othersFollow": {
+        "source": " and {count} others followed ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "count": "string"
+        }
+      },
+      "notification.slot.follow": {
+        "source": " followed ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.slot.allSlots": {
+        "source": "All slots for {name} have been used. Its status has been updated to \"{status}\".",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "name": "string",
+          "status": "string"
+        }
+      },
+      "notification.slot.allSlotsDeleted": {
+        "source": "All slots for [Deleted Service] have been used. Its status has been updated to \"{status}\".",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "status": "string"
+        }
+      },
+      "notification.slot.availabilityEnd": {
+        "source": "Availability end time for {name} has been reached. Its status has been updated to \"{status}\".",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "name": "string",
+          "status": "string"
+        }
+      },
+      "notification.slot.availabilityEndDeleted": {
+        "source": "Availability end time for [Deleted Service] has been reached. Its status has been updated to \"{status}\".",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "status": "string"
+        }
+      },
+      "notification.slot.availabilityStart": {
+        "source": "Availability start time for {name} has been reached. Its status has been updated to \"{status}\".",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "name": "string",
+          "status": "string"
+        }
+      },
+      "notification.slot.availabilityStartDeleted": {
+        "source": "Availability start time for [Deleted Service] has been reached. Its status has been updated to \"{status}\".",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {
+          "status": "string"
+        }
+      },
+      "notification.extra.funding.startHelp": {
+        "source": "Be sure to mark as WIP when you start and request the next payment when ready",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.funding.yourNamed": {
+        "source": "Your {milestone} with ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "milestone": "string"
+        }
+      },
+      "notification.extra.funding.yourNumber": {
+        "source": "Your Milestone {index} with ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "index": "string"
+        }
+      },
+      "notification.extra.funding.queued": {
+        "source": " is confirmed and in queue",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.funding.unlocked": {
+        "source": " has been unlocked ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.funding.clientPaid": {
+        "source": " it is now {pct}% paid!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "pct": "string"
+        }
+      },
+      "notification.extra.funding.confirmedNamed": {
+        "source": " has confirmed their commission by funding {milestone}!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "milestone": "string"
+        }
+      },
+      "notification.extra.funding.confirmedNumber": {
+        "source": " has confirmed their commission by funding Milestone {index}!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "index": "string"
+        }
+      },
+      "notification.extra.funding.fundedNamed": {
+        "source": " has funded {milestone}",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "milestone": "string"
+        }
+      },
+      "notification.extra.funding.fundedNumber": {
+        "source": " has funded Milestone {index}",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "index": "string"
+        }
+      },
+      "notification.extra.funding.artistPaid": {
+        "source": "their commission is now {pct}% paid!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "pct": "string"
+        }
+      },
+      "notification.extra.waitlist.custom": {
+        "source": " submitted a Waitlist custom inquiry ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.waitlist.project": {
+        "source": " submitted a Waitlist Request for {project} ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "project": "string"
+        }
+      },
+      "notification.extra.waitlist.customGroup": {
+        "source": " and {count} others submitted a Waitlist custom inquiry ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "count": "string"
+        }
+      },
+      "notification.extra.waitlist.projectGroup": {
+        "source": " and {count} others submitted a Waitlist Request for {project} ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "count": "string",
+          "project": "string"
+        }
+      },
+      "notification.extra.waitlist.check": {
+        "source": "– check your Waitlist!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.waitlist.serviceOne": {
+        "source": " just opened their waitlist for {service}!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "service": "string"
+        }
+      },
+      "notification.extra.waitlist.serviceTwo": {
+        "source": " just opened their waitlist for {service} + 1 other service!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "service": "string"
+        }
+      },
+      "notification.extra.waitlist.serviceMany": {
+        "source": " just opened their waitlist for {count} services!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "count": "string"
+        }
+      },
+      "notification.extra.waitlist.serviceDeleted": {
+        "source": " just opened their waitlist for [Deleted Service]!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.waitlist.serviceDeletedTwo": {
+        "source": " just opened their waitlist for [Deleted Service] + 1 other service!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.plan.requested": {
+        "source": " has requested to ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.plan.generic": {
+        "source": "update your payment plan",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.plan.autoApprove": {
+        "source": "If you don’t respond in {hours} hrs, it will be auto-approved.",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "hours": "string"
+        }
+      },
+      "notification.extra.plan.autoDeny": {
+        "source": "If you don’t respond in {hours} hrs, it will be auto-denied.",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "hours": "string"
+        }
+      },
+      "notification.extra.plan.add": {
+        "source": "add",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.plan.update": {
+        "source": "update",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.plan.remove": {
+        "source": "remove",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.plan.one": {
+        "source": "{verb0} {named0, select, yes {{name0}} other {Milestone {index0}}}",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "verb0": "string",
+          "named0": "string",
+          "name0": "string",
+          "index0": "string"
+        }
+      },
+      "notification.extra.plan.two": {
+        "source": "{verb0} {named0, select, yes {{name0}} other {Milestone {index0}}} and {verb1} {named1, select, yes {{name1}} other {Milestone {index1}}}",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "verb0": "string",
+          "named0": "string",
+          "name0": "string",
+          "index0": "string",
+          "verb1": "string",
+          "named1": "string",
+          "name1": "string",
+          "index1": "string"
+        }
+      },
+      "notification.extra.challenge.voting": {
+        "source": "Voting for {subPrompt} #VGenChallenge: {emoji} ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "subPrompt": "string",
+          "emoji": "string"
+        }
+      },
+      "notification.extra.challenge.votingStart": {
+        "source": " has begun — get your ballots in!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.votingEnd": {
+        "source": " has ended — ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.voterThanks": {
+        "source": "thanks for voting!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.winnersSoon": {
+        "source": "stay tuned for the winners!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.won": {
+        "source": "CONGRATS!!! You've won ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.winners": {
+        "source": "Winners are in for ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.alsoWinners": {
+        "source": " Be sure to check out the rest of the amazing winners too~",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.yourResult": {
+        "source": " check out how you did~",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.yourVote": {
+        "source": " did who you voted for win? 👀",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.seeWinners": {
+        "source": " check them out!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.entry": {
+        "source": "Your entry to this month's #VGenChallenge: {emoji} ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "emoji": "string"
+        }
+      },
+      "notification.extra.challenge.hasBeen": {
+        "source": " has been",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.removed": {
+        "source": "removed",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.resubmit": {
+        "source": "Please update your submission & resubmit if you'd like",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.edit": {
+        "source": "Please edit your submission for this month's #VGenChallenge: {emoji} ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "emoji": "string"
+        }
+      },
+      "notification.extra.challenge.mayRemove": {
+        "source": " or it might get removed in the next ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.challenge.hours": {
+        "source": "48 hours!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.service.deleted": {
+        "source": "[Deleted Service]",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.service.openAny": {
+        "source": " just opened up for commissions – send a request to {actor} while you can!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "actor": "string"
+        }
+      },
+      "notification.extra.service.openOne": {
+        "source": " just opened up for commissions – send a request to {actor} while you can – there's only 1 slot left! 👀",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "actor": "string"
+        }
+      },
+      "notification.extra.service.openMany": {
+        "source": " just opened up for commissions – send a request to {actor} while you can – there's only {count} slots 👀",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "actor": "string",
+          "count": "string"
+        }
+      },
+      "notification.extra.service.joinWaitlist": {
+        "source": "Join the waitlist for ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.service.waitlistAny": {
+        "source": " while you can!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.service.waitlistOne": {
+        "source": " while slots last – there's only 1 slot left! 👀",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.service.waitlistMany": {
+        "source": " while slots last – there's only room for {count} 👀",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "count": "string"
+        }
+      },
+      "notification.extra.ping.oneOther": {
+        "source": " and {count} other",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "count": "string"
+        }
+      },
+      "notification.extra.ping.others": {
+        "source": " and {count} others",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "count": "string"
+        }
+      },
+      "notification.extra.ping.service": {
+        "source": " joined the ping list for {service} – Open or Waitlist it now!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "service": "string"
+        }
+      },
+      "notification.extra.ping.deletedService": {
+        "source": " joined the ping list for [Deleted Service] – Open or Waitlist it now!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.ping.product": {
+        "source": " joined the ping list for preview product, ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.shop.items": {
+        "source": "{count} items",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "count": "string"
+        }
+      },
+      "notification.extra.shop.cartStart": {
+        "source": "You left ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.shop.cartEnd": {
+        "source": " from {actor}’s shop — don’t forget to checkout!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {
+          "actor": "string"
+        }
+      },
+      "notification.extra.licensing.initialAction": {
+        "source": "Update request forms",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.licensing.initial": {
+        "source": " with new standardized licensing to ensure your services are filterable",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.licensing.one": {
+        "source": "Hurry! You only have 1 day left to ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.licensing.start": {
+        "source": "You have ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.licensing.days": {
+        "source": " days left to ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.licensing.action": {
+        "source": "update request forms",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.licensing.last": {
+        "source": " with standardized licensing to ensure your services remain filterable",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.congrats": {
+        "source": "Congratulations! You’re a ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.verified": {
+        "source": "Verified Artist!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.benefits": {
+        "source": " Enjoy your new badge and benefits~",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.unlocked": {
+        "source": "You unlocked the ability to ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.application": {
+        "source": "Get Verified!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.apply": {
+        "source": " Apply for your badge and benefits now~",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.reinstated": {
+        "source": "Congrats! You’ve been reinstated as a ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.starSeller": {
+        "source": "Star Seller!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.welcomeBack": {
+        "source": " Isn’t it great to be back?",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.completed": {
+        "source": "You completed the Quest: ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.thanksGift": {
+        "source": "Thanks for staying on track with your gift",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.first": {
+        "source": "first",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.second": {
+        "source": "second",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.checkIn": {
+        "source": " Check-in",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.feedback": {
+        "source": "Dear Santa, you've got some feedback for ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.your": {
+        "source": "Dear Santa, your ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.possessive": {
+        "source": "'s",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.viewFeedback": {
+        "source": " — check it out~ 📫",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.looksGreat": {
+        "source": " looks great✨ — keep up the good work~",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.finalWarning": {
+        "source": "Since you've already missed one Check-in, this is your final warning before being kicked from the event for ghosting.",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.tomorrow": {
+        "source": "is due tomorrow by ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.reminderUrgent": {
+        "source": "Reminder:",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.reminder": {
+        "source": "Reminder that",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.final": {
+        "source": "Final Submission",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.forEvent": {
+        "source": " for ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.doNotMiss": {
+        "source": " — be sure not to miss it!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.dueEnd": {
+        "source": "~",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.checkInNumber": {
+        "source": "Check-in ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.checkInReminder": {
+        "source": "Reminder that a ",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.doNotMissCheckIn": {
+        "source": " — be sure not to miss this one!",
+        "context": [
+          "notification.title",
+          "notification.inline",
+          "notification.subtitle"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.swap.finalTomorrow": {
+        "source": "is due tomorrow by ",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.catalog.personalizeProfile.name": {
+        "source": "Personalize your profile",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.catalog.personalizeProfile.line": {
+        "source": " Start your Grand Opening journey now~",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.catalog.discovery.name": {
+        "source": "Commission Grand Opening",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.catalog.discovery.line": {
+        "source": " Congratulations, you're live!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.catalog.shopDiscovery.name": {
+        "source": "Shop Grand Opening",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
+      },
+      "notification.extra.quest.catalog.shopDiscovery.line": {
+        "source": " Congratulations, you're live!",
+        "context": [
+          "notification.title"
+        ],
+        "parameters": {}
       }
     }
   }

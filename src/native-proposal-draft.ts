@@ -1,4 +1,4 @@
-import {hostFiber} from './locale/react-source';
+import {orderDraftOwner} from './order-draft-owner';
 import {editableNativeText} from './native-textarea';
 
 /** Native CommissionModal / ReferenceUploader (421909) and display-only
@@ -124,26 +124,16 @@ function confirmedFacts(order:Record<string,any>,p:Record<string,any>,policies:u
 
 export function nativeScopeSnapshot(input:HTMLTextAreaElement,includeFacts=true):Snapshot|undefined{
  if(!scopeTarget(input))return;
- const seen=new Set<unknown>();
- for(let f=hostFiber(input),i=0;f&&i++<100;f=f.return){
-  const p=f.memoizedProps,candidates=[p?.value?.store,p?.store];
-  for(let c=f.dependencies?.firstContext,j=0;c&&j++<25;c=c.next)candidates.push(c.memoizedValue?.store);
-  for(const store of candidates){
-   if(!store||seen.has(store)||typeof store.getState!=='function'||typeof store.subscribe!=='function')continue;
-   seen.add(store);
-   try{
-    const state=store.getState(),order=record(state?.commission?.body),proposal=record(state?.proposal?.body);
+ const bound=orderDraftOwner(input);if(!bound)return;
+ const state=bound.state,order=record(state?.commission?.body),proposal=record(state?.proposal?.body);
     const id=identityPart(order.commissionID),owner=identityPart(state?.session?.userID);
     if(state?.commission?.isModalOpen!==true||!id||!owner||owner!==identityPart(order.userID)||owner===identityPart(order.clientUserID)||
-     typeof proposal.scope!=='string'||input.value!==proposal.scope)continue;
+     typeof proposal.scope!=='string'||input.value!==proposal.scope)return;
     const quote=identityPart(proposal.commissionID),initial=!proposal.commissionID&&(order.status==='NEW'||order.status==='WAITLIST');
-    if(quote!==id&&!initial)continue;
-    return {identity:[owner,id,activeIndex(state?.proposal?.activeProposalIndex),quote?'saved':'new'].join(':'),facts:includeFacts?{
+    if(quote!==id&&!initial)return;
+    return {identity:[bound.scope,activeIndex(state?.proposal?.activeProposalIndex),quote?'saved':'new'].join(':'),facts:includeFacts?{
      customerRequests:customerFacts(order),confirmed:confirmedFacts(order,proposal,state?.policies?.policies),
     }:{customerRequests:[],confirmed:[]}};
-   }catch{/* Stale/unavailable native providers are not a safe source. */}
-  }
- }
 }
 export function installScopeDraftFacts(doc:Document){
  const receive=(event:Event)=>{
@@ -161,7 +151,7 @@ export function readScopeDraft(input:HTMLTextAreaElement,identityOnly=false):Sna
  const receive=(event:Event)=>{
   try{
    const response=JSON.parse(String((event as CustomEvent).detail));
-   if(typeof response.identity!=='string'||!/^[\w-]{1,100}:[\w-]{1,100}:\d{1,4}:(saved|new)$/.test(response.identity))return;
+   if(typeof response.identity!=='string'||!/^[\w-]{1,100}:[\w-]{1,100}:\d+:\d+:\d{1,4}:(saved|new)$/.test(response.identity))return;
    next={identity:response.identity,facts:{
     customerRequests:normalized(response.facts?.customerRequests,customerCount,customerLength),
     confirmed:normalized(response.facts?.confirmed,confirmedCount,confirmedLength),

@@ -59,8 +59,8 @@ export function currentClientReviewForm(original:ClientReviewForm){
  // A retained wrapper can receive a different commission, so reject fields replaced since the chooser opened.
  if(current?.reviewText===original.reviewText&&current.privateText===original.privateText)return current;
 }
-export async function applyClientReviewPreset(form:ClientReviewForm,preset:ClientReviewPreset){
- const active=()=>currentClientReviewForm(form),entry=active();
+export async function applyClientReviewPreset(form:ClientReviewForm,preset:ClientReviewPreset,valid:()=>boolean=()=>true){
+ const active=()=>valid()?currentClientReviewForm(form):undefined,entry=active();
  if(!entry||(entry.reviewText.maxLength>=0&&preset.reviewText.length>entry.reviewText.maxLength))return false;
  const steps:[(f:ClientReviewForm)=>HTMLInputElement|undefined,boolean][]=[
   [f=>f.recommend[preset.wouldRecommend?'true':'false'],true],
@@ -79,5 +79,5 @@ export async function applyClientReviewPreset(form:ClientReviewForm,preset:Clien
    if(!committed||control(committed)?.checked!==checked)return false;
   }
  }
- return fillNativeText(entry.reviewText,preset.reviewText)&&reviewSignature(readClientReview(entry))===reviewSignature({...preset,localTagIds:undefined});
+ return !!active()&&fillNativeText(entry.reviewText,preset.reviewText)&&!!active()&&reviewSignature(readClientReview(entry))===reviewSignature({...preset,localTagIds:undefined});
 }

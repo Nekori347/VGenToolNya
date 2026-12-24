@@ -1,3 +1,4 @@
+import {createIDBConnection} from './idb-connection';
 import type {TranslationSurface,TranslationCacheStats} from './communication-translation-cache';
 
 export type CacheIdentity={key:string;account:string;surface:TranslationSurface;target:string};
@@ -25,11 +26,8 @@ function request<T>(query:IDBRequest<T>):Promise<T>{
 function finished(tx:IDBTransaction):Promise<void>{
  return new Promise((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error||Error('translationCacheUnavailable'))});
 }
-function open(factory:IDBFactory){
- return new Promise<IDBDatabase>((resolve,reject)=>{
-  const r=factory.open(databaseName,1);
-  r.onupgradeneeded=()=>{
-   const db=r.result,rows=db.createObjectStore('translations',{keyPath:'key'});
+function upgrade(db:IDBDatabase){
+   const rows=db.createObjectStore('translations',{keyPath:'key'});
    rows.createIndex('byAccount','account');
    rows.createIndex('bySurface','surface');
    rows.createIndex('byPartition','partition');
@@ -37,10 +35,7 @@ function open(factory:IDBFactory){
    rows.createIndex('accountRank',['account','segment','used']);
    rows.createIndex('partitionRank',['partition','segment','used']);
    db.createObjectStore('meta',{keyPath:'id'});
-  };
-  r.onsuccess=()=>{const db=r.result;db.onversionchange=()=>db.close();resolve(db)};
-  r.onerror=r.onblocked=()=>reject(r.error||Error('translationCacheUnavailable'));
- });
+
 }
 function record(identity:CacheIdentity,value:string,used:number,born=used,segment:0|1=0):RecordRow{
  const partition=partitionOf(identity.account,identity.surface);
@@ -53,13 +48,16 @@ function countDelta(a:Count|undefined,id:string,count:number,bytes:number):Count
 
 export function createTranslationDatabase(surfaces:readonly TranslationSurface[],options:{factory?:IDBFactory;storage?:Store;now?:()=>number;limits?:typeof allocation}={}){
  const storage=options.storage??chrome.storage.local,now=options.now??Date.now,limits=options.limits??allocation;
- let ready:Promise<IDBDatabase>|undefined;
+ const owner=createIDBConnection(()=>{
+  const factory=options.factory??globalThis.indexedDB;if(!factory)throw Error('translationCacheUnavailable');return factory.open(databaseName,1);
+ },upgrade,init,'translationCacheUnavailable');
  const clearing=new Map<string,number>();
  function generation(account:string,surface:TranslationSurface){
   return [clearing.get('all')??0,clearing.get('surface:'+surface)??0,clearing.get(accountCount(account))??0,clearing.get(scopeCount(partitionOf(account,surface)))??0].join(':');
  }
- async function transact<T>(db:IDBDatabase,mode:IDBTransactionMode,doIt:(rows:IDBObjectStore,meta:IDBObjectStore)=>Promise<T>){
-  const tx=db.transaction(['translations','meta'],mode),closed=finished(tx);
+ async function transact<T>(db:IDBDatabase|undefined,mode:IDBTransactionMode,doIt:(rows:IDBObjectStore,meta:IDBObjectStore)=>Promise<T>){
+  const stores=['translations','meta'];
+  const tx=db?db.transaction(stores,mode):await owner.transaction(stores,mode),closed=finished(tx);
   void closed.catch(()=>{});
   try{const result=await doIt(tx.objectStore('translations'),tx.objectStore('meta'));await closed;return result}
   catch(e){try{tx.abort()}catch{}await closed.catch(()=>{});throw e}
@@ -95,10 +93,7 @@ export function createTranslationDatabase(surfaces:readonly TranslationSurface[]
   await trim(rows,meta,accountCount(row.account),'accountRank',row.account?limits.account:limits.legacy,rankRange(row.account));
   await trim(rows,meta,'total','rank',limits.all);
  }
- async function init(){
-  const factory=options.factory??globalThis.indexedDB;if(!factory)throw Error('translationCacheUnavailable');
-  const database=await open(factory);
-  try{
+ async function init(database:IDBDatabase){
    const done=await transact(database,'readonly',async(_,meta)=>!!await request(meta.get(migration)));
    if(!done){
     const values=(await storage.get(sourceKey))[sourceKey];
@@ -119,12 +114,6 @@ export function createTranslationDatabase(surfaces:readonly TranslationSurface[]
    // enter an unassigned bucket and are adopted only on an exact future hit.
    // Delete the old copy only after the repeat-safe IDB transaction commits.
    await storage.remove(sourceKey).catch(()=>{});
-   return database;
-  }catch(e){database.close();throw e}
- }
- function db(){
-  if(!ready)ready=init().catch(e=>{ready=undefined;throw e});
-  return ready;
  }
  async function statsIn(meta:IDBObjectStore,account?:string):Promise<TranslationCacheStats>{
   const empty=()=>({count:0,bytes:0});
@@ -146,7 +135,7 @@ export function createTranslationDatabase(surfaces:readonly TranslationSurface[]
   async get(identity:CacheIdentity,epoch:string){
    const {account,surface,key,target}=identity;
    if(!validKey(key)||epoch!==generation(account,surface))return;
-   return transact(await db(),'readwrite',async(rows,meta)=>{
+   return transact(undefined,'readwrite',async(rows,meta)=>{
     if(epoch!==generation(account,surface))return;
     const saved=await request<RecordRow|undefined>(rows.get(key));
     if(!saved||saved.surface!==surface||saved.account&& (saved.account!==account||saved.target!==target))return;
@@ -164,7 +153,7 @@ export function createTranslationDatabase(surfaces:readonly TranslationSurface[]
   async put(identity:CacheIdentity,epoch:string,value:string,current:()=>boolean){
    const {account,surface,key,target}=identity;
    if(!value||value.length>36000||!validKey(key)||epoch!==generation(account,surface)||!current())return;
-   await transact(await db(),'readwrite',async(rows,meta)=>{
+   await transact(undefined,'readwrite',async(rows,meta)=>{
     if(epoch!==generation(account,surface)||!current())return;
     const previous=await request<RecordRow|undefined>(rows.get(key));
     if(epoch!==generation(account,surface)||!current()||previous?.account&&(previous.account!==account||previous.surface!==surface||previous.target!==target))return;
@@ -172,11 +161,11 @@ export function createTranslationDatabase(surfaces:readonly TranslationSurface[]
     await write(rows,meta,next,previous);await enforce(rows,meta,next);
    });
   },
-  async stats(account?:string){return transact(await db(),'readonly',(_,meta)=>statsIn(meta,account))},
+  async stats(account?:string){return transact(undefined,'readonly',(_,meta)=>statsIn(meta,account))},
   async clear(surface:TranslationSurface|'all',account?:string){
    const counter=account===undefined?(surface==='all'?'all':'surface:'+surface):surface==='all'?accountCount(account):scopeCount(partitionOf(account,surface));
    clearing.set(counter,(clearing.get(counter)??0)+1);
-   return transact(await db(),'readwrite',async(rows,meta)=>{
+   return transact(undefined,'readwrite',async(rows,meta)=>{
     if(account!==undefined)for(const key of surface==='all'?surfaces:[surface])await request(meta.put({id:tombstone(account,key)}));
     const query=account!==undefined?(surface==='all'?rows.index('byAccount'):rows.index('byPartition')):surface==='all'?rows:rows.index('bySurface');
     const matching=account!==undefined?(surface==='all'?account:partitionOf(account,surface)):surface==='all'?undefined:surface;

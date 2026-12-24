@@ -1,15 +1,22 @@
-import {profileSlug,refreshProfile} from './client-profile';
+import {profileSlug,refreshProfile,freshAt,CONTACT_IDENTITY_TTL_MS} from './client-profile';
 import {belongsToPair,openProfileConversation,type ProfileChatResult} from './profile-chat';
 import {channelCid,reactValue,streamSelfId} from './stream-chat-adapter';
 import {waitFor} from './chat-native';
 import {chatLauncher} from './chat-launcher';
 import {runtimeReader} from './native-chat-runtime-reader';
 
-export type NativeProfileOpen={userID?:string;username?:string};
+export type NativeProfileOpen={identityCheckedAt?:number;userID?:string;username?:string;expectedAccount?:string;contact?:{row:string;revision:string;handle:string;userID:string}};
 const PROFILE_ID=/^[-\w]{1,160}$/;
 export function parseNativeProfileOpen(value:unknown):NativeProfileOpen|null{
  if(!value||typeof value!=='object')return null;
- const {userID,username}=value as Record<string,unknown>;
+ const {userID,username,expectedAccount,contact}=value as Record<string,any>;
+ if(expectedAccount!==undefined||contact!==undefined){
+  if(typeof expectedAccount!=='string'||!PROFILE_ID.test(expectedAccount)||typeof userID!=='string'||!PROFILE_ID.test(userID)||username!==undefined||
+     !contact||typeof contact.row!=='string'||!contact.row||contact.row.length>240||typeof contact.revision!=='string'||!contact.revision||contact.revision.length>512||
+     typeof contact.handle!=='string'||!/^[-\w]{1,100}$/.test(contact.handle)||contact.userID!==userID)return null;
+  return {userID,expectedAccount,contact:{row:contact.row,revision:contact.revision,handle:contact.handle,userID}};
+ }
+ if(userID!==undefined&&username!==undefined)return null;
  if(typeof userID==='string'&&PROFILE_ID.test(userID))return {userID};
  if(typeof username!=='string'||username.length>100||!/^@?[-\w]+$/.test(username))return null;
  try{return {username:profileSlug(username)}}catch{return null}
@@ -37,6 +44,8 @@ export async function applyNativeProfileOpen(input:NativeProfileOpen):Promise<Pr
    const initial=sync();
    if(initial.account&& !PROFILE_ID.test(initial.account))return 'unavailable';
    if(!initial.account||!initial.redux)return 'signIn';
+   const timely=()=>!parsed.contact||freshAt(input.identityCheckedAt,Date.now(),CONTACT_IDENTITY_TTL_MS);
+   if(!timely()||parsed.expectedAccount&&parsed.expectedAccount!==initial.account)return 'identity';
    let target=parsed.userID;
    if(!target&&parsed.username)try{target=(await refreshProfile({username:parsed.username},fetch,true)).userID}catch{return 'identity'}
    if(typeof target!=='string'||!PROFILE_ID.test(target))return 'identity';
@@ -54,7 +63,7 @@ export async function applyNativeProfileOpen(input:NativeProfileOpen):Promise<Pr
    if(typeof open!=='function')return 'unavailable';
    const current=()=>{
     const value=sync();
-    return value.account===ctx.account&&value.client===ctx.client&&streamSelfId(ctx.client)===ctx.account&&value.redux===ctx.redux&&moderation(value.state)?.restriction?.status!=='SUSPENDED';
+    return timely()&&value.account===ctx.account&&value.client===ctx.client&&streamSelfId(ctx.client)===ctx.account&&value.redux===ctx.redux&&moderation(value.state)?.restriction?.status!=='SUSPENDED';
    };
    const selected=()=>ctx.redux.getState()?.chat;
    const expanded=(channel:any)=>{
@@ -62,6 +71,7 @@ export async function applyNativeProfileOpen(input:NativeProfileOpen):Promise<Pr
     return state?.isModalOpen===true&&state.isMinimized===false&&channelCid(state.selectedChannel)===channelCid(channel)&&
      belongsToPair(state.selectedChannel,ctx.account,target);
    };
+   if(!timely())return 'identity';
    if(current()&&expanded(selected()?.selectedChannel))return 'opened';
    try{
     return await openProfileConversation({
